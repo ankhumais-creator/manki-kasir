@@ -25,6 +25,8 @@ export type Keadaan =
   | 'dicabut'
   /** Toko ini sudah dihapus dari server; isi perangkat tetap utuh. */
   | 'dihapus'
+  /** Langganan habis: isi perangkat utuh, dan dicoba lagi sewaktu-waktu. */
+  | 'berakhir'
 
 export interface Pilihan {
   /** Alamat server tanpa garis miring di ujung. '' berarti alamat halaman ini. */
@@ -34,7 +36,7 @@ export interface Pilihan {
   dorong: number
   gudang: Gudang
   kabar: (k: Keadaan) => void
-  /** Satu putaran tarik dan dorong selesai tanpa kesalahan. */
+  /** Satu putaran tarik dan dorong selesai tanpa kesalahan, atau semua isi server sudah diambil padahal langganannya habis. */
   rampung?: () => void
   /** Selisih jam server dikurangi jam perangkat, dalam ms. */
   jam?: (selisih: number) => void
@@ -45,8 +47,8 @@ export interface Pilihan {
 }
 
 class Keluar extends Error {
-  sebab: 'dicabut' | 'dihapus'
-  constructor(sebab: 'dicabut' | 'dihapus') {
+  sebab: 'dicabut' | 'dihapus' | 'berakhir'
+  constructor(sebab: 'dicabut' | 'dihapus' | 'berakhir') {
     super(sebab)
     this.sebab = sebab
   }
@@ -59,6 +61,7 @@ const TOLAK_ISI = [400, 413]
 const BESAR_LANGSUNG = 60_000
 const BESAR_KIRIMAN = 400_000
 const PALING_LAMA = 60_000
+const JEDA_BERAKHIR = 30 * 60_000
 
 type Jawaban = { dari: number; n: number; tolak?: string; status?: number }
 
@@ -74,6 +77,8 @@ export class Sinkron {
   /** Mungkin ada dokumen di server yang belum diambil. */
   private perluTarik = true
   private gagalBeruntun = 0
+  /** Berapa kali server menutup sambungan karena langganan habis. */
+  private ditutupHabis = 0
   private jedaUlang: ReturnType<typeof setTimeout> | undefined
   private denyut: ReturnType<typeof setInterval> | undefined
   private terakhirDengar = 0
@@ -162,6 +167,11 @@ export class Sinkron {
       if (this.ws !== ws) return
       this.lepas()
       if (e.code === 4001) return this.atur(e.reason === 'dihapus' ? 'dihapus' : 'dicabut')
+      if (e.code === 4002) {
+        this.ditutupHabis++
+        this.atur('berakhir')
+        return this.ulangi()
+      }
       // Kegagalan WebSocket tidak menyebut sebabnya; lewat HTTP ketahuan apakah tokennya ditolak atau memang tidak ada internet.
       if (kenal) this.ulangi()
       else void this.jalan().then(() => this.ulangi())
@@ -182,8 +192,8 @@ export class Sinkron {
   private ulangi() {
     if (this.berhenti || this.keluar) return
     clearTimeout(this.jedaUlang)
-    const tunggu = Math.min(PALING_LAMA, 1000 * 2 ** this.gagalBeruntun++) * (0.7 + Math.random() * 0.6)
-    this.jedaUlang = setTimeout(() => this.sambung(), tunggu)
+    const tunggu = this.keadaan === 'berakhir' ? JEDA_BERAKHIR : Math.min(PALING_LAMA, 1000 * 2 ** this.gagalBeruntun++) * (0.7 + Math.random() * 0.6)
+    this.jedaUlang = setTimeout(() => this.ws || this.sambung(), tunggu)
   }
 
   private ping() {
@@ -213,12 +223,15 @@ export class Sinkron {
   }
 
   private async putar() {
+    // Kalau server menutup sambungan di tengah putaran ini, hasil putarannya sudah basi.
+    const ditutup = this.ditutupHabis
     try {
       do {
         this.lagi = false
         if (this.perluTarik || !this.ws) await this.tarikSemua()
         await this.dorongSemua()
       } while (this.lagi && !this.berhenti)
+      if (ditutup !== this.ditutupHabis) return
       this.atur('tersambung')
       if (!this.berhenti) this.o.rampung?.()
     } catch (e) {
@@ -227,7 +240,8 @@ export class Sinkron {
       if (e instanceof Keluar) {
         this.atur(e.sebab)
         this.lepas()
-      } else {
+        this.ulangi()
+      } else if (ditutup === this.ditutupHabis) {
         this.atur('luring')
         if (this.ws) {
           this.lepas()
@@ -265,6 +279,7 @@ export class Sinkron {
       signal: AbortSignal.timeout(60_000),
     })
     if (r.status === 401) throw new Keluar('dicabut')
+    if (r.status === 402) throw new Keluar('berakhir')
     if (r.status === 410) throw new Keluar('dihapus')
     if (r.ok) return r
     const { pesan } = (await r.json().catch(() => ({}))) as { pesan?: string }
@@ -276,11 +291,16 @@ export class Sinkron {
     this.perluTarik = false
     const mulai = this.tarik, dorong = this.dorong
     while (!this.berhenti) {
-      const p = (await (await this.http(`tarik?n=${this.tarik}`)).json()) as { n: number; habis: boolean; akhir: number; dok: SembarangDokumen[] }
+      const p = (await (await this.http(`tarik?n=${this.tarik}`)).json()) as { n: number; habis: boolean; akhir: number; dok: SembarangDokumen[]; berakhir?: boolean }
       if (p.n > this.tarik) await this.simpan(p.dok, p.n)
       if (p.akhir - mulai > 500) this.o.kemajuan?.((this.tarik - mulai) / (p.akhir - mulai))
       if (p.habis) {
         if (this.dorong !== dorong) await this.o.gudang.tandai({ tarik: this.tarik, dorong: this.dorong })
+        if (p.berakhir) {
+          // Unduhannya sudah lengkap walaupun kiriman ditolak: perangkat yang baru bergabung tidak boleh tertahan.
+          if (!this.berhenti) this.o.rampung?.()
+          throw new Keluar('berakhir')
+        }
         return
       }
     }
@@ -326,6 +346,7 @@ export class Sinkron {
     })
     this.balasan.delete(i)
     if (!jawaban) throw new Error('Server tidak menjawab')
+    if (jawaban.status === 402) throw new Keluar('berakhir')
     if (jawaban.tolak) throw new (TOLAK_ISI.includes(jawaban.status!) ? Ditolak : Error)(jawaban.tolak)
     return jawaban
   }

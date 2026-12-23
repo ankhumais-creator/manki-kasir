@@ -15,5 +15,10 @@ export function tulisSinkron(): { judul: string; ket: string } | null {
       judul: 'Sedang tidak tersambung',
       ket: `Jualan tetap jalan. ${menunggu ? `${catatan} terkirim` : 'Catatannya terkirim'} sendiri begitu internetnya kembali.`,
     }
+  if (keadaan === 'berakhir')
+    return {
+      judul: 'Langganan berakhir',
+      ket: `Jualan di perangkat ini tetap jalan, tapi catatannya tidak lagi disamakan dengan perangkat lain. Perpanjang lewat support@kodokapp.com.${menunggu ? ` ${catatan} menunggu dikirim.` : ''}`,
+    }
   return null
 }

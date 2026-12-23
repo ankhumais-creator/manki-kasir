@@ -1,7 +1,10 @@
 export interface Env {
   TOKO: DurableObjectNamespace<import('./toko.ts').Toko>
   AKUN: DurableObjectNamespace<import('./akun.ts').Akun>
-  KODE_UNDANGAN: string
+  /** Kode bersama tanpa batas waktu, untuk orang yang menjalankan server sendiri. */
+  KODE_UNDANGAN?: string
+  /** Kunci untuk membuat dan mengatur kode langganan. */
+  KUNCI_KELOLA?: string
   /** Kunci HMAC untuk token perangkat. */
   KUNCI_TOKEN: string
 }
@@ -50,6 +53,8 @@ export async function bacaToken(teks: string | null | undefined, env: Env): Prom
   if (!cap || !sama(cap, await tanda(`${usaha}.${perangkat}.${rahasia}`, env.KUNCI_TOKEN))) return null
   return { usaha, perangkat, rahasia }
 }
+
+export const BERAKHIR = 'Langganan mode online toko ini sudah berakhir. Perpanjang lewat support@kodokapp.com.'
 
 /** Kesalahan yang pesannya boleh dibaca pengguna. */
 export class Tolak extends Error {

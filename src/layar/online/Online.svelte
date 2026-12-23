@@ -4,7 +4,7 @@
   import { tahanMundur } from '../../aplikasi/kembali.ts'
   import { kodeDariAlamat, online, type PerangkatToko } from '../../aplikasi/online.svelte.ts'
   import { daftarCabang } from '../../aplikasi/aksi.ts'
-  import { kapan, tanggal } from '../../inti/jam.ts'
+  import { kapan, tanggal, tulisTanggal } from '../../inti/jam.ts'
   import { angka } from '../../inti/uang.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
@@ -41,7 +41,12 @@
     }
   }
   $effect(() => {
-    if (online.utama && online.keadaan === 'tersambung') void muat()
+    if (online.utama && (online.keadaan === 'tersambung' || online.keadaan === 'berakhir')) void muat()
+  })
+  const batas = $derived(online.sampai === null ? '' : tulisTanggal(tanggal(online.sampai), true))
+  const hampir = $derived.by(() => {
+    const sisa = (online.sampai ?? 0) - data.kini()
+    return sisa > 0 && sisa <= 7 * 86_400_000
   })
   const urut = $derived([...(semua ?? [])].sort((a, b) => Number(b.id === data.lokal.perangkat) - Number(a.id === data.lokal.perangkat) || b.terakhir - a.terakhir))
   const aktif = (p: PerangkatToko) => (p.tersambung ? 'aktif sekarang' : `terakhir aktif ${kapan(tanggal(p.terakhir), tanggal(data.kini()))}`)
@@ -113,6 +118,11 @@
     <section>
       <h3>Akun</h3>
       <p class="redup login">{data.lokal.online?.login}</p>
+      {#if hampir}
+        <p class="salah">Langganan berakhir {batas}. Perpanjang lewat support@kodokapp.com.</p>
+      {:else if batas}
+        <p class="redup">Langganan sampai {batas}.</p>
+      {/if}
       <Tombol ikon="key" onklik={() => (dalam = 'sandi')}>Ganti password</Tombol>
       <div class="akhir">
         <Tombol ragam="bahaya" onklik={() => (tanya = 'keluar')}>Keluarkan perangkat ini</Tombol>

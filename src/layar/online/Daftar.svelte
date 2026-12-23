@@ -15,9 +15,9 @@
     ['Lihat penjualan dari rumah', 'Buka Manki di HP-mu, angkanya ikut berjalan.'],
     ['Data selamat', 'HP hilang atau rusak? Masuk dari perangkat lain, tokomu kembali utuh.'],
   ]
-  let isi = $state({ login: '', sandi: '', undangan: '' })
+  let isi = $state({ login: '', sandi: '', langganan: '' })
   async function daftar() {
-    if (!isi.undangan.trim()) throw new Error('Isi kode langganannya.')
+    if (!isi.langganan.trim()) throw new Error('Isi kode langganannya.')
     tampilkanKode(await online.daftar(isi))
   }
 </script>
@@ -33,7 +33,7 @@
   <Formulir tombol="Jadikan online" menunggu="Membuat akun" simpan={daftar}>
     <Isian label="Nomor HP atau email" bind:nilai={isi.login} maks={200} contoh="0812 3456 7890" ket="Untuk masuk dari perangkat lain." />
     <Sandi bind:nilai={isi.sandi} ket="Paling sedikit {SANDI_TERPENDEK} huruf atau angka." />
-    <Isian label="Kode langganan" bind:nilai={isi.undangan} maks={40} ket="Dikirim lewat email setelah kamu berlangganan." />
+    <Isian label="Kode langganan" bind:nilai={isi.langganan} maks={40} ket="Satu kode untuk satu toko. Dikirim lewat email setelah kamu berlangganan." />
   </Formulir>
 </div>
 

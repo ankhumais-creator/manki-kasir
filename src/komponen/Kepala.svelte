@@ -7,7 +7,7 @@
   import { kataKepala } from './menu.svelte.ts'
   /** Bayar dan Selesai masih bagian dari Jual. */
   const kini = $derived(kasir.layar === 'bayar' || kasir.layar === 'selesai' ? 'jual' : kasir.layar)
-  const putus = $derived(data.sinkron.keadaan === 'luring')
+  const putus = $derived(data.sinkron.keadaan === 'luring' || data.sinkron.keadaan === 'berakhir')
 </script>
 
 <header class="kepala">

@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
 import { sah } from '../src/inti/dokumen.ts'
-import { acakHex, sama, sha256, type Env } from './bantu.ts'
+import { acakHex, BERAKHIR, sama, sha256, type Env } from './bantu.ts'
 
 /** 'utama' masuk dengan password pemilik; 'biasa' dipasangkan dengan kode dan tidak bisa mengatur perangkat lain. */
 export type Tingkat = 'utama' | 'biasa'
@@ -35,6 +35,9 @@ export class Toko extends DurableObject<Env> {
   /** Belum pernah didaftarkan: tidak ada tabel, dan tidak dibuat hanya karena ada yang mengetuk. */
   private ada = this.sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'dok'").toArray().length > 0
 
+  /** Batas langganan; null = tanpa batas. */
+  private batas = this.ada ? this.bacaBatas() : null
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
     // Denyut dijawab tanpa membangunkan objek ini.
@@ -56,6 +59,26 @@ export class Toko extends DurableObject<Env> {
   /** Pengenal catatan ini. Berganti kalau toko dihapus dari server lalu didaftarkan lagi, dan perangkat harus mengirim dari awal. */
   jilid(): string {
     return this.sql.exec<{ isi: string }>("SELECT isi FROM tanda WHERE nama = 'jilid'").one().isi
+  }
+
+  // ---------- langganan ----------
+
+  private bacaBatas(): number | null {
+    const t = this.sql.exec<{ isi: string }>("SELECT isi FROM tanda WHERE nama = 'sampai'").toArray()[0]
+    return t ? Number(t.isi) : null
+  }
+  sampai(): number | null {
+    return this.batas
+  }
+  berakhir(): boolean {
+    return this.batas !== null && this.batas <= Date.now()
+  }
+  aturSampai(sampai: number | null) {
+    if (!this.ada) return
+    this.batas = sampai
+    if (sampai === null) this.sql.exec("DELETE FROM tanda WHERE nama = 'sampai'")
+    else this.sql.exec("INSERT OR REPLACE INTO tanda VALUES ('sampai', ?)", String(sampai))
+    if (this.berakhir()) for (const ws of this.ctx.getWebSockets()) ws.close(4002, 'berakhir')
   }
 
   // ---------- perangkat ----------
@@ -135,6 +158,7 @@ export class Toko extends DurableObject<Env> {
    * Balasannya nomor sebelum dan sesudahnya, atau alasan penolakan.
    */
   private simpan(perangkat: string, dok: unknown): Simpanan {
+    if (this.berakhir()) return { tolak: BERAKHIR, status: 402 }
     if (!Array.isArray(dok) || !dok.length || dok.length > 1000 || !dok.every(sah)) return { tolak: 'Isi kiriman tidak dikenali.', status: 400 }
     const isi = dok.map((d) => JSON.stringify(d))
     if (isi.some((x) => x.length > MAKS_DOK)) return { tolak: 'Ada catatan yang terlalu besar.', status: 413 }
@@ -173,12 +197,13 @@ export class Toko extends DurableObject<Env> {
       besar += d.isi.length
     }
     const akhir = this.terakhir()
-    return `{"n":${sampai},"habis":${habis && sampai >= akhir},"akhir":${akhir},"dok":[${isi.join(',')}]}`
+    return `{"n":${sampai},"habis":${habis && sampai >= akhir},"akhir":${akhir},"dok":[${isi.join(',')}]${this.berakhir() ? ',"berakhir":true' : ''}}`
   }
 
   hapusSemua() {
     for (const ws of this.ctx.getWebSockets()) ws.close(4001, 'dihapus')
     this.ada = false
+    this.batas = null
     return this.ctx.storage.deleteAll()
   }
 
@@ -186,6 +211,7 @@ export class Toko extends DurableObject<Env> {
 
   /** Hanya dipanggil Worker sesudah tokennya diperiksa lewat `kenal`. */
   override async fetch(minta: Request): Promise<Response> {
+    if (this.berakhir()) return Response.json({ pesan: BERAKHIR }, { status: 402 })
     const p = JSON.parse(minta.headers.get('x-perangkat')!) as Kait
     const { 0: luar, 1: dalam } = new WebSocketPair()
     // Sambungan lama perangkat yang sama biasanya sudah mati tanpa pamit.

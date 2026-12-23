@@ -16,5 +16,5 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Toko", "Akun"] }],
   "observability": { "enabled": true }
-  // Rahasia (wrangler secret put): KODE_UNDANGAN, KUNCI_TOKEN. Untuk uji lokal: server/.dev.vars
+  // Rahasia (wrangler secret put): KUNCI_TOKEN, KUNCI_KELOLA, dan KODE_UNDANGAN (boleh tidak ada). Untuk uji lokal: server/.dev.vars
 }

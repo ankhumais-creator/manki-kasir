@@ -119,6 +119,8 @@ class Online implements Gudang {
   ditolak = $state(0)
   /** Perangkat utama boleh mengatur perangkat lain. */
   utama = $state(false)
+  /** Batas langganan; null = tanpa batas atau belum diketahui. */
+  sampai = $state<number | null>(null)
 
   private sinkron: Sinkron | null = null
   private pasangSinkron = 0
@@ -169,6 +171,7 @@ class Online implements Gudang {
     this.keadaan = 'mati'
     this.menunggu = 0
     this.kemajuan = null
+    this.sampai = null
   }
 
   private async berubah(k: Keadaan) {
@@ -201,10 +204,10 @@ class Online implements Gudang {
   private saya = (nama: string) => ({ id: data.lokal.perangkat, usaha: data.setelan.usaha, huruf: data.lokal.huruf, nama: nama.trim() || namaPerangkat() })
 
   /** Membuat toko di perangkat ini online. Mengembalikan kode pemulihan. */
-  async daftar(i: { login: string; sandi: string; undangan: string; nama?: string }): Promise<string> {
+  async daftar(i: { login: string; sandi: string; langganan: string; nama?: string }): Promise<string> {
     const login = periksaMasuk(i.login, i.sandi)
     const hasil = await minta<Terpasang>('daftar', {
-      login, kunci: await olahSandi(login, i.sandi), kode: i.undangan, usaha: data.setelan.usaha, perangkat: this.saya(i.nama ?? ''),
+      login, kunci: await olahSandi(login, i.sandi), kode: i.langganan, usaha: data.setelan.usaha, perangkat: this.saya(i.nama ?? ''),
     })
     await data.aturLokal({ ...this.catatanBaru(hasil, login), tarik: 0, dorong: 0 })
     await this.nyalakan()
@@ -287,7 +290,11 @@ class Online implements Gudang {
     const kode = `${h.kode.slice(0, 4)}-${h.kode.slice(4)}`
     return { kode, habis: h.habis, alamat: `${SERVER || location.origin}/#sambung=${kode}` }
   }
-  daftarPerangkat = async () => (await this.dalam<{ perangkat: PerangkatToko[] }>('perangkat')).perangkat
+  daftarPerangkat = async () => {
+    const h = await this.dalam<{ perangkat: PerangkatToko[]; sampai: number | null }>('perangkat')
+    this.sampai = h.sampai
+    return h.perangkat
+  }
   cabut = (id: string) => this.dalam<void>('cabut', { id })
   ubahPerangkat = (id: string, nama: string, cabang: string) => this.dalam<void>('ubah', { id, nama: nama.trim(), cabang })
 

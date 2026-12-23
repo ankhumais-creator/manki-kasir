@@ -1,4 +1,4 @@
-import { acakHex, bacaToken, buatToken, sama, Tolak, type Env, type Token } from './bantu.ts'
+import { acakHex, bacaToken, BERAKHIR, buatToken, sama, Tolak, type Env, type Token } from './bantu.ts'
 import type { Perangkat, Tingkat, Toko } from './toko.ts'
 
 export { Akun } from './akun.ts'
@@ -31,6 +31,10 @@ const perangkat = (isi: Isi) => {
   }
 }
 
+/** Kode boleh diketik dengan huruf kecil, spasi, atau tanda hubung. */
+const bakuKode = (x: unknown) => String(x ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+const KODE_DIPAKAI = 'Kode langganan ini sudah dipakai. Minta kode baru ke support@kodokapp.com.'
+
 async function pasang(env: Env, usaha: string, p: ReturnType<typeof perangkat>, tingkat: Tingkat, cabang: string) {
   const t = toko(env, usaha), rahasia = acakHex(24)
   const hasil = await t.tambahPerangkat({ id: p.usaha === usaha ? p.id : undefined, nama: p.nama, huruf: p.huruf, tingkat, cabang, rahasia })
@@ -52,15 +56,26 @@ const UMUM: Record<string, (isi: Isi, env: Env, ip: string) => Promise<unknown>>
     const hitungan = await jagaPintu(env, ip)
     const siapa = login(isi), k = kunci(isi), p = perangkat(isi)
     const usaha = teks(isi, 'usaha', /^[0-9a-z]{16,40}$/, 'Data toko di perangkat ini tidak dikenali.')
-    if (!env.KODE_UNDANGAN || !sama(String(isi.kode ?? '').trim().toUpperCase(), env.KODE_UNDANGAN)) {
+    const kode = bakuKode(isi.kode)
+    const status = await akun(env).cekLangganan(kode)
+    if (status === 'terpakai') throw new Tolak(KODE_DIPAKAI, 409)
+    const bersama = bakuKode(env.KODE_UNDANGAN)
+    if (!status && !(bersama && sama(kode, bersama))) {
       await akun(env).gagal(hitungan)
       throw new Tolak('Kode langganannya salah. Minta kode ke support@kodokapp.com.', 403)
     }
     if (await akun(env).ada(siapa)) throw new Tolak('Nomor atau email ini sudah terdaftar. Pilih Masuk.', 409)
-    if (!(await toko(env, usaha).buat())) throw new Tolak('Toko ini sudah pernah didaftarkan. Pilih Masuk.', 409)
-    const pulih = await akun(env).daftar(siapa, k, usaha)
-    if (!pulih) throw new Tolak('Nomor atau email ini sudah terdaftar. Pilih Masuk.', 409)
-    return { ...(await pasang(env, usaha, p, 'utama', 'utama')), pulih }
+    const t = toko(env, usaha)
+    if (!(await t.buat())) throw new Tolak('Toko ini sudah pernah didaftarkan. Pilih Masuk.', 409)
+    const hasil = await akun(env).daftar(siapa, k, usaha, status ? kode : undefined)
+    if (!hasil) {
+      // Keduluan pendaftaran lain; tanpa ini tokonya nyangkut dan tidak bisa didaftarkan lagi.
+      await t.hapusSemua()
+      const direbut = status && (await akun(env).cekLangganan(kode)) !== 'bebas'
+      throw new Tolak(direbut ? KODE_DIPAKAI : 'Nomor atau email ini sudah terdaftar. Pilih Masuk.', 409)
+    }
+    if (hasil.sampai !== null) await t.aturSampai(hasil.sampai)
+    return { ...(await pasang(env, usaha, p, 'utama', 'utama')), pulih: hasil.pulih }
   },
   async masuk(isi, env, ip) {
     const siapa = login(isi), k = kunci(isi), p = perangkat(isi)
@@ -70,16 +85,17 @@ const UMUM: Record<string, (isi: Isi, env: Env, ip: string) => Promise<unknown>>
   },
   async pulihkan(isi, env, ip) {
     const siapa = login(isi), k = kunci(isi), p = perangkat(isi)
-    const kode = String(isi.pulih ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+    const kode = bakuKode(isi.pulih)
     const hasil = await akun(env).pulihkan(siapa, kode, k, await jagaPintu(env, ip, siapa))
     if (!hasil) throw new Tolak('Nomor, email, atau kode pemulihan salah.', 403)
     return { ...(await pasang(env, hasil.usaha, p, 'utama', 'utama')), pulih: hasil.pulih }
   },
   async pasangkan(isi, env, ip) {
     const p = perangkat(isi)
-    const kode = String(isi.kode ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+    const kode = bakuKode(isi.kode)
     const hasil = await akun(env).pakaiKode(kode, await jagaPintu(env, ip))
     if (!hasil) throw new Tolak('Kodenya salah atau sudah lewat 10 menit. Buat kode baru di perangkat utama.', 403)
+    if (await toko(env, hasil.usaha).berakhir()) throw new Tolak(BERAKHIR, 402)
     return pasang(env, hasil.usaha, p, 'biasa', hasil.cabang)
   },
 }
@@ -95,11 +111,12 @@ const wajibUtama = (d: Dikenal) => {
 /** Jalan untuk perangkat yang sudah dikenal. */
 const DALAM: Record<string, (isi: Isi, env: Env, d: Dikenal) => Promise<unknown>> = {
   async perangkat(_, __, { toko, saya }) {
-    const [semua, tersambung] = await Promise.all([toko.perangkat(), toko.tersambung()])
-    return { saya: saya.id, perangkat: semua.filter((p) => !p.dicabut).map((p) => ({ ...p, tersambung: tersambung.includes(p.id) })) }
+    const [semua, tersambung, sampai] = await Promise.all([toko.perangkat(), toko.tersambung(), toko.sampai()])
+    return { saya: saya.id, sampai, perangkat: semua.filter((p) => !p.dicabut).map((p) => ({ ...p, tersambung: tersambung.includes(p.id) })) }
   },
   async kode(isi, env, d) {
     wajibUtama(d)
+    if (await d.toko.berakhir()) throw new Tolak(BERAKHIR, 402)
     return akun(env).buatKode(d.token.usaha, teks(isi, 'cabang', /^[0-9a-z]{1,24}$/, 'Pilih cabangnya.'))
   },
   async cabut(isi, _, d) {
@@ -127,6 +144,38 @@ const DALAM: Record<string, (isi: Isi, env: Env, d: Dikenal) => Promise<unknown>
     await d.toko.hapusSemua()
     return {}
   },
+}
+
+/** Untuk pemilik layanan: membuat, memperpanjang, dan menghentikan kode langganan. */
+async function kelola(isi: Isi, env: Env, ip: string, pembawa = '') {
+  if (!env.KUNCI_KELOLA) throw new Tolak('Tidak ditemukan.', 404)
+  const hitungan = await jagaPintu(env, ip)
+  if (!sama(pembawa, env.KUNCI_KELOLA)) {
+    await akun(env).gagal(hitungan)
+    throw new Tolak('Kunci kelola salah.', 403)
+  }
+  const hari = () => {
+    const x = isi.hari
+    if (typeof x !== 'number' || !Number.isInteger(x) || x < 0 || x > 3660) throw new Tolak('Masa aktif harus 0 sampai 3660 hari.')
+    return x
+  }
+  const tidakAda = () => new Tolak('Kode ini tidak ditemukan.', 404)
+  const kode = bakuKode(isi.kode)
+  let baru: string | undefined
+  if (isi.aksi === 'buat') {
+    const nama = typeof isi.nama === 'string' ? isi.nama.trim() : ''
+    if (!nama || nama.length > 60) throw new Tolak('Isi nama toko, paling banyak 60 huruf.')
+    baru = await akun(env).buatLangganan(nama, hari())
+  } else if (isi.aksi === 'perpanjang') {
+    const l = await akun(env).perpanjang(kode, hari())
+    if (!l) throw tidakAda()
+    if (l.usaha) await toko(env, l.usaha).aturSampai(l.sampai)
+  } else if (isi.aksi === 'hentikan') {
+    if (!(await akun(env).cekLangganan(kode))) throw tidakAda()
+    const l = await akun(env).hentikan(kode)
+    if (l) await toko(env, l.usaha).aturSampai(Date.now())
+  } else if (isi.aksi !== 'daftar') throw new Tolak('Aksi tidak dikenali.')
+  return { ...(await akun(env).daftarLangganan()), ...(baru && { kode: baru }) }
 }
 
 async function kenali(tokenTeks: string | null | undefined, env: Env): Promise<Dikenal> {
@@ -189,6 +238,7 @@ async function jawab(minta: Request, env: Env): Promise<Response> {
   } catch (e) {
     throw e instanceof Tolak ? e : new Tolak('Isi kiriman tidak dikenali.')
   }
+  if (jalan === 'kelola') return Response.json(await kelola(isi, env, ip, pembawa))
   if (Object.hasOwn(UMUM, jalan)) return Response.json(await UMUM[jalan](isi, env, ip))
   if (Object.hasOwn(DALAM, jalan)) return Response.json(await DALAM[jalan](isi, env, await kenali(pembawa, env)))
   throw new Tolak('Tidak ditemukan.', 404)

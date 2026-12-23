@@ -51,8 +51,9 @@ npx wrangler secret put KODE_UNDANGAN --config server/wrangler.jsonc
 npx wrangler secret put KUNCI_TOKEN --config server/wrangler.jsonc
 ```
 
-- `KODE_UNDANGAN`: kode yang diminta saat toko baru dijadikan online. Pakai huruf besar.
+- `KODE_UNDANGAN`: kode yang diminta saat toko baru dijadikan online, berlaku tanpa batas waktu.
 - `KUNCI_TOKEN`: teks acak yang panjang. Kalau diganti, semua perangkat harus masuk lagi.
+- `KUNCI_KELOLA` (opsional): teks acak yang panjang. Dengan ini, `POST /api/kelola` bisa membuat kode per toko dengan masa aktif. Contoh pemakaiannya ada di `alat/uji-langganan.mjs`.
 
 Kalau memakai alamat sendiri, tambahkan alamat itu ke `connect-src` di `public/_headers`. Untuk APK, ganti `https://manki.kodokapp.com` di `alat/apk.mjs` dan `android/app/src/main/java/id/manki/kasir/Berkas.kt`.
 

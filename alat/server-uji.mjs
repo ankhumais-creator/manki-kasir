@@ -14,13 +14,14 @@ const portBebas = () =>
   })
 
 export const UNDANGAN = 'UJILOKAL'
+export const KELOLA = 'kunci-kelola-uji'
 
 export async function nyalakanServer() {
   if (!existsSync('dist/index.html')) {
     mkdirSync('dist', { recursive: true })
     writeFileSync('dist/index.html', '<!doctype html>')
   }
-  writeFileSync('server/.dev.vars', `KODE_UNDANGAN=${UNDANGAN}\nKUNCI_TOKEN=kunci-khusus-uji-lokal-bukan-rahasia\n`)
+  writeFileSync('server/.dev.vars', `KODE_UNDANGAN=${UNDANGAN}\nKUNCI_TOKEN=kunci-khusus-uji-lokal-bukan-rahasia\nKUNCI_KELOLA=${KELOLA}\n`)
   const port = await portBebas()
   const simpanan = mkdtempSync(join(tmpdir(), 'manki-uji-'))
   const proses = spawn(

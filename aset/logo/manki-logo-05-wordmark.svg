@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="512" viewBox="0 0 1560 512" fill="none">
+  <title>Manki Logo 05 — Roll Punch (Wordmark Horizontal)</title>
+  <g transform="translate(64 64) scale(0.375)">
+    <path d="M160 96H864V896L776 808L688 896L600 808L512 896L424 808L336 896L248 808L160 896Z" fill="#ffffff" stroke="#17191c" stroke-width="56" stroke-linejoin="miter"/>
+    <path d="M288 600V248H416L512 424L608 248H736V600H632V400L540 560H484L392 400V600Z" fill="#17191c"/>
+    <rect x="288" y="648" width="256" height="56" fill="#137343"/>
+    <circle cx="696" cy="676" r="40" fill="#c2291f"/>
+  </g>
+  <!-- MANKI pure geometric vector paths (font-independent) -->
+  <g fill="#17191c">
+    <!-- M (x=512..736, y=156..356) -->
+    <path d="M512 356V156H572L624 252L676 156H736V356H684V242L640 324H608L564 242V356Z"/>
+    <!-- A (x=764..956, y=156..356) -->
+    <path fill-rule="evenodd" d="M832 156H888L956 356H902L888 312H832L818 356H764L832 156ZM860 218L844 270H876L860 218Z"/>
+    <!-- N (x=984..1168, y=156..356) -->
+    <path d="M984 356V156H1038L1116 276V156H1168V356H1114L1036 236V356Z"/>
+    <!-- K (x=1200..1392, y=156..356) -->
+    <path d="M1200 356V156H1254V240L1324 156H1388L1308 248L1392 356H1324L1264 276L1254 288V356Z"/>
+    <!-- I (x=1420..1474, y=156..356) -->
+    <rect x="1420" y="156" width="54" height="200"/>
+  </g>
+</svg>

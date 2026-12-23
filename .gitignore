@@ -1,0 +1,11 @@
+node_modules
+dist
+.wrangler
+server/.dev.vars
+/rahasia
+
+android/.gradle
+android/**/build
+android/local.properties
+android/app/src/main/assets/www
+dist-apk

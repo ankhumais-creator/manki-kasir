@@ -1,0 +1,126 @@
+/* Token Manki. Tiga peran: latar (barang), kertas (isian), lempeng (uang). */
+@font-face {
+  font-family: 'Manki Lebar';
+  src: url('./huruf/lebar.woff2') format('woff2');
+  font-stretch: 50% 150%;
+  font-weight: 780;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Manki Teks';
+  src: url('./huruf/teks.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: block;
+}
+
+:root {
+  color-scheme: light;
+
+  --latar: #edf2f1;
+  --kertas: #ffffff;
+  --kertas-redup: #f4f8f7;
+  --tinta: #102a27;
+  --tinta-redup: #4f6b67;
+  --garis: #cad7d4;
+
+  --lempeng: #ffffff;
+  --lempeng-naik: #eef5f4;
+  --lempeng-garis: #d1ddda;
+  --lempeng-tinta: #102a27;
+  --lempeng-redup: #4f6b67;
+
+  --aksi: #0b6e66;
+  --aksi-tekan: #085852;
+  --aksi-tinta: #ffffff;
+  --lunas: var(--aksi);
+  --lunas-tinta: var(--aksi-tinta);
+
+  --bahaya: #b91c1c;
+  --bahaya-lempeng: var(--bahaya);
+  --baik: var(--aksi);
+  --fokus: var(--aksi);
+  --tirai: rgb(16 42 39 / 0.45);
+  /* Tombol yang belum bisa ditekan; lempeng menimpanya. */
+  --mati: var(--garis);
+  --mati-tinta: var(--tinta-redup);
+
+  --lebar: 'Manki Lebar', 'Arial Black', sans-serif;
+  --teks: 'Manki Teks', 'Segoe UI', Roboto, sans-serif;
+
+  /* Skala huruf: 13 catatan, 15 isi, 17 nama, 21 kelompok, 27 judul. Di atas itu dihitung oleh pas(). */
+  --h-catatan: 0.8125rem;
+  --h-isi: 0.9375rem;
+  --h-nama: 1.0625rem;
+  --h-kelompok: 1.3125rem;
+  --h-judul: 1.6875rem;
+
+  /* Jarak kelipatan 4 */
+  --j1: 4px;
+  --j2: 8px;
+  --j3: 12px;
+  --j4: 16px;
+  --j5: 24px;
+  --j6: 32px;
+  --j7: 48px;
+
+  --sudut: 6px;
+  --sudut-luar: 8px;
+  --sela: 3px;
+
+  --cepat: 120ms;
+  --sedang: 200ms;
+  --lambat: 280ms;
+  --lengkung: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --lempeng-lebar: 0px;
+  /* Tinggi kaki lempeng di HP */
+  --kaki: calc(84px + env(safe-area-inset-bottom, 0px));
+  --tepi: 16px;
+}
+
+@media (min-width: 760px) {
+  :root {
+    --lempeng-lebar: 324px;
+    --tepi: 18px;
+  }
+}
+@media (min-width: 1100px) {
+  :root {
+    --lempeng-lebar: 408px;
+    --tepi: 24px;
+  }
+}
+@media (min-width: 1700px) {
+  :root {
+    --lempeng-lebar: 476px;
+  }
+}
+
+:root[data-tampil='gelap'] {
+  color-scheme: dark;
+
+  --latar: #0d1616;
+  --kertas: #142222;
+  --kertas-redup: #101b1b;
+  --tinta: #e8f4f3;
+  --tinta-redup: #8cb2ae;
+  --garis: #253d3c;
+
+  --lempeng: #111d1d;
+  --lempeng-naik: #192b2b;
+  --lempeng-garis: #26403f;
+  --lempeng-tinta: #e8f4f3;
+  --lempeng-redup: #8cb2ae;
+
+  --aksi: #38cfc1;
+  --aksi-tekan: #26b7a9;
+  --aksi-tinta: #072220;
+  --lunas: #0d3a37;
+  --lunas-tinta: #7ff0e4;
+
+  --bahaya: #ff9c90;
+  --bahaya-lempeng: #ff9c90;
+  --baik: #5ce1d4;
+  --fokus: #38cfc1;
+  --tirai: rgb(0 0 0 / 0.65);
+}

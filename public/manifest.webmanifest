@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Manki, aplikasi kasir",
+  "short_name": "Manki",
+  "description": "Aplikasi kasir untuk semua jenis toko, tetap jalan tanpa internet.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17191c",
+  "theme_color": "#0b6e66",
+  "categories": ["business", "finance"],
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon-penuh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

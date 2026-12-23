@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <title>Manki Logo 05 — Roll Punch (Gelap)</title>
+  <rect width="1024" height="1024" rx="224" fill="#17191c"/>
+  <g transform="translate(153.6 153.6) scale(0.7)">
+    <path d="M160 96H864V896L776 808L688 896L600 808L512 896L424 808L336 896L248 808L160 896Z" fill="#ffffff"/>
+    <path d="M288 600V248H416L512 424L608 248H736V600H632V400L540 560H484L392 400V600Z" fill="#17191c"/>
+    <rect x="288" y="648" width="256" height="56" fill="#137343"/>
+    <circle cx="696" cy="676" r="40" fill="#c2291f"/>
+  </g>
+</svg>

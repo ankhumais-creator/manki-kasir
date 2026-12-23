@@ -1,0 +1,36 @@
+{
+  "name": "manki",
+  "private": true,
+  "version": "1.1.2",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node alat/ukuran.mjs",
+    "apk": "node alat/apk.mjs",
+    "terbit": "npm run build && node alat/terbit.mjs",
+    "periksa": "svelte-check --tsconfig ./tsconfig.json",
+    "uji": "node alat/uji.mjs",
+    "tes": "node --test \"tes/*.test.ts\""
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@phosphor-icons/core": "^2.1.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "barcode-detector": "^3.2.6",
+    "uqr": "^0.1.3"
+  }
+}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo 05 (Roll Punch). Bidang 1024 diskalakan 0,42 ke tengah 768 agar aman di dalam lingkaran 72dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group
+        android:translateX="168.96"
+        android:translateY="168.96"
+        android:scaleX="0.42"
+        android:scaleY="0.42">
+        <path
+            android:fillColor="#ffffff"
+            android:pathData="M160 96H864V896L776 808L688 896L600 808L512 896L424 808L336 896L248 808L160 896Z" />
+        <path
+            android:fillColor="#17191c"
+            android:pathData="M288 600V248H416L512 424L608 248H736V600H632V400L540 560H484L392 400V600Z" />
+        <path
+            android:fillColor="#137343"
+            android:pathData="M288 648H544V704H288Z" />
+        <path
+            android:fillColor="#c2291f"
+            android:pathData="M656,676a40,40 0 1,0 80,0a40,40 0 1,0 -80,0" />
+    </group>
+</vector>

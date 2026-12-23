@@ -1,0 +1,31 @@
+/* Warna kemasan: --b bidang, --t tulisan. Semua pasangan minimal 4,5 : 1.
+   Mode gelap bukan terang yang diredupkan: bidang terang dibalik jadi gelap, tulisannya yang menyala. */
+.k-kunyit { --b: #ecc04c; --t: #3d2900; }
+.k-saga { --b: #b8372b; --t: #ffe4d8; }
+.k-nila { --b: #23427e; --t: #cfe0ff; }
+.k-pandan { --b: #2f5f45; --t: #d9f0c6; }
+.k-kopi { --b: #50301f; --t: #f8d5b2; }
+.k-langit { --b: #abcfe6; --t: #10314a; }
+.k-jambu { --b: #eca9b4; --t: #55122b; }
+.k-jeruk { --b: #e67f35; --t: #321100; }
+.k-melon { --b: #bfdcb6; --t: #16391f; }
+.k-kapas { --b: #ffffff; --t: #1e1224; }
+.k-terung { --b: #4a2653; --t: #f0d6f6; }
+.k-batu { --b: #c9ccd2; --t: #23272d; }
+.k-gandum { --b: #e2cfa8; --t: #40300f; }
+.k-toska { --b: #1f6b6d; --t: #d2f2ec; }
+
+[data-tampil='gelap'] .k-kunyit { --b: #4a3608; --t: #f4cf6b; }
+[data-tampil='gelap'] .k-saga { --b: #7d2219; --t: #ffd0c0; }
+[data-tampil='gelap'] .k-nila { --b: #1f3768; --t: #bcd2ff; }
+[data-tampil='gelap'] .k-pandan { --b: #254a36; --t: #c6e6b0; }
+[data-tampil='gelap'] .k-kopi { --b: #432718; --t: #f0c79e; }
+[data-tampil='gelap'] .k-langit { --b: #1c4460; --t: #b5dbf4; }
+[data-tampil='gelap'] .k-jambu { --b: #5e2638; --t: #f7bcc7; }
+[data-tampil='gelap'] .k-jeruk { --b: #7a3a0e; --t: #ffc79b; }
+[data-tampil='gelap'] .k-melon { --b: #34502f; --t: #cdebc2; }
+[data-tampil='gelap'] .k-kapas { --b: #2e2234; --t: #f7f1f9; }
+[data-tampil='gelap'] .k-terung { --b: #4b2456; --t: #eccbf5; }
+[data-tampil='gelap'] .k-batu { --b: #3c4148; --t: #dde1e6; }
+[data-tampil='gelap'] .k-gandum { --b: #50412a; --t: #ecd9b3; }
+[data-tampil='gelap'] .k-toska { --b: #164a4d; --t: #a6e0d9; }

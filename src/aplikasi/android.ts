@@ -1,8 +1,13 @@
-/** Hanya di aplikasi Android: cadangan harian ke folder Download, dan kabar kalau ada versi baru. */
+/**
+ * Pekerjaan berkala sesudah aplikasi terbuka: hitungan pemakaian (web dan Android), lalu khusus
+ * aplikasi Android cadangan harian ke folder Download dan kabar kalau ada versi baru.
+ */
+import { version } from '../../package.json'
 import { buatCadangan } from '../data/cadangan.ts'
-import { asli, keAndroid } from '../perangkat/asli.ts'
+import { asli, diAndroid, keAndroid } from '../perangkat/asli.ts'
 import { pasang } from '../perangkat/pasang.svelte.ts'
 import { data } from './data.svelte.ts'
+import { bolehHitung, catatPakai } from './hitung.ts'
 
 const AWALAN = 'manki-otomatis-'
 const JAM = 3_600_000
@@ -22,8 +27,16 @@ async function cekVersi() {
   pasang.apkBaru = baru.kode > kode ? `${server}/manki.apk` : ''
 }
 
+async function hitung() {
+  if (!bolehHitung(data.tahap, import.meta.env.VITE_SERVER || location.origin)) return
+  await catatPakai({ brand: diAndroid ? 'apk' : 'web', android: /Android (\d+(\.\d+)?)/.exec(navigator.userAgent)?.[1] ?? '', appVersion: version })
+}
+
 export function jaga() {
   const cek = () => {
+    // Gagal mengirim diam saja: dicoba lagi nanti.
+    hitung().catch(() => {})
+    if (!diAndroid) return
     cadanganHarian().catch((e) => console.warn('Cadangan otomatis belum berhasil', e))
     // Tanpa internet atau server sedang sibuk: dicoba lagi nanti.
     cekVersi().catch(() => {})

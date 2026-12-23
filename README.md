@@ -14,6 +14,8 @@ Setiap kejadian di toko (penjualan, retur, barang masuk, ganti harga) disimpan d
 
 Kalau tokonya online, dokumen yang sama dikirim ke server lalu ke perangkat lain. Server hanya menyimpan dan meneruskan, tidak menghitung. Urutan sampainya tidak berpengaruh: semua perangkat berakhir dengan angka yang sama.
 
+Aplikasi mengirim hitungan pemakaian tanpa identitas ke api.kodokapp.com: pertama kali dipakai, dipakai pada hari itu dan bulan itu, dan masih dipakai setelah 7 hari, beserta jenisnya (web atau APK), versi Android, dan versi aplikasi. Isi toko tidak ikut. Hitungan ini hanya dikirim oleh aplikasi di manki.kodokapp.com dan APK-nya; server yang kamu jalankan sendiri tidak mengirimnya.
+
 Tidak ada kode khusus per jenis toko. Kafe, laundry, atau toko HP hanya berbeda modul yang menyala (`src/inti/modul.ts`), dan pemiliknya bisa mengubahnya di Pengaturan, Cara jualan.
 
 | Folder | Isi |

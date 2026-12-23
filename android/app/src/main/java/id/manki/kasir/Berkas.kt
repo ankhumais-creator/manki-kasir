@@ -10,7 +10,7 @@ const val ASAL = "https://$INANG"
 
 private const val CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
     "img-src 'self' data: blob:; font-src 'self'; " +
-    "connect-src 'self' https://manki.kodokapp.com wss://manki.kodokapp.com data: blob:; " +
+    "connect-src 'self' https://manki.kodokapp.com https://api.kodokapp.com wss://manki.kodokapp.com data: blob:; " +
     "media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
 
 private val JENIS = mapOf(

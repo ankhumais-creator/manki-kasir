@@ -7,7 +7,6 @@
   import Pesan from './komponen/Pesan.svelte'
   import Tombol from './komponen/Tombol.svelte'
   import { ingatKetikan } from './layar/lembar/ketikan.svelte.ts'
-  import { diAndroid } from './perangkat/asli.ts'
   import { bunyi, pasangPemindai } from './perangkat/pindai.ts'
   import { tampilan } from './rupa/tampilan.svelte.ts'
 
@@ -15,7 +14,7 @@
   void data.mulai(location.search === '?pakai')
   // Sinkron menyusul sesudah layar jual tampil; berkasnya tidak ikut unduhan pertama.
   void import('./aplikasi/online.svelte.ts')
-  if (diAndroid) void import('./aplikasi/android.ts').then((a) => a.jaga())
+  void import('./aplikasi/android.ts').then((a) => a.jaga())
   // Dari QR "Tambah perangkat": di toko yang sudah berjalan, kodenya diterima Pengaturan.
   const dariQr = location.hash.startsWith('#sambung=')
   if (location.search) history.replaceState(null, '', location.pathname)

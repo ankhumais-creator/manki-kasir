@@ -108,7 +108,7 @@
         {/each}
       </div>
     {:else}
-      <Kosong judul="Tidak ada yang harus dibuat" ket="Pesanan baru muncul di sini dan berbunyi sendiri. Layarnya tetap menyala." />
+      <Kosong judul="Nggak ada yang harus dibuat" ket="Pesanan baru muncul di sini dan berbunyi sendiri. Layarnya tetap menyala." />
     {/if}
   </div>
 </div>

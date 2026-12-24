@@ -29,7 +29,7 @@
   }
 </script>
 
-<Lembar judul="Simpan untuk Excel" {tutup}>
+<Lembar judul="Simpan buat Excel" {tutup}>
   <p class="redup">{tulisRentang(isi.rentang, data.tgl)}. Berkas CSV, bisa dibuka di Excel atau Google Sheets.</p>
   <ul>
     {#each PILIHAN as p (p.nama)}

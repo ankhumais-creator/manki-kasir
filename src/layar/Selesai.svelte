@@ -61,8 +61,8 @@
         {/each}
       </ul>
     {/if}
-    {#if rincian.sisa}<p class="sisa angka">Sisa {rp(rincian.sisa)} tidak ada pecahannya, bulatkan seperti biasa.</p>{/if}
-    {#if kasir.kembaliDp}<p class="sisa angka">Uang mukanya lebih. Kembalikan juga {rp(kasir.kembaliDp)} tunai.</p>{/if}
+    {#if rincian.sisa}<p class="sisa angka">Sisa {rp(rincian.sisa)} nggak ada pecahannya, bulatkan seperti biasa.</p>{/if}
+    {#if kasir.kembaliDp}<p class="sisa angka">Uang mukanya lebih. Balikin juga {rp(kasir.kembaliDp)} tunai.</p>{/if}
   </div>
 
   <div class="kirim">

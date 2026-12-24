@@ -18,7 +18,7 @@
   <button
     class={['toko', { aktif: kasir.layar === 'lainnya' }]}
     type="button"
-    aria-label="Lainnya: semua layar dan pengaturan{putus ? '. Sedang tidak tersambung ke server' : ''}"
+    aria-label="Lainnya: semua layar dan pengaturan{putus ? '. Lagi nggak tersambung ke server' : ''}"
     aria-current={kasir.layar === 'lainnya' ? 'page' : undefined}
     onclick={() => kasir.pindah('lainnya')}
   >

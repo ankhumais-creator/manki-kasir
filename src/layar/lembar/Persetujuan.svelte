@@ -52,7 +52,7 @@
     </div>
   {:else}
     <p class="redup">
-      Belum ada pemilik atau admin yang punya PIN di perangkat ini. Minta pemilik masuk, lalu membuat PIN di Pengaturan, Pengguna.
+      Belum ada pemilik atau admin yang punya PIN di perangkat ini. Minta pemilik masuk, lalu bikin PIN di Pengaturan, Pengguna.
     </p>
   {/if}
   {#snippet kaki()}

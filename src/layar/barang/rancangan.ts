@@ -184,10 +184,10 @@ export function susun(r: Rancangan, dulu: Rancangan | undefined, lama: Barang | 
 
   const grosir = r.grosir.filter((g) => g.mulai || g.harga).map((g) => {
     if (!g.mulai) salah('grosir', 'Isi mulai berapa banyak harga ini berlaku.')
-    if (!g.harga) salah('grosir', `Isi harga untuk pembelian mulai ${g.mulai! / 1000} ${satuan}.`)
+    if (!g.harga) salah('grosir', `Isi harga buat pembelian mulai ${g.mulai! / 1000} ${satuan}.`)
     return { mulai: g.mulai!, harga: g.harga! }
   }).sort((a, b) => a.mulai - b.mulai)
-  if (new Set(grosir.map((g) => g.mulai)).size < grosir.length) salah('grosir', 'Ada dua harga untuk jumlah yang sama.')
+  if (new Set(grosir.map((g) => g.mulai)).size < grosir.length) salah('grosir', 'Ada dua harga buat jumlah yang sama.')
 
   const resepJadi = (x: IsianResep | undefined) => {
     const kosong = x?.bahan.find((b) => !b.jumlah)
@@ -240,7 +240,7 @@ export function susun(r: Rancangan, dulu: Rancangan | undefined, lama: Barang | 
     seri: r.seri || undefined,
     garansi: r.garansi || undefined,
     kedaluwarsa: r.kedaluwarsa || undefined,
-    komisi: r.komisi && { jenis: r.komisi.jenis, nilai: r.komisi.nilai ?? salah('komisi', 'Isi komisinya, atau kembalikan ke pilihan pertama.') },
+    komisi: r.komisi && { jenis: r.komisi.jenis, nilai: r.komisi.nilai ?? salah('komisi', 'Isi komisinya, atau balikin ke pilihan pertama.') },
     nonaktif: lama?.nonaktif,
   }
   if (lama && dulu) {

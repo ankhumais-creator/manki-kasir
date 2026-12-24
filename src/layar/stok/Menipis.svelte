@@ -125,7 +125,7 @@
       await navigator.clipboard.writeText(teks)
       kasir.kabari('Daftar belanja disalin')
     } catch {
-      kasir.kabari('Browser ini tidak mengizinkan menyalin. Pakai tombol WhatsApp.')
+      kasir.kabari('Browser ini nggak mengizinkan menyalin. Pakai tombol WhatsApp.')
     }
   }
 
@@ -164,8 +164,8 @@
 {#snippet isi()}
   {#if dilacak}
     <div class="saring">
-      <span class="redup">Cukup untuk</span>
-      <Segmen label="Belanja cukup untuk" pilihan={CUKUP.map((h) => ({ id: h, teks: `${h} hari` }))} terpilih={hari} onpilih={(h) => (hari = h)} />
+      <span class="redup">Cukup buat</span>
+      <Segmen label="Belanja cukup buat" pilihan={CUKUP.map((h) => ({ id: h, teks: `${h} hari` }))} terpilih={hari} onpilih={(h) => (hari = h)} />
       {#if pemasok.length > 1}
         <Pilih
           label="Pemasok"

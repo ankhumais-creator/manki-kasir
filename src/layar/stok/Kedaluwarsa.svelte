@@ -106,7 +106,7 @@
       {/snippet}
     </Maya>
   {:else if daftar && data.urut.some((b) => b.kedaluwarsa)}
-    <Kosong judul="Tidak ada yang hampir kedaluwarsa" ket="Yang tanggalnya tinggal 60 hari muncul di sini, yang sudah lewat paling atas." />
+    <Kosong judul="Nggak ada yang hampir kedaluwarsa" ket="Yang tanggalnya tinggal 60 hari muncul di sini, yang sudah lewat paling atas." />
   {:else if daftar}
     <Kosong judul="Belum ada barang bertanggal" ket="Nyalakan “Punya tanggal kedaluwarsa” di barangnya, lalu isi tanggalnya tiap kali barangnya datang.">
       <Tombol onklik={() => kasir.pindah('barang')}>Buka daftar barang</Tombol>

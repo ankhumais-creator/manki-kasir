@@ -60,11 +60,11 @@
 
   let tanya = $state<'tambah' | 'keluar' | 'hapus' | null>(null)
   let sandi = $state('')
-  const belum = $derived(online.menunggu ? ` ${angka(online.menunggu)} catatan di sini belum terkirim, jadi tidak akan muncul di sana.` : '')
+  const belum = $derived(online.menunggu ? ` ${angka(online.menunggu)} catatan di sini belum terkirim, jadi nggak muncul di sana.` : '')
   async function keluar() {
     await online.keluar()
     tanya = null
-    kasir.kabari('Perangkat ini tidak lagi online')
+    kasir.kabari('Perangkat ini nggak online lagi')
   }
   async function hapus() {
     await online.hapusDariServer(sandi)
@@ -88,7 +88,7 @@
     <p class="besar">{sinkron?.judul}</p>
     {#if sinkron?.ket}<p class="redup">{sinkron.ket}</p>{/if}
     {#if online.ditolak}
-      <p class="salah">{angka(online.ditolak)} catatan tidak diterima server. Catatannya tetap aman di perangkat ini. Buat cadangan, lalu beri tahu pembuat Manki.</p>
+      <p class="salah">{angka(online.ditolak)} catatan nggak diterima server. Catatannya tetap aman di perangkat ini. Buat cadangan, lalu kabari pembuat Manki.</p>
     {/if}
   </section>
 
@@ -123,7 +123,7 @@
       {:else if batas}
         <p class="redup">Langganan sampai {batas}.</p>
       {/if}
-      <Tombol ikon="key" onklik={() => (dalam = 'sandi')}>Ganti password</Tombol>
+      <Tombol ikon="key" onklik={() => (dalam = 'sandi')}>Ganti kata sandi</Tombol>
       <div class="akhir">
         <Tombol ragam="bahaya" onklik={() => (tanya = 'keluar')}>Keluarkan perangkat ini</Tombol>
         <Tombol ragam="bahaya" onklik={() => (tanya = 'hapus')}>Hapus toko dari server</Tombol>
@@ -143,12 +143,12 @@
   <TambahPerangkat ada={semua ?? []} masuk={(d) => (semua = d)} tutup={() => (tanya = null)} />
 {:else if tanya === 'keluar'}
   <Yakin judul="Keluarkan perangkat ini?" tombol="Keluarkan" jalankan={keluar} tutup={() => (tanya = null)}>
-    <p>Isi toko di sini tetap ada dan tetap bisa dipakai, tapi jalan sendiri: penjualan di sini tidak muncul di perangkat lain, dan sebaliknya.{belum}</p>
+    <p>Isi toko di sini tetap ada dan bisa dipakai, tapi jalan sendiri: penjualan di sini nggak muncul di perangkat lain, dan sebaliknya.{belum}</p>
   </Yakin>
 {:else if tanya === 'hapus'}
   <Yakin judul="Hapus toko dari server?" tombol="Hapus dari server" nonaktif={!sandi} jalankan={hapus} tutup={() => ((tanya = null), (sandi = ''))}>
-    <p>Akun dan semua catatan {data.setelan.nama} di server dihapus. Isi toko di tiap perangkat tetap ada, tapi masing-masing jalan sendiri dan tidak lagi punya salinan di luar.</p>
-    <Sandi bind:nilai={sandi} ket="Password akun toko ini." />
+    <p>Akun dan semua catatan {data.setelan.nama} di server dihapus. Isi toko di tiap perangkat tetap ada, tapi jalan sendiri-sendiri dan nggak punya salinan di luar lagi.</p>
+    <Sandi bind:nilai={sandi} ket="Kata sandi akun toko ini." />
   </Yakin>
 {/if}
 

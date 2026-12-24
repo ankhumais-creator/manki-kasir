@@ -126,7 +126,7 @@ export function rencanakan(isi: BarisImpor[], salahBerkas: Rencana['salah'], ada
       continue
     }
     if (mirip.length) {
-      tolak(x, `Ada ${mirip.length} barang bernama ${x.nama}. Isi kolom kemasan atau barcode supaya jelas yang mana`)
+      tolak(x, `Ada ${mirip.length} barang bernama ${x.nama}. Isi kolom kemasan atau barcode biar jelas yang mana`)
       continue
     }
     const kembar = barunya.get(kunciNama(x.nama, x.isi))

@@ -10,7 +10,7 @@
 </script>
 
 <Segmen label="Tampilan" pilihan={TEMA} terpilih={tampilan.tema} onpilih={(t) => tampilan.atur(t)} />
-<p class="redup">Hanya untuk perangkat ini. Gelap lebih nyaman untuk toko yang buka malam.</p>
+<p class="redup">Cuma buat perangkat ini. Gelap lebih nyaman buat toko yang buka malam.</p>
 
 <style>
   p {

@@ -89,7 +89,7 @@
   )
   const kabar = $derived.by(() => {
     if (!isi) return ''
-    if (!seluruh) return isi.total.jual ? 'Ini penjualanmu sendiri hari ini.' : 'Kamu belum menjual apa pun hari ini.'
+    if (!seluruh) return isi.total.jual ? 'Ini penjualanmu sendiri hari ini.' : 'Kamu belum jual apa pun hari ini.'
     const stok = !hariIni || !data.punya('stok') ? '' : tipis.length ? ` ${tipis.length} barang perlu dibeli lagi.` : ' Semua stok aman.'
     return susunKabar(isi, { tgl: data.tgl, jam: jamKini }) + stok
   })
@@ -142,8 +142,8 @@
       {#if seluruh}
         <div class="saring">
           <Rentang pilihan={pilihan.id} awal={rentang.awal} akhir={rentang.akhir} kini={data.tgl} onpilih={pilih} />
-          <button type="button" class="simpan" aria-label="Simpan untuk Excel" disabled={!isi} onclick={() => (ekspor = true)}>
-            <Ikon nama="download-simple" /><span>Simpan untuk Excel</span>
+          <button type="button" class="simpan" aria-label="Simpan buat Excel" disabled={!isi} onclick={() => (ekspor = true)}>
+            <Ikon nama="download-simple" /><span>Simpan buat Excel</span>
           </button>
         </div>
       {/if}

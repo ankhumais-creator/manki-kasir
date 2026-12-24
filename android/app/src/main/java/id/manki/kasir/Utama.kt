@@ -154,7 +154,7 @@ class Utama : Activity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, alamat))
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "Tidak ada aplikasi yang bisa membukanya. Pasang dulu aplikasinya.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Nggak ada aplikasi yang bisa membukanya. Pasang dulu aplikasinya.", Toast.LENGTH_LONG).show()
         }
     }
 

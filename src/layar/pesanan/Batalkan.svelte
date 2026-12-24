@@ -30,7 +30,7 @@
 </script>
 
 <Lembar judul="Batalkan {judulPesanan(p)}" {tutup}>
-  <p>{keadaanDapur(p) ? 'Dapur ikut diberi tahu supaya tidak dibuat lagi.' : 'Pesanannya hilang dari daftar dan tidak dihitung sebagai penjualan.'}</p>
+  <p>{keadaanDapur(p) ? 'Dapur ikut dikabari biar nggak dibuat lagi.' : 'Pesanannya hilang dari daftar dan nggak dihitung sebagai penjualan.'}</p>
   <section>
     <h3>Alasannya</h3>
     <Segmen label="Alasan" kolom={2} pilihan={ALASAN.map((t) => ({ id: t, teks: t }))} terpilih={alasan} onpilih={(t) => (alasan = t)} />
@@ -39,7 +39,7 @@
   {#if p.dp > 0}
     <section>
       <h3>Uang muka {rp(p.dp)} dikembalikan lewat</h3>
-      <Segmen label="Cara mengembalikan" pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
+      <Segmen label="Cara balikin" pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
     </section>
   {/if}
   {#snippet kaki()}

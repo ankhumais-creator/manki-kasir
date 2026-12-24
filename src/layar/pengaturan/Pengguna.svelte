@@ -40,7 +40,7 @@
   <ul>{#each aktif as p (p.id)}{@render baris(p)}{/each}</ul>
   <div class="tambah"><Tombol ikon="user-plus" onklik={() => (pilih = '')}>Tambah pengguna</Tombol></div>
   {#if nonaktif.length}
-    <h3>Tidak aktif</h3>
+    <h3>Nggak aktif</h3>
     <ul>{#each nonaktif as p (p.id)}{@render baris(p)}{/each}</ul>
   {/if}
 {/if}

@@ -34,7 +34,7 @@
     if (!nilai) return
     if (metode === 'tunai' && data.punya('shift') && !data.shift) {
       kasir.lembar = { jenis: 'bukashift' }
-      return kasir.kabari('Buka shift dulu, supaya uangnya tercatat di laci')
+      return kasir.kabari('Buka shift dulu, biar uangnya tercatat di laci')
     }
     void kerja.jalankan(() => simpan(nilai, metode))
   }

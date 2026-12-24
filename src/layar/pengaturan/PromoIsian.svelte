@@ -35,7 +35,7 @@
   let memilih = $state(false)
   const kena = $derived([
     ...isi.kategori.map((id) => ({ id, nama: `Semua ${data.kategorinya(id).toLowerCase()}`, daftar: 'kategori' as const })),
-    ...isi.barang.map((id) => ({ id, nama: data.barangnya(id)?.nama ?? 'Barang yang sudah tidak ada', daftar: 'barang' as const })),
+    ...isi.barang.map((id) => ({ id, nama: data.barangnya(id)?.nama ?? 'Barang yang sudah nggak ada', daftar: 'barang' as const })),
   ])
 
   async function simpan() {
@@ -67,7 +67,7 @@
           <p class="angka">{contoh.apa}: <s>{rp(contoh.semula)}</s> jadi <b>{rp(contoh.jadi)}</b></p>
           {#if contoh.modal}<p class="awas angka">Di bawah modalnya, {rp(contoh.modal)}.</p>{/if}
         {:else}
-          <p class="awas angka">{contoh.apa} harganya {rp(contoh.semula)}, jadi promo ini tidak memotong apa pun.</p>
+          <p class="awas angka">{contoh.apa} harganya {rp(contoh.semula)}, jadi promo ini nggak memotong apa pun.</p>
         {/if}
       {/if}
     {:else}
@@ -90,13 +90,13 @@
   {:else}
     <Isian label="Besar potongan" jenis="jumlah" bind:nilai={isi.persen} akhiran="%" />
     {#if isi.jenis === 'struk'}
-      <Isian label="Kalau belanjanya mulai" jenis="uang" bind:nilai={isi.belanja} contoh="Berapa saja" />
+      <Isian label="Kalau belanjanya mulai" jenis="uang" bind:nilai={isi.belanja} contoh="Berapa aja" />
     {/if}
   {/if}
 
   {#if isi.jenis !== 'struk'}
     <section>
-      <h3>Untuk barang</h3>
+      <h3>Buat barang</h3>
       {#if kena.length}
         <ul>
           {#each kena as k (k.daftar + k.id)}
@@ -112,7 +112,7 @@
       <div><Tombol ikon="magnifying-glass" onklik={() => (memilih = true)}>Pilih barang atau kategori</Tombol></div>
     </section>
     {#if isi.jenis !== 'gratis'}
-      <Isian label="Paling sedikit beli" jenis="jumlah" bind:nilai={isi.minimal} contoh="Berapa saja" />
+      <Isian label="Paling sedikit beli" jenis="jumlah" bind:nilai={isi.minimal} contoh="Berapa aja" />
     {/if}
   {/if}
 
@@ -126,7 +126,7 @@
     />
   </section>
   <div>
-    <Sakelar nama="Hanya jam tertentu" nyala={!!isi.jam} onubah={(n) => (isi.jam = n ? [14 * 60, 17 * 60] : null)} />
+    <Sakelar nama="Cuma jam tertentu" nyala={!!isi.jam} onubah={(n) => (isi.jam = n ? [14 * 60, 17 * 60] : null)} />
     {#if isi.jam}
       <div class="dua">
         <Pilih label="Dari jam" bind:nilai={isi.jam[0]} pilihan={JAM} />
@@ -140,7 +140,7 @@
     <Isian label="Sampai tanggal" jenis="tanggal" bind:nilai={isi.sampai} />
   </div>
   {#if data.punya('pelanggan') || isi.member}
-    <Sakelar nama="Khusus member" ket="Hanya kalau pembelinya dipilih dan ditandai member" nyala={isi.member} onubah={(n) => (isi.member = n)} />
+    <Sakelar nama="Khusus member" ket="Cuma kalau pembelinya dipilih dan ditandai member" nyala={isi.member} onubah={(n) => (isi.member = n)} />
   {/if}
   {#if lama}
     <div class="akhir"><Tombol ragam="bahaya" onklik={hapus}>Hapus promo ini</Tombol></div>

@@ -130,7 +130,7 @@ export const barisLaku = (h: Harian): BarisLaku[] =>
       const varian = b?.varian?.find((v) => v.id === idVarian)?.nama
       return {
         sku, jumlah, omzet, modal,
-        nama: [b?.nama ?? 'Barang tidak dikenal', varian].filter(Boolean).join(' '),
+        nama: [b?.nama ?? 'Barang nggak dikenal', varian].filter(Boolean).join(' '),
         warna: b?.warna ?? 'kapas',
         foto: b?.foto,
         satuan: b?.satuan ?? '',
@@ -222,7 +222,7 @@ export function susunKabar(isi: Isi, kini: { tgl: string; jam: number }): string
     const biasa = minggu.length ? minggu.reduce((t, h) => t + sampai(h), 0) / minggu.length : 0
     const waktu = hariIni ? `sampai jam\u00a0${kini.jam}` : ''
     if (!total.jual) {
-      kalimat.push(hariIni ? 'Belum ada penjualan hari ini.' : 'Tidak ada penjualan hari itu.')
+      kalimat.push(hariIni ? 'Belum ada penjualan hari ini.' : 'Nggak ada penjualan hari itu.')
       if (biasa && hariIni) kalimat.push(`${namaBiasa(isi)} sudah ${rp(biasa)} ${waktu}.`)
     } else {
       if (biasa) kalimat.push(besar(`${waktu && waktu + ', '}penjualan ${banding(sampai(total), biasa, namaBiasa(isi))}.`))
@@ -230,12 +230,12 @@ export function susunKabar(isi: Isi, kini: { tgl: string; jam: number }): string
       if (total.jual >= 10) kalimat.push(`Paling sibuk jam\u00a0${Object.entries(total.jam).sort((a, b) => b[1][1] - a[1][1])[0][0]}.`)
     }
   } else if (!total.jual) {
-    kalimat.push('Tidak ada penjualan di rentang ini.')
+    kalimat.push('Nggak ada penjualan di rentang ini.')
   } else {
     if (dulu) kalimat.push(besar(`${hariIni ? 'sampai kemarin, ' : ''}penjualan per hari ${banding(dulu.kini, dulu.dulu, dulu.nama)}.`))
     const [tgl, h] = [...hari].reduce((a, b) => (omzet(b[1]) > omzet(a[1]) ? b : a))
     kalimat.push(`Paling ramai ${hariTanggal(tgl, kini.tgl)}, ${rp(omzet(h))}.`)
   }
-  if (pertama && rentang.awal < pertama) kalimat.push(`Toko ini mulai memakai Manki ${tulisTanggal(pertama, true)}.`)
+  if (pertama && rentang.awal < pertama) kalimat.push(`Toko ini mulai pakai Manki ${tulisTanggal(pertama, true)}.`)
   return kalimat.join(' ')
 }

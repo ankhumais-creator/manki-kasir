@@ -29,7 +29,7 @@
     try {
       const baru = await pulihkanToko(cadangan, !sama, (n) => (kemajuan = n))
       await perangkat.muat()
-      kasir.kabari(!sama ? `${cadangan.toko} sudah terpasang di perangkat ini` : baru ? `${angka(baru)} catatan ditambahkan` : 'Tidak ada yang baru, semua catatannya sudah ada')
+      kasir.kabari(!sama ? `${cadangan.toko} sudah terpasang di perangkat ini` : baru ? `${angka(baru)} catatan ditambahkan` : 'Nggak ada yang baru, semua catatannya sudah ada')
       tutup()
     } catch (e) {
       salah = pesanSalah(e)
@@ -45,11 +45,10 @@
     <div><dt>Transaksi</dt><dd>{angka(transaksi)}</dd></div>
   </dl>
   {#if sama}
-    <p>Catatan yang belum ada di perangkat ini ditambahkan. Yang sudah ada tidak berubah dan tidak dihitung dua kali.</p>
+    <p>Catatan yang belum ada di perangkat ini ditambahkan. Yang sudah ada nggak berubah dan nggak dihitung dua kali.</p>
   {:else}
     <p class="awas">
-      {lama} dengan {angka(banyakLama)} transaksi akan dihapus dari perangkat ini, lalu diganti {cadangan.toko}. Ini tidak bisa
-      dibatalkan.
+      {lama} dengan {angka(banyakLama)} transaksi akan dihapus dari perangkat ini, lalu diganti {cadangan.toko}. Ini nggak bisa dibatalkan.
     </p>
     <Tombol ikon="cloud-arrow-up" nonaktif={perangkat.kemajuan !== null || kemajuan !== null} onklik={perangkat.cadangkan}>Cadangkan {lama} dulu</Tombol>
     <div class="yakin"><Sakelar nama="Ya, hapus {lama} dari perangkat ini" nyala={yakin} nonaktif={kemajuan !== null} onubah={(y) => (yakin = y)} /></div>

@@ -20,8 +20,8 @@ function tulisHari(hari: number[]): string {
 /** "Kopi susu Rp15.000, Senin sampai Jumat jam 14.00 sampai 17.00" */
 export function kalimatPromo(p: Promo): string {
   const kena = [
-    ...(p.barang ?? []).map((id) => data.barangnya(id)?.nama ?? 'barang yang sudah tidak ada'),
-    ...(p.kategori ?? []).map((id) => `semua ${data.kategorinya(id).toLowerCase() || 'isi kategori yang sudah tidak ada'}`),
+    ...(p.barang ?? []).map((id) => data.barangnya(id)?.nama ?? 'barang yang sudah nggak ada'),
+    ...(p.kategori ?? []).map((id) => `semua ${data.kategorinya(id).toLowerCase() || 'isi kategori yang sudah nggak ada'}`),
   ]
   const apa = !kena.length ? 'semua barang' : kena.length > 3 ? `${kena.slice(0, 2).join(', ')}, dan ${kena.length - 2} lainnya` : sebut(kena)
   const inti = {
@@ -29,7 +29,7 @@ export function kalimatPromo(p: Promo): string {
     rupiah: () => `${apa} potong ${rp(p.nilai)}`,
     harga: () => `${apa} ${rp(p.nilai)}`,
     gratis: () => `${apa} beli ${p.beli ?? 1} gratis ${p.nilai}`,
-    struk: () => `potong ${persen(p.nilai)}${p.minimal ? ` kalau belanja mulai ${rp(p.minimal)}` : ' untuk seluruh belanja'}`,
+    struk: () => `potong ${persen(p.nilai)}${p.minimal ? ` kalau belanja mulai ${rp(p.minimal)}` : ' buat seluruh belanja'}`,
   }[p.jenis]()
   const waktu = [
     p.mulai && p.sampai ? `${tulisTanggal(p.mulai)} sampai ${tulisTanggal(p.sampai)}` : p.mulai ? `mulai ${tulisTanggal(p.mulai)}` : p.sampai ? `sampai ${tulisTanggal(p.sampai)}` : '',
@@ -102,7 +102,7 @@ export function dariIsian(i: IsianPromo): Promo {
 
 /** Apa yang masih kurang, atau '' kalau sudah bisa disimpan. */
 export function kurangnya(p: Promo): string {
-  if (!p.nama) return 'Beri nama promonya. Namanya tertulis di struk.'
+  if (!p.nama) return 'Kasih nama promonya. Namanya muncul di struk.'
   if (p.jenis === 'gratis' && (!p.nilai || !p.beli)) return 'Isi beli berapa dan gratis berapa.'
   if (!p.nilai) return p.jenis === 'harga' ? 'Isi harga khususnya.' : 'Isi besar potongannya.'
   if ((p.jenis === 'persen' || p.jenis === 'struk') && p.nilai > 10_000) return 'Potongan paling besar 100%.'

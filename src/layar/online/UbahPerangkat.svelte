@@ -47,15 +47,15 @@
   {#if !sini}
     <div class="akhir">
       <Tombol ragam="bahaya" onklik={() => (mencabut = true)}>Keluarkan perangkat ini</Tombol>
-      <p class="redup">Untuk HP yang hilang, rusak, atau tidak dipakai lagi.</p>
+      <p class="redup">Buat HP yang hilang, rusak, atau nggak dipakai lagi.</p>
     </div>
   {/if}
 </div>
 
 {#if mencabut}
   <Yakin judul="Keluarkan {p.nama}?" tombol="Keluarkan" jalankan={cabut} tutup={() => (mencabut = false)}>
-    <p>{p.nama} langsung tertutup dan tidak bisa membuka toko ini lagi, kecuali kamu sambungkan ulang.</p>
-    {#if !p.tersambung}<p>Perangkat ini sedang tidak tersambung. Transaksi di sana yang belum terkirim tidak akan masuk.</p>{/if}
+    <p>{p.nama} langsung tertutup dan nggak bisa buka toko ini lagi, kecuali kamu sambungkan ulang.</p>
+    {#if !p.tersambung}<p>Perangkat ini lagi nggak tersambung. Transaksi di sana yang belum terkirim nggak akan masuk.</p>{/if}
   </Yakin>
 {/if}
 

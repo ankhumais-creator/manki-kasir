@@ -117,7 +117,7 @@
       {:else}
         <Isian label="Nama meja" bind:nilai={nama} maks={16} contoh="VIP" fokus />
       {/if}
-      <Isian label="Ruang" bind:nilai={isiRuang} maks={24} saran={saranRuang} contoh="Teras" ket="Boleh dikosongkan kalau hanya satu ruang." />
+      <Isian label="Ruang" bind:nilai={isiRuang} maks={24} saran={saranRuang} contoh="Teras" ket="Boleh dikosongkan kalau cuma satu ruang." />
       {#if banyakCabang}<Pilih label="Ada di" bind:nilai={isiCabang} pilihan={PILIH_CABANG} />{/if}
       {#if calon.length}
         <p class="redup" aria-live="polite">

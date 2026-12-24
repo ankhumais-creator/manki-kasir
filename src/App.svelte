@@ -138,7 +138,7 @@
 {:else if data.tahap === 'tablain'}
   <div class="tengah">
     <p class="kelompok">Manki sudah terbuka di tab lain</p>
-    <p class="redup">Satu perangkat hanya memakai satu tab, supaya keranjang dan nomor struk tidak tertukar.</p>
+    <p class="redup">Satu perangkat pakai satu tab aja, biar keranjang dan nomor struk nggak tertukar.</p>
     <Tombol ragam="aksi" besar onklik={() => location.assign('?pakai')}>Pakai di sini</Tombol>
   </div>
 {:else if data.tahap === 'gagal'}
@@ -150,7 +150,7 @@
 {:else if data.kemajuan}
   <div class="tengah">
     <p class="kelompok">Menyusun ulang data, {Math.round(data.kemajuan * 100)}%</p>
-    <p class="redup">Hanya sekali sesudah pembaruan. Jangan ditutup dulu.</p>
+    <p class="redup">Sekali aja setelah pembaruan. Jangan ditutup dulu.</p>
   </div>
 {/if}
 

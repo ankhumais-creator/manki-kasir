@@ -28,7 +28,7 @@
 </script>
 
 <Isi bagian="komisi" {isi} {asal} {simpan}>
-  <p class="redup">Dipakai untuk semua jasa. Jasa atau barang tertentu bisa punya komisi sendiri di isiannya masing-masing.</p>
+  <p class="redup">Dipakai buat semua jasa. Jasa atau barang tertentu bisa punya komisi sendiri di isiannya.</p>
   <Segmen
     label="Cara menghitung"
     pilihan={[{ id: 'persen' as const, teks: 'Persen harga' }, { id: 'rupiah' as const, teks: 'Rupiah per jasa' }]}

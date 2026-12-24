@@ -2,8 +2,10 @@
  * Pekerjaan berkala sesudah aplikasi terbuka: hitungan pemakaian (web dan Android), lalu khusus
  * aplikasi Android cadangan harian ke folder Download dan kabar kalau ada versi baru.
  */
+import { mount } from 'svelte'
 import { version } from '../../package.json'
 import { buatCadangan } from '../data/cadangan.ts'
+import Donasi from '../layar/lembar/Donasi.svelte'
 import { asli, diAndroid, keAndroid } from '../perangkat/asli.ts'
 import { pasang } from '../perangkat/pasang.svelte.ts'
 import { data } from './data.svelte.ts'
@@ -33,6 +35,8 @@ async function hitung() {
 }
 
 export function jaga() {
+  // Hanya di aplikasi resmi, sama dengan hitungan pemakaian.
+  if (bolehHitung('siap', import.meta.env.VITE_SERVER || location.origin)) mount(Donasi, { target: document.body })
   const cek = () => {
     // Gagal mengirim diam saja: dicoba lagi nanti.
     hitung().catch(() => {})

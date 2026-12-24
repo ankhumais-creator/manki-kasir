@@ -25,10 +25,10 @@
   } = $props()
 
   const JALUR: Record<Jalur, { nama: string; ket: string }> = $derived({
-    browser: { nama: 'Jendela cetak', ket: `Printer apa saja yang sudah terpasang di perangkat ini. Tiap ${tiket ? 'tiket' : 'struk'} lewat jendela cetak dulu.` },
-    usb: { nama: 'Kabel USB', ket: 'Printer struk dicolok ke perangkat ini. Cetakannya langsung keluar tanpa bertanya.' },
+    browser: { nama: 'Jendela cetak', ket: `Printer apa aja yang sudah terpasang di perangkat ini. Tiap ${tiket ? 'tiket' : 'struk'} lewat jendela cetak dulu.` },
+    usb: { nama: 'Kabel USB', ket: 'Printer struk dicolok ke perangkat ini. Langsung cetak tanpa tanya.' },
     bluetooth: { nama: 'Bluetooth', ket: 'Printer struk kecil tanpa kabel. Nyalakan printernya, lalu pilih dari daftar.' },
-    serial: { nama: 'Bluetooth berpasangan atau kabel serial', ket: 'Kalau printernya tidak muncul di pilihan Bluetooth: pasangkan dulu di setelan Bluetooth perangkat, lalu pilih di sini.' },
+    serial: { nama: 'Bluetooth berpasangan atau kabel serial', ket: 'Kalau printernya nggak muncul di pilihan Bluetooth: pasangkan dulu di setelan Bluetooth perangkat, lalu pilih di sini.' },
     lan: { nama: 'Jaringan Wi-Fi atau LAN', ket: 'Printer yang tersambung ke jaringan toko.' },
   })
   /** Aplikasi Android: daftarnya ditampilkan di sini, bukan di jendela milik browser. */
@@ -99,7 +99,7 @@
   {#if cari}
     {const { jalur, ada } = $derived(cari)}
     <div class="temuan">
-      <p>{!ada ? 'Mencari printer' : ada.length ? 'Pilih printernya' : jalur === 'bluetooth' ? 'Belum ada yang dipasangkan. Pasangkan printernya dulu di setelan Bluetooth, lalu kembali ke sini.' : jalur === 'usb' ? 'Belum ada printer yang tercolok.' : 'Tidak ada yang menjawab. Tulis alamatnya sendiri di bawah.'}</p>
+      <p>{!ada ? 'Mencari printer' : ada.length ? 'Pilih printernya' : jalur === 'bluetooth' ? 'Belum ada yang dipasangkan. Pasangkan printernya dulu di setelan Bluetooth, lalu kembali ke sini.' : jalur === 'usb' ? 'Belum ada printer yang tercolok.' : 'Nggak ada yang jawab. Tulis alamatnya sendiri di bawah.'}</p>
       {#if ada?.length}
         <div class="jalur">
           {#each ada as x (x.alamat)}
@@ -128,8 +128,8 @@
     <div class="sakelar">
       {#if !tiket}<Sakelar nama="Cetak otomatis" ket="Struk dicetak begitu pembayaran diterima" nyala={p.otomatis} onubah={(otomatis) => ubah({ otomatis })} />{/if}
       {#if langsung}
-        <Sakelar nama="Potong kertas" ket="Untuk printer yang punya pisau potong" nyala={p.potong} onubah={(potong) => ubah({ potong })} />
-        {#if !tiket}<Sakelar nama="Buka laci uang" ket="Saat pembeli membayar tunai, kalau lacinya tersambung ke printer" nyala={p.laci} onubah={(laci) => ubah({ laci })} />{/if}
+        <Sakelar nama="Potong kertas" ket="Buat printer yang punya pisau potong" nyala={p.potong} onubah={(potong) => ubah({ potong })} />
+        {#if !tiket}<Sakelar nama="Buka laci uang" ket="Waktu pembeli bayar tunai, kalau lacinya nyambung ke printer" nyala={p.laci} onubah={(laci) => ubah({ laci })} />{/if}
       {/if}
     </div>
     <Tombol ikon="printer" nonaktif={mencetak} onklik={coba}>{mencetak ? 'Mencetak' : 'Cetak percobaan'}</Tombol>

@@ -46,7 +46,7 @@
 
 <Isi bagian={(sisa) => pulang(milik, sisa)} {isi} {asal} {simpan}>
   <Isian label="Nama" bind:nilai={isi.nama} maks={60} fokus={!id} />
-  <Isian label="Nomor WhatsApp" jenis="telepon" bind:nilai={isi.telepon} ket="Untuk mengirim daftar belanja." />
+  <Isian label="Nomor WhatsApp" jenis="telepon" bind:nilai={isi.telepon} ket="Buat kirim daftar belanja." />
   <Isian label="Alamat" bind:nilai={isi.alamat} maks={160} baris={2} />
   <Isian label="Catatan" bind:nilai={isi.catatan} maks={200} baris={2} contoh="Kirim tiap Selasa, minimal 5 dus" />
   {#if lama}
@@ -54,7 +54,7 @@
       {#if lama.nonaktif}<Tombol onklik={() => aturAktif(true)}>Aktifkan lagi</Tombol>
       {:else}
         <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>Nonaktifkan pemasok ini</Tombol>
-        <p class="redup">Tidak muncul lagi di daftar. Riwayat dan utangnya tetap tersimpan.</p>
+        <p class="redup">Nggak muncul lagi di daftar. Riwayat dan utangnya tetap tersimpan.</p>
       {/if}
     </div>
   {/if}

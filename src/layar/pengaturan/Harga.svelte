@@ -83,14 +83,14 @@
         <Isian label="Besarnya" jenis="jumlah" bind:nilai={isi.pajak} akhiran="%" />
       </div>
       <p class="redup catatan">
-        {isi.cara === 'tambah' ? 'Ditambahkan di atas harga barang saat dibayar.' : 'Harga di rak sudah berisi pajak. Totalnya tidak berubah, pajaknya ditulis di struk.'}
+        {isi.cara === 'tambah' ? 'Ditambahkan di atas harga barang saat dibayar.' : 'Harga di rak sudah berisi pajak. Totalnya nggak berubah, pajaknya ditulis di struk.'}
         Barang yang bebas pajak ditandai di layar Barang.
       </p>
     {/if}
   </section>
 
   <section>
-    <Isian label="Biaya layanan" jenis="jumlah" bind:nilai={isi.layanan} akhiran="%" contoh="Tidak ada" ket="Ditambahkan ke setiap transaksi, sebelum pajak." />
+    <Isian label="Biaya layanan" jenis="jumlah" bind:nilai={isi.layanan} akhiran="%" contoh="Nggak ada" ket="Ditambahkan ke setiap transaksi, sebelum pajak." />
   </section>
 
   <section>
@@ -99,7 +99,7 @@
     {#if isi.kelipatan}
       <Segmen label="Arah pembulatan" pilihan={ARAH} terpilih={isi.arah} onpilih={(a) => (isi.arah = a)} />
     {/if}
-    <p class="redup catatan">Hanya untuk yang dibayar tunai penuh. QRIS dan transfer tetap sesuai angkanya.</p>
+    <p class="redup catatan">Cuma buat yang dibayar tunai penuh. QRIS dan transfer tetap sesuai angkanya.</p>
   </section>
 
   {#if data.punya('potongan')}

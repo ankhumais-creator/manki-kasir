@@ -51,7 +51,7 @@ export async function pindaiKamera(video: HTMLVideoElement, dapat: (kode: string
     })
   } catch (e) {
     throw new Error(
-      (e as Error).name === 'NotAllowedError' ? 'Izinkan kamera untuk Manki di setelan browser, lalu coba lagi.' : 'Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakainya.',
+      (e as Error).name === 'NotAllowedError' ? 'Izinkan kamera buat Manki di setelan browser, lalu coba lagi.' : 'Kamera nggak bisa dibuka. Tutup aplikasi lain yang memakainya.',
       { cause: e },
     )
   }

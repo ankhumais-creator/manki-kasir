@@ -36,13 +36,13 @@
   const pelanggan = () => {
     if (berutang.length) return `Kasbon ${rp(berutang.reduce((t, s) => t + s.utang, 0))} dari ${angka(berutang.length)} orang`
     const n = data.pelanggan.filter((p) => !p.nonaktif).length
-    return n ? `${angka(n)} orang, tidak ada kasbon` : 'Belum ada yang dicatat'
+    return n ? `${angka(n)} orang, nggak ada kasbon` : 'Belum ada yang dicatat'
   }
 
   const pemasok = () => {
     const utang = data.pemasok.reduce((t, p) => t + Math.max(0, data.saldo.get(p.id)?.utang ?? 0), 0)
     const n = data.pemasok.filter((p) => !p.nonaktif).length
-    return utang ? `Utang ${rp(utang)}` : n ? `${angka(n)} pemasok, tidak ada utang` : 'Belum ada yang dicatat'
+    return utang ? `Utang ${rp(utang)}` : n ? `${angka(n)} pemasok, nggak ada utang` : 'Belum ada yang dicatat'
   }
 
   /** Tujuan yang dipakai toko ini dan boleh dibuka orang ini, masing-masing dengan keadaannya sekarang. */
@@ -80,8 +80,8 @@
     <div class="samping">
       {#if sinkron || bisa('pengaturan')}
         <section>
-          <h2>{sinkron?.judul ?? 'Hanya di perangkat ini'}</h2>
-          <p>{sinkron?.ket ?? 'Jadikan online supaya penjualannya bisa dipantau dari HP lain, dan tetap aman kalau perangkat ini hilang.'}</p>
+          <h2>{sinkron?.judul ?? 'Cuma di perangkat ini'}</h2>
+          <p>{sinkron?.ket ?? 'Jadikan online biar jualannya bisa dipantau dari HP lain, dan tetap aman kalau perangkat ini hilang.'}</p>
           {#if bisa('pengaturan')}<Tombol ikon="cloud-check" onklik={() => bukaPengaturan('online')}>{sinkron ? 'Atur perangkat' : 'Jadikan online'}</Tombol>{/if}
         </section>
       {/if}
@@ -97,7 +97,7 @@
             {perangkat.kemajuan === null ? 'Cadangkan sekarang' : `Menyusun berkas, ${Math.round(perangkat.kemajuan * 100)}%`}
           </Tombol>
         {:else if perangkat.rawan}
-          <p>Beri tahu pemilik toko supaya datanya dicadangkan.</p>
+          <p>Beri tahu pemilik toko biar datanya dicadangkan.</p>
         {/if}
       </section>
 

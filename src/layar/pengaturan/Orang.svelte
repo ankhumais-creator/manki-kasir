@@ -39,7 +39,7 @@
   async function simpan() {
     if (tanpaPin) {
       if (!isi.nama.trim()) throw new Error('Isi nama penggunanya.')
-      if (!isi.pinBaru && !orang?.pin) throw new Error('Isi PIN-nya, supaya tiap orang tercatat dengan namanya sendiri.')
+      if (!isi.pinBaru && !orang?.pin) throw new Error('Isi PIN-nya, biar tiap orang tercatat atas namanya sendiri.')
       if (!isi.pinLain) throw new Error(`Isi juga PIN ${tanpaPin.nama}.`)
       await simpanPengguna(tanpaPin.id, { nama: tanpaPin.nama, peran: tanpaPin.peran, pinBaru: isi.pinLain })
     }
@@ -53,7 +53,7 @@
     const { id, nama, peran } = orang
     try {
       await simpanPengguna(id, { nama, peran, nonaktif: !aktif })
-      kasir.kabari(aktif ? `${nama} aktif lagi` : `${nama} tidak bisa masuk lagi`, () => void simpanPengguna(id, { nama, peran, nonaktif: aktif }))
+      kasir.kabari(aktif ? `${nama} aktif lagi` : `${nama} nggak bisa masuk lagi`, () => void simpanPengguna(id, { nama, peran, nonaktif: aktif }))
       selesai()
     } catch (e) {
       salah = pesanSalah(e)
@@ -64,7 +64,7 @@
 <Isi bagian="pengguna" {isi} {asal} {simpan}>
   <Isian label="Nama" bind:nilai={isi.nama} maks={40} fokus={!id} />
   <div class="peran">
-    <p>Boleh apa saja</p>
+    <p>Boleh apa aja</p>
     <div role="group" aria-label="Peran">
       {#each PERAN as [p, { nama, ket }] (p)}
         <button type="button" aria-pressed={isi.peran === p} onclick={() => (isi.peran = p)}>
@@ -79,7 +79,7 @@
       label={orang?.pin ? 'PIN baru' : 'PIN'}
       jenis="pin"
       bind:nilai={isi.pinBaru}
-      ket={orang?.pin ? 'Kosongkan kalau PIN-nya tidak diganti.' : '4 sampai 6 angka, diketik setiap kali masuk.'}
+      ket={orang?.pin ? 'Kosongkan kalau PIN-nya nggak diganti.' : '4 sampai 6 angka, diketik setiap kali masuk.'}
     />
   {/if}
   {#if tanpaPin}
@@ -91,7 +91,7 @@
         <Tombol onklik={() => aturAktif(true)}>Aktifkan lagi</Tombol>
       {:else}
         <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>Nonaktifkan pengguna ini</Tombol>
-        <p class="redup catatan">Tidak bisa masuk lagi. Transaksinya tetap tercatat atas namanya.</p>
+        <p class="redup catatan">Nggak bisa masuk lagi. Transaksinya tetap tercatat atas namanya.</p>
       {/if}
       {#if salah}<p class="salah" role="alert">{salah}</p>{/if}
     </div>

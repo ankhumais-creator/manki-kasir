@@ -276,7 +276,7 @@ class Kasir {
   }
   private terkunci() {
     if (!this.pesanan?.sebagian) return false
-    this.kabari('Ini tagihan sebagian. Kembali dulu untuk mengubah pesanannya.')
+    this.kabari('Ini tagihan sebagian. Kembali dulu buat ubah pesanannya.')
     return true
   }
   private batalDapur = () => this.mintaUntukKeranjang('retur', 'Mengurangi pesanan yang sudah dikirim ke dapur')
@@ -652,7 +652,7 @@ class Kasir {
       else {
         this.muatPesanan(baru)
         this.layar = 'jual'
-        this.kabari('Pesanannya berubah di perangkat lain. Periksa lagi tagihannya.')
+        this.kabari('Pesanannya berubah di perangkat lain. Cek lagi tagihannya.')
       }
       return
     }
@@ -933,7 +933,7 @@ let bolehLagi = 0
 /** Lima kali salah berarti menunggu setengah menit. */
 export async function cocokPin(id: string, pin: string): Promise<boolean> {
   const tunggu = Math.ceil((bolehLagi - Date.now()) / 1000)
-  if (tunggu > 0) throw new Error(`Terlalu banyak salah. Coba lagi ${tunggu} detik lagi.`)
+  if (tunggu > 0) throw new Error(`Terlalu banyak salah. Coba ${tunggu} detik lagi.`)
   const p = data.pengguna.find((p) => p.id === id)
   if (p?.pin && (await hashPin(pin, p.pin.garam)) === p.pin.hash) {
     salahBeruntun = 0

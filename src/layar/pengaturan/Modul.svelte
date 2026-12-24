@@ -44,8 +44,7 @@
 </script>
 
 <p class="redup">
-  Nyalakan yang dipakai tokomu saja, supaya layar kasir tetap ringkas. Yang dimatikan hanya hilang dari layar: datanya
-  tidak dihapus dan muncul lagi saat dinyalakan.
+  Nyalakan yang dipakai tokomu aja, biar layar kasir ringkas. Yang dimatikan cuma hilang dari layar: datanya nggak dihapus dan muncul lagi kalau dinyalakan.
 </p>
 <ul>
   {#each SEMUA as id (id)}

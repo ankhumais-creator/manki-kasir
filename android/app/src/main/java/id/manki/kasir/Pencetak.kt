@@ -35,7 +35,7 @@ import java.util.concurrent.Executors
 import kotlin.concurrent.schedule
 
 const val BLUETOOTH_MATI = "Nyalakan Bluetooth lalu coba lagi."
-private const val DIAM = "Printer tidak menjawab. Nyalakan printernya lalu coba lagi."
+private const val DIAM = "Printer nggak menjawab. Nyalakan printernya lalu coba lagi."
 private const val TAK_DIKENAL = "Printer belum dikenali di perangkat ini. Buka Pengaturan lalu pilih printernya lagi."
 private const val USB_LEPAS = "Printer USB belum tersambung. Colokkan dan nyalakan printernya, lalu coba lagi."
 private const val ALAMAT_SALAH = "Alamat printer jaringannya salah. Contoh: 192.168.1.50"
@@ -79,7 +79,7 @@ class Pencetak(private val konteks: Context) {
     // ---------- Bluetooth ----------
 
     fun adaptor(): BluetoothAdapter = konteks.getSystemService(BluetoothManager::class.java)?.adapter
-        ?: throw GalatAsli("Perangkat ini tidak punya Bluetooth. Pakai printer USB atau jaringan.")
+        ?: throw GalatAsli("Perangkat ini nggak punya Bluetooth. Pakai printer USB atau jaringan.")
 
     private fun sepertiPrinter(d: BluetoothDevice) =
         d.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.IMAGING || MIRIP_PRINTER.containsMatchIn(d.name.orEmpty())

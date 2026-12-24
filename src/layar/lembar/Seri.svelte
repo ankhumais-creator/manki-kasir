@@ -70,7 +70,7 @@
     <p class="redup">Nomor ini belum tercatat masuk stok.</p>
     <Tombol onklik={() => ketuk(kata)}>Tetap jual {kata}</Tombol>
   {:else if semua}
-    <p class="redup">{semua.length ? 'Semua unitnya sudah ada di keranjang.' : 'Belum ada unit yang tercatat. Scan atau ketik nomornya untuk tetap menjual.'}</p>
+    <p class="redup">{semua.length ? 'Semua unitnya sudah ada di keranjang.' : 'Belum ada unit yang tercatat. Scan atau ketik nomornya buat tetap jual.'}</p>
   {/if}
   {#snippet kaki()}
     {#if kunci}

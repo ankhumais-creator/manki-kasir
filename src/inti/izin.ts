@@ -13,8 +13,8 @@ export const boleh = (peran: Peran, izin: Izin) =>
 export const NAMA_PERAN: Record<Peran, { nama: string; ket: string }> = {
   pemilik: { nama: 'Pemilik', ket: 'Boleh semuanya' },
   admin: { nama: 'Admin', ket: 'Semua kecuali mengatur pengguna' },
-  kasir: { nama: 'Kasir', ket: 'Menjual dan mencatat kas. Batal, retur, dan potongan besar perlu PIN atasan' },
-  petugas: { nama: 'Petugas', ket: 'Tidak memakai kasir, hanya dicatat sebagai yang mengerjakan' },
+  kasir: { nama: 'Kasir', ket: 'Jualan dan catat kas. Batal, retur, dan potongan besar perlu PIN atasan' },
+  petugas: { nama: 'Petugas', ket: 'Nggak pakai kasir, cuma dicatat sebagai yang mengerjakan' },
 }
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')

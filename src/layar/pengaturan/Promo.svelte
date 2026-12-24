@@ -49,9 +49,9 @@
         </li>
       {/each}
     </ul>
-    <p class="redup catatan">Potongannya masuk sendiri di kasir. Kalau beberapa promo kena barang yang sama, yang paling murah untuk pembeli yang dipakai.</p>
+    <p class="redup catatan">Potongannya masuk sendiri di kasir. Kalau beberapa promo kena barang yang sama, yang paling murah buat pembeli yang dipakai.</p>
   {:else}
-    <Kosong judul="Belum ada promo" ket="Misalnya kopi susu Rp15.000 tiap sore, beli 2 gratis 1, atau potong 10% kalau belanja di atas Rp100.000. Kasir tidak perlu menghitung sendiri." />
+    <Kosong judul="Belum ada promo" ket="Misalnya kopi susu Rp15.000 tiap sore, beli 2 gratis 1, atau potong 10% kalau belanja di atas Rp100.000. Kasir nggak perlu hitung sendiri." />
   {/if}
   <Tombol ikon="plus" onklik={() => (pilih = '')}>Tambah promo</Tombol>
 {/if}

@@ -33,8 +33,8 @@ import java.util.concurrent.Executors
 class GalatAsli(pesan: String, sebab: Throwable? = null) : Exception(pesan, sebab)
 
 private const val GALAT_UMUM = "Terjadi kesalahan di perangkat ini. Coba lagi."
-private const val PENUH = "Penyimpanan perangkat ini penuh. Hapus foto atau aplikasi yang tidak dipakai, lalu coba lagi."
-private const val IZIN_BLUETOOTH = "Izinkan akses Bluetooth (Perangkat di sekitar) untuk Manki, lalu coba lagi."
+private const val PENUH = "Penyimpanan perangkat ini penuh. Hapus foto atau aplikasi yang nggak dipakai, lalu coba lagi."
+private const val IZIN_BLUETOOTH = "Izinkan akses Bluetooth (Perangkat di sekitar) buat Manki, lalu coba lagi."
 
 class Jembatan(private val utama: Utama, pemuat: WebViewAssetLoader) : WebViewCompat.WebMessageListener {
     private val antreCetak = Executors.newSingleThreadExecutor()
@@ -167,7 +167,7 @@ class Jembatan(private val utama: Utama, pemuat: WebViewAssetLoader) : WebViewCo
                 if (Build.VERSION.SDK_INT >= 31) utama.izin(Manifest.permission.BLUETOOTH_CONNECT, nyalakan) else nyalakan(true)
             }
             "usb" -> if (alamat == null) lanjut() else pencetak.izinUsb(alamat) { boleh ->
-                if (boleh) lanjut() else balas.salah("Izinkan Manki memakai printer USB-nya, lalu coba lagi.")
+                if (boleh) lanjut() else balas.salah("Izinkan Manki pakai printer USB-nya, lalu coba lagi.")
             }
             "lan" -> lanjut()
             else -> throw IllegalArgumentException("jalur")

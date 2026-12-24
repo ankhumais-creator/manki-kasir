@@ -15,7 +15,7 @@ export interface Tujuan {
 const UTAMA: (Tujuan & { modul?: IdModul; izin?: Izin })[] = [
   { id: 'jual', teks: 'Jual', ket: 'Keranjang dan pembayaran' },
   { id: 'meja', teks: 'Meja', ket: 'Pesanan tiap meja', modul: 'meja' },
-  { id: 'pesanan', teks: 'Pesanan', ket: 'Titipan yang sedang dikerjakan', modul: 'pesanan' },
+  { id: 'pesanan', teks: 'Pesanan', ket: 'Titipan yang lagi dikerjakan', modul: 'pesanan' },
   { id: 'dapur', teks: 'Dapur', ket: 'Yang harus dibuat sekarang', modul: 'dapur' },
   { id: 'riwayat', teks: 'Riwayat', ket: 'Struk lama, retur, dan cetak ulang' },
   { id: 'barang', teks: 'Barang', ket: 'Harga, foto, dan barcode', izin: 'barang' },

@@ -23,7 +23,7 @@ const kunci = (isi: Isi, nama = 'kunci') => teks(isi, nama, /^[0-9a-f]{64}$/, 'P
 const perangkat = (isi: Isi) => {
   const p = (isi.perangkat ?? {}) as Isi
   return {
-    id: teks(p, 'id', /^[0-9a-z]{4}$/, 'Perangkat tidak dikenali.'),
+    id: teks(p, 'id', /^[0-9a-z]{4}$/, 'Perangkat nggak dikenali.'),
     /** Toko yang isinya sekarang ada di perangkat ini. */
     usaha: p.usaha,
     nama: teks(p, 'nama', /^.{1,60}$/, 'Beri nama perangkat ini.'),
@@ -55,7 +55,7 @@ const UMUM: Record<string, (isi: Isi, env: Env, ip: string) => Promise<unknown>>
   async daftar(isi, env, ip) {
     const hitungan = await jagaPintu(env, ip)
     const siapa = login(isi), k = kunci(isi), p = perangkat(isi)
-    const usaha = teks(isi, 'usaha', /^[0-9a-z]{16,40}$/, 'Data toko di perangkat ini tidak dikenali.')
+    const usaha = teks(isi, 'usaha', /^[0-9a-z]{16,40}$/, 'Data toko di perangkat ini nggak dikenali.')
     const kode = bakuKode(isi.kode)
     const status = await akun(env).cekLangganan(kode)
     if (status === 'terpakai') throw new Tolak(KODE_DIPAKAI, 409)
@@ -80,7 +80,7 @@ const UMUM: Record<string, (isi: Isi, env: Env, ip: string) => Promise<unknown>>
   async masuk(isi, env, ip) {
     const siapa = login(isi), k = kunci(isi), p = perangkat(isi)
     const usaha = await akun(env).masuk(siapa, k, await jagaPintu(env, ip, siapa))
-    if (!usaha) throw new Tolak('Nomor, email, atau password salah.', 403)
+    if (!usaha) throw new Tolak('Nomor, email, atau kata sandi salah.', 403)
     return pasang(env, usaha, p, 'utama', 'utama')
   },
   async pulihkan(isi, env, ip) {
@@ -106,7 +106,7 @@ interface Dikenal {
   toko: DurableObjectStub<Toko>
 }
 const wajibUtama = (d: Dikenal) => {
-  if (d.saya.tingkat !== 'utama') throw new Tolak('Hanya bisa dari perangkat utama pemilik.', 403)
+  if (d.saya.tingkat !== 'utama') throw new Tolak('Cuma bisa dari perangkat utama pemilik.', 403)
 }
 /** Jalan untuk perangkat yang sudah dikenal. */
 const DALAM: Record<string, (isi: Isi, env: Env, d: Dikenal) => Promise<unknown>> = {
@@ -139,7 +139,7 @@ const DALAM: Record<string, (isi: Isi, env: Env, d: Dikenal) => Promise<unknown>
     wajibUtama(d)
     const siapa = login(isi)
     if ((await akun(env).masuk(siapa, kunci(isi), await jagaPintu(env, d.token.usaha, siapa))) !== d.token.usaha)
-      throw new Tolak('Password salah.', 403)
+      throw new Tolak('Kata sandi salah.', 403)
     await akun(env).hapus(d.token.usaha)
     await d.toko.hapusSemua()
     return {}
@@ -148,7 +148,7 @@ const DALAM: Record<string, (isi: Isi, env: Env, d: Dikenal) => Promise<unknown>
 
 /** Untuk pemilik layanan: membuat, memperpanjang, dan menghentikan kode langganan. */
 async function kelola(isi: Isi, env: Env, ip: string, pembawa = '') {
-  if (!env.KUNCI_KELOLA) throw new Tolak('Tidak ditemukan.', 404)
+  if (!env.KUNCI_KELOLA) throw new Tolak('Nggak ketemu.', 404)
   const hitungan = await jagaPintu(env, ip)
   if (!sama(pembawa, env.KUNCI_KELOLA)) {
     await akun(env).gagal(hitungan)
@@ -159,7 +159,7 @@ async function kelola(isi: Isi, env: Env, ip: string, pembawa = '') {
     if (typeof x !== 'number' || !Number.isInteger(x) || x < 0 || x > 3660) throw new Tolak('Masa aktif harus 0 sampai 3660 hari.')
     return x
   }
-  const tidakAda = () => new Tolak('Kode ini tidak ditemukan.', 404)
+  const tidakAda = () => new Tolak('Kode ini nggak ketemu.', 404)
   const kode = bakuKode(isi.kode)
   let baru: string | undefined
   if (isi.aksi === 'buat') {
@@ -174,7 +174,7 @@ async function kelola(isi: Isi, env: Env, ip: string, pembawa = '') {
     if (!(await akun(env).cekLangganan(kode))) throw tidakAda()
     const l = await akun(env).hentikan(kode)
     if (l) await toko(env, l.usaha).aturSampai(Date.now())
-  } else if (isi.aksi !== 'daftar') throw new Tolak('Aksi tidak dikenali.')
+  } else if (isi.aksi !== 'daftar') throw new Tolak('Aksi nggak dikenali.')
   return { ...(await akun(env).daftarLangganan()), ...(baru && { kode: baru }) }
 }
 
@@ -183,7 +183,7 @@ async function kenali(tokenTeks: string | null | undefined, env: Env): Promise<D
   const t = token && toko(env, token.usaha)
   const saya = token && (await t!.kenal(token.perangkat, token.rahasia))
   if (saya === 'dihapus') throw new Tolak('Toko ini sudah dihapus dari server.', 410)
-  if (!token || !t || !saya) throw new Tolak('Perangkat ini sudah dicabut dari toko. Masuk lagi untuk menyambungkan.', 401)
+  if (!token || !t || !saya) throw new Tolak('Perangkat ini sudah dicabut dari toko. Masuk lagi buat menyambungkan.', 401)
   return { token, saya, toko: t }
 }
 
@@ -200,7 +200,7 @@ async function bacaTeks(minta: Request, maks: number, mampat = false): Promise<s
       hasil += urai.decode(potong, { stream: true })
     }
   } catch (e) {
-    throw e instanceof Tolak ? e : new Tolak('Isi kiriman tidak dikenali.')
+    throw e instanceof Tolak ? e : new Tolak('Isi kiriman nggak dikenali.')
   }
   return hasil + urai.decode()
 }
@@ -213,7 +213,7 @@ async function jawab(minta: Request, env: Env): Promise<Response> {
   if (jalan === 'sambung') {
     if (minta.headers.get('upgrade') !== 'websocket') throw new Tolak('Harus lewat sambungan langsung.', 426)
     const asal = minta.headers.get('origin')
-    if (asal && asal !== url.origin && asal !== ASAL_APK) throw new Tolak('Alamat ini tidak diizinkan.', 403)
+    if (asal && asal !== url.origin && asal !== ASAL_APK) throw new Tolak('Alamat ini nggak diizinkan.', 403)
     // Browser tidak bisa memberi header pada WebSocket, jadi tokennya dititipkan di daftar protokol, bukan di alamat.
     const token = minta.headers.get('sec-websocket-protocol')?.split(',')[1]?.trim()
     const d = await kenali(token, env)
@@ -225,7 +225,7 @@ async function jawab(minta: Request, env: Env): Promise<Response> {
     const isi = await d.toko.tarik(d.saya.id, Number(url.searchParams.get('n')) || 0)
     return new Response(isi, { headers: { 'content-type': 'application/json' } })
   }
-  if (minta.method !== 'POST') throw new Tolak('Tidak ditemukan.', 404)
+  if (minta.method !== 'POST') throw new Tolak('Nggak ketemu.', 404)
   if (jalan === 'kirim') {
     const d = await kenali(pembawa, env)
     const hasil = await d.toko.kirim(d.saya.id, await bacaTeks(minta, 4_000_000, minta.headers.get('x-mampat') === 'gzip'))
@@ -236,12 +236,12 @@ async function jawab(minta: Request, env: Env): Promise<Response> {
   try {
     isi = Object(JSON.parse(await bacaTeks(minta, 20_000)))
   } catch (e) {
-    throw e instanceof Tolak ? e : new Tolak('Isi kiriman tidak dikenali.')
+    throw e instanceof Tolak ? e : new Tolak('Isi kiriman nggak dikenali.')
   }
   if (jalan === 'kelola') return Response.json(await kelola(isi, env, ip, pembawa))
   if (Object.hasOwn(UMUM, jalan)) return Response.json(await UMUM[jalan](isi, env, ip))
   if (Object.hasOwn(DALAM, jalan)) return Response.json(await DALAM[jalan](isi, env, await kenali(pembawa, env)))
-  throw new Tolak('Tidak ditemukan.', 404)
+  throw new Tolak('Nggak ketemu.', 404)
 }
 
 export default {
@@ -258,7 +258,7 @@ export default {
       if (!(e instanceof Tolak)) console.error(e)
       hasil = e instanceof Tolak
         ? Response.json({ pesan: e.message }, { status: e.status })
-        : Response.json({ pesan: 'Server sedang bermasalah. Coba lagi sebentar.' }, { status: 500 })
+        : Response.json({ pesan: 'Server lagi bermasalah. Coba sebentar lagi.' }, { status: 500 })
     }
     if (hasil.status === 101) return hasil
     const balasan = new Response(hasil.body, hasil)

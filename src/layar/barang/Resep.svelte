@@ -31,7 +31,7 @@
   const tanpaModal = $derived(isi.bahan.filter((b) => !modalSku(b.sku)).map((b) => skunya(b.sku)?.nama ?? 'bahan yang sudah dihapus'))
 
   function tambah(s: Sku) {
-    if (idBarang && memerlukan(s.barang, idBarang)) return void (pesan = `${s.nama} sendiri memakai barang ini, jadi tidak bisa jadi bahannya.`)
+    if (idBarang && memerlukan(s.barang, idBarang)) return void (pesan = `${s.nama} sendiri pakai barang ini, jadi nggak bisa jadi bahannya.`)
     // Yang dibuat saat dijual tidak punya stok, jadi bahannya yang dimasukkan.
     const baru: IsianResep['bahan'] = s.barang.lacak ? [{ sku: s.sku }] : resepnya(s)!.map((r) => ({ sku: r.sku, jumlah: Math.round((r.jumlah * (isi.untuk || 1000)) / 1000) }))
     for (const b of baru) {
@@ -49,13 +49,13 @@
   <p class="redup">
     {lacak
       ? 'Stok barang ini dihitung, jadi bahannya berkurang waktu barangnya dibuat, lewat Stok lalu Buat.'
-      : 'Stok barang ini tidak dihitung, jadi bahannya berkurang sendiri tiap kali terjual.'}
+      : 'Stok barang ini nggak dihitung, jadi bahannya berkurang sendiri tiap kali terjual.'}
   </p>
 
   {#if isi.bahan.length}
     <div class="baris">
-      <span>Takaran untuk</span>
-      <Isian label="Takaran ini untuk berapa {satuan}" tanpaLabel jenis="jumlah" bind:nilai={isi.untuk} akhiran={satuan} contoh="1" />
+      <span>Takaran buat</span>
+      <Isian label="Takaran ini buat berapa {satuan}" tanpaLabel jenis="jumlah" bind:nilai={isi.untuk} akhiran={satuan} contoh="1" />
     </div>
     <ul>
       {#each isi.bahan as b, i (b.sku)}
@@ -87,7 +87,7 @@
   {#if hasil.length}
     <div class="hasil">{#each hasil as s (s.sku)}<BarisSku {s} onpilih={() => tambah(s)} />{/each}</div>
   {:else if cari.trim()}
-    <p>Tidak ada “{cari.trim()}” yang stoknya dihitung. Simpan barang ini dulu, lalu tambahkan bahannya sebagai barang biasa tanpa harga jual.</p>
+    <p>Nggak ada “{cari.trim()}” yang stoknya dihitung. Simpan barang ini dulu, lalu tambah bahannya sebagai barang biasa tanpa harga jual.</p>
   {/if}
   {#if pesan}<p class="pesan" role="status">{pesan}</p>{/if}
 

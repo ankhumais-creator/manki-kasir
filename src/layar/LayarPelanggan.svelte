@@ -44,7 +44,7 @@
     <div class="total">
       {#if isi.qris}
         <div class="qr"><Qris isi={qrisBernominal(isi.qris, isi.total)} /></div>
-        <p>Pindai untuk membayar</p>
+        <p>Pindai buat bayar</p>
       {:else}<p>{isi.cara ? `Bayar ${isi.cara === 'QRIS' ? 'QRIS' : isi.cara.toLowerCase()}` : 'Total'}</p>{/if}
       <Pas teks={rp(isi.total)} maks={0.2} />
       {#if isi.diterima}<p class="angka">Diterima {rp(isi.diterima)}{isi.kembali ? `, kembali ${rp(isi.kembali)}` : ''}</p>{/if}

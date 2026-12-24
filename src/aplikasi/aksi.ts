@@ -121,8 +121,8 @@ export async function simpanPengguna(id: string | null, isi: { nama: string; per
   // Petugas tidak pernah masuk, jadi tidak perlu PIN dan tidak membuat orang lain perlu PIN.
   const petugas = isi.peran === 'petugas'
   const lain = data.pengguna.filter((p) => p.id !== id && !p.nonaktif && p.peran !== 'petugas')
-  if (!isi.nonaktif && !petugas && lain.length && !lama?.pin && !isi.pinBaru) throw new Error('Isi PIN-nya, supaya tiap orang tercatat dengan namanya sendiri.')
-  if (!isi.nonaktif && !petugas && lain.some((p) => !p.pin)) throw new Error(`Buat PIN untuk ${lain.find((p) => !p.pin)!.nama} dulu.`)
+  if (!isi.nonaktif && !petugas && lain.length && !lama?.pin && !isi.pinBaru) throw new Error('Isi PIN-nya, biar tiap orang tercatat atas namanya sendiri.')
+  if (!isi.nonaktif && !petugas && lain.some((p) => !p.pin)) throw new Error(`Bikin PIN buat ${lain.find((p) => !p.pin)!.nama} dulu.`)
   if ((isi.nonaktif || isi.peran !== 'pemilik') && !lain.some((p) => p.peran === 'pemilik')) throw new Error('Harus ada satu pemilik yang aktif.')
   const garam = acak(16)
   const baru: Partial<Pengguna> = {
@@ -276,7 +276,7 @@ export const catatKas = (nilai: number, alasan: string, kategori?: IdKas, metode
 /** `hitung`: uang di laci menurut hitungan tangan. Mengembalikan shift yang sudah tertutup. */
 export async function tutupShift(hitung: number): Promise<Shift> {
   const s = data.shift
-  if (!s) throw new Error('Tidak ada shift yang terbuka.')
+  if (!s) throw new Error('Nggak ada shift yang terbuka.')
   await data.catat('shift.tutup', { shift: s.id, hitung, sistem: uangLaci(s) }, { lokal: { shift: undefined } })
   data.shift = null
   return (await db.ambil('shift', s.id))!

@@ -72,9 +72,9 @@
   <Hasil teks={rp(isian.nilai)} samar={!isian.nilai} />
   <div class="cepat">
     <!-- Isian "Lainnya" menempati tempat tombolnya, supaya papan angka tidak terdorong keluar layar. -->
-    <Segmen label="Untuk apa" kolom={3} pilihan={untuk === 'lain' ? pilihan.slice(0, -1) : pilihan} terpilih={untuk} onpilih={(u) => (untuk = u)} />
+    <Segmen label="Buat apa" kolom={3} pilihan={untuk === 'lain' ? pilihan.slice(0, -1) : pilihan} terpilih={untuk} onpilih={(u) => (untuk = u)} />
     {#if bebas}
-      <Isian label="Untuk apa" tanpaLabel bind:nilai={lain} contoh="Tulis keperluannya" maks={60} fokus onenter={simpan} />
+      <Isian label="Buat apa" tanpaLabel bind:nilai={lain} contoh="Tulis keperluannya" maks={60} fokus onenter={simpan} />
     {/if}
     <PapanAngka onketik={isian.ketik} />
   </div>

@@ -65,7 +65,7 @@ export async function bacaCadangan(berkas: Blob): Promise<Cadangan> {
   }
   if (ket?.manki !== 1) throw new Error('Berkas ini bukan cadangan Manki.')
   if (akhir.akhir !== dokumen.length) throw new Error('Berkas cadangan ini terpotong. Pakai berkas lain.')
-  if (!dokumen.every(sah)) throw new Error('Isi berkas cadangan ini tidak dikenali.')
+  if (!dokumen.every(sah)) throw new Error('Isi berkas cadangan ini nggak dikenali.')
   return { ...ket, dokumen }
 }
 

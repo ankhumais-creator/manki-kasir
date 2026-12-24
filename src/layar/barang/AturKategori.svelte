@@ -94,7 +94,7 @@
             {#if !isi || daftar.length > 1}
               <Tombol ragam="bahaya" ikon="trash" onklik={() => hapus(k)}>{isi ? 'Pindahkan barangnya, lalu hapus' : 'Hapus kategori'}</Tombol>
             {:else}
-              <p class="redup">Satu-satunya kategori yang berisi barang belum bisa dihapus. Buat kategori lain dulu.</p>
+              <p class="redup">Satu-satunya kategori yang berisi barang belum bisa dihapus. Bikin kategori lain dulu.</p>
             {/if}
           </form>
         {/if}
@@ -102,7 +102,7 @@
     {/each}
   </ul>
 {:else}
-  <Kosong judul="Belum ada kategori" ket="Kategori membuat barang lebih cepat ketemu di layar jual." />
+  <Kosong judul="Belum ada kategori" ket="Kategori bikin barang lebih cepat ketemu di layar jual." />
 {/if}
 
 <form class="tambah" onsubmit={(e) => (e.preventDefault(), void tambah())}>

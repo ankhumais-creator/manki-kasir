@@ -42,7 +42,7 @@
           </button>
         </li>
       {:else}
-        <li class="redup kosong">Tidak ada nomor itu di stok.</li>
+        <li class="redup kosong">Nggak ada nomor itu di stok.</li>
       {/each}
     </ul>
   </div>

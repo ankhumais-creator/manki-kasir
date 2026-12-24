@@ -18,7 +18,7 @@ import { aturan, judulPesanan, kasir, kodeSeri, namaItem, rakit, type IsiTiket }
 /** Yang hanya dipakai toko dengan modulnya: pesanan, dapur, resep, nomor seri, pemasok, cabang. Diunduh saat dibutuhkan. */
 
 const perluShift = () => {
-  if (data.punya('shift') && !data.shift) throw new Error('Buka shift dulu, supaya uangnya tercatat di laci.')
+  if (data.punya('shift') && !data.shift) throw new Error('Buka shift dulu, biar uangnya tercatat di laci.')
 }
 
 // ---------- pesanan ----------

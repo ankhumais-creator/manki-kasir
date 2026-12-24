@@ -57,7 +57,7 @@
     sibuk = true
     try {
       await pakaiCabang(id)
-      kasir.kabari(`Perangkat ini sekarang berjualan untuk ${nama}`)
+      kasir.kabari(`Perangkat ini sekarang jualan buat ${nama}`)
       void beriTahuServer(id).catch(() => {})
     } catch (e) {
       kasir.kabari(pesanSalah(e))
@@ -80,8 +80,7 @@
 {:else if !cabang.length}
   <p>{data.setelan.nama} masih satu tempat.</p>
   <p class="redup">
-    Tambah cabang kalau kamu berjualan di tempat lain. Daftar barang, harga, dan pelanggannya sama; stok, shift, dan
-    laporannya sendiri-sendiri, dan barang bisa dikirim antar cabang.
+    Tambah cabang kalau jualan di tempat lain. Daftar barang, harga, dan pelanggannya sama. Stok, shift, dan laporannya sendiri-sendiri. Barang bisa dikirim antar cabang.
   </p>
   <div class="tambah"><Tombol ikon="storefront" onklik={() => buka('')}>Tambah cabang</Tombol></div>
 {:else}
@@ -98,7 +97,7 @@
   <div class="tambah"><Tombol ikon="storefront" onklik={() => buka('')}>Tambah cabang</Tombol></div>
 
   {#if cabang.length > 1}
-    <h3>Perangkat ini berjualan untuk</h3>
+    <h3>Perangkat ini jualan buat</h3>
     <div class="pakai" role="group" aria-label="Cabang perangkat ini">
       {#each cabang as c (c.id)}
         <button type="button" aria-pressed={c.id === sini} disabled={sibuk} onclick={() => pakai(c.id)}>

@@ -88,7 +88,7 @@
       {:else}
         <div class="besar">
           <Pas teks="Belum buka" maks={0.2} />
-          <p class="ket">Buka shift dulu sebelum menerima uang, supaya isi laci bisa dicocokkan saat tutup.</p>
+          <p class="ket">Buka shift dulu sebelum terima uang, biar isi laci bisa dicocokkan saat tutup.</p>
         </div>
       {/if}
     </aside>
@@ -115,7 +115,7 @@
           </Maya>
         </div>
       {:else if lama}
-        <Kosong judul="Belum ada shift yang ditutup" ket={melihat ? 'Setiap shift yang ditutup tercatat di sini, lengkap dengan selisih lacinya.' : 'Setiap shift yang ditutup tercatat di sini.'} />
+        <Kosong judul="Belum ada shift yang ditutup" ket={melihat ? 'Tiap shift yang ditutup tercatat di sini, lengkap dengan selisih lacinya.' : 'Tiap shift yang ditutup tercatat di sini.'} />
       {/if}
     </section>
   </div>

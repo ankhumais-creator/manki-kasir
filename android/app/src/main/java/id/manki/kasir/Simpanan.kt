@@ -59,7 +59,7 @@ class Simpanan(private val konteks: Context) {
             put(Downloads.MIME_TYPE, s.jenis)
             put(Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Manki")
             put(Downloads.IS_PENDING, 1)
-        }) ?: throw IOException("Tidak bisa membuat berkas")
+        }) ?: throw IOException("Nggak bisa membuat berkas")
         try {
             isi.openOutputStream(tempat)!!.use { keluar -> s.berkas.inputStream().use { it.copyTo(keluar) } }
             isi.update(tempat, ContentValues().apply { put(Downloads.IS_PENDING, 0) }, null, null)

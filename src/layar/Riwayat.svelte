@@ -146,9 +146,9 @@
       </div>
     {:else if isi}
       {#if kata}
-        <Kosong judul="Tidak ada yang cocok" ket="Barang dan pelanggan dicari di tanggal ini saja. Nomor struk dicari di semua tanggal." />
+        <Kosong judul="Nggak ada yang cocok" ket="Barang dan pelanggan dicari di tanggal ini aja. Nomor struk dicari di semua tanggal." />
       {:else}
-        <Kosong judul={hari ? 'Tidak ada transaksi di hari itu' : 'Belum ada transaksi hari ini'} ket={hari ? undefined : 'Begitu ada yang membayar, struknya muncul di sini.'}>
+        <Kosong judul={hari ? 'Nggak ada transaksi di hari itu' : 'Belum ada transaksi hari ini'} ket={hari ? undefined : 'Begitu ada yang bayar, struknya muncul di sini.'}>
           {#if !hari}<Tombol onklik={() => kasir.pindah('jual')}>Mulai jualan</Tombol>{/if}
         </Kosong>
       {/if}

@@ -51,7 +51,7 @@
 {:else}
   <Kepala />
   <div class="mati">
-    <Kosong judul="Stok tidak dihitung di toko ini" ket="Nyalakan bagian Stok di Pengaturan kalau barangnya mau dihitung. Catatan lamanya tidak hilang.">
+    <Kosong judul="Stok nggak dihitung di toko ini" ket="Nyalakan bagian Stok di Pengaturan kalau barangnya mau dihitung. Catatan lamanya nggak hilang.">
       {#if data.saya && boleh(data.saya.peran, 'pengaturan')}<Tombol onklik={() => kasir.pindah('pengaturan')}>Buka Pengaturan</Tombol>{/if}
     </Kosong>
   </div>

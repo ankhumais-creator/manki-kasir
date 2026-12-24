@@ -51,7 +51,7 @@
     <div class={{ cocok: melihat && !selisih, beda: melihat && selisih }}>
       <Hasil teks={!melihat ? rp(shift.tutup!.hitung) : !selisih ? 'Cocok' : `${selisih < 0 ? 'Kurang' : 'Lebih'} ${rp(Math.abs(selisih))}`}>
         {#if melihat}Dihitung {rp(shift.tutup!.hitung)}, seharusnya {rp(shift.tutup!.sistem)}.
-        {:else}<span class="redup">Uang yang kamu hitung sudah dicatat. Pemilik bisa melihat hasilnya.</span>{/if}
+        {:else}<span class="redup">Uang yang kamu hitung sudah dicatat. Pemilik bisa lihat hasilnya.</span>{/if}
       </Hasil>
     </div>
   {:else}

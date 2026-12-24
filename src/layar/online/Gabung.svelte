@@ -28,9 +28,9 @@
   const PILIHAN: { id: Jalan; teks: string }[] = [
     { id: 'kode', teks: 'Pakai kode' },
     { id: 'masuk', teks: 'Password' },
-    { id: 'lupa', teks: 'Lupa password' },
+    { id: 'lupa', teks: 'Lupa kata sandi' },
   ]
-  const TOMBOL: Record<Jalan, string> = { kode: 'Sambungkan', masuk: 'Masuk', lupa: 'Ganti password dan masuk' }
+  const TOMBOL: Record<Jalan, string> = { kode: 'Sambungkan', masuk: 'Masuk', lupa: 'Ganti kata sandi dan masuk' }
 
   const dariQr = kodeDariAlamat()
   let jalan = $state<Jalan>(dariQr ? 'kode' : untrack(() => awal))
@@ -119,14 +119,13 @@
       <p class="redup">
         {online.keadaan === 'luring'
           ? 'Internetnya terputus. Lanjut sendiri begitu tersambung lagi.'
-          : 'Barang, stok, pelanggan, dan semua transaksinya sedang diambil. Jangan ditutup dulu.'}
+          : 'Barang, stok, pelanggan, dan semua transaksinya lagi diambil. Jangan ditutup dulu.'}
       </p>
     </div>
   {:else if tanya}
     <div class="isi">
       <p class="awas">
-        {lama} dengan {angka(transaksi)} transaksi akan dihapus dari perangkat ini, lalu diganti toko yang baru disambungkan. Ini
-        tidak bisa dibatalkan.
+        {lama} dengan {angka(transaksi)} transaksi akan dihapus dari perangkat ini, lalu diganti toko yang baru disambungkan. Ini nggak bisa dibatalkan.
       </p>
       <Tombol ikon="cloud-arrow-up" nonaktif={perangkat.kemajuan !== null || sibuk} onklik={perangkat.cadangkan}>Cadangkan {lama} dulu</Tombol>
       <Sakelar nama="Ya, hapus {lama} dari perangkat ini" nyala={yakin} nonaktif={sibuk} onubah={(y) => (yakin = y)} />
@@ -141,14 +140,14 @@
       {:else}
         <p class="redup">
           {jalan === 'masuk'
-            ? 'Untuk pemilik. Perangkat ini bisa menambah dan mengeluarkan perangkat lain.'
-            : 'Pakai kode pemulihan yang kamu simpan waktu membuat toko ini online.'}
+            ? 'Buat pemilik. Perangkat ini bisa menambah dan mengeluarkan perangkat lain.'
+            : 'Pakai kode pemulihan yang kamu simpan waktu bikin toko ini online.'}
         </p>
         <Isian label="Nomor HP atau email" bind:nilai={isi.login} maks={200} />
         {#if jalan === 'lupa'}<Isian label="Kode pemulihan" bind:nilai={isi.pulih} maks={24} contoh="ABCD-EFGH-JKMN-PQRS" />{/if}
-        <Sandi label={jalan === 'lupa' ? 'Password baru' : 'Password'} bind:nilai={isi.sandi} />
+        <Sandi label={jalan === 'lupa' ? 'Kata sandi baru' : 'Password'} bind:nilai={isi.sandi} />
       {/if}
-      <Isian label="Nama perangkat ini" bind:nilai={isi.nama} maks={40} ket="Supaya mudah dikenali di daftar perangkat." />
+      <Isian label="Nama perangkat ini" bind:nilai={isi.nama} maks={40} ket="Biar mudah dikenali di daftar perangkat." />
       {#if salah}<p class="salah" role="alert">{salah}</p>{/if}
       <button type="submit" hidden>Sambungkan</button>
     </form>

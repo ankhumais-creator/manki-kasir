@@ -33,7 +33,7 @@
 
 <Lembar judul={barang.nama} {tutup} tekan={papanKetik(isian.ketik, simpan)}>
   <Hasil teks={rp(isian.nilai)} samar={!isian.nilai}>
-    {#if banyak === 1000}<span class="redup">Harga untuk 1 {barang.satuan}{tambah ? `, belum termasuk pilihan ${rp(tambah)}` : ''}</span>
+    {#if banyak === 1000}<span class="redup">Harga buat 1 {barang.satuan}{tambah ? `, belum termasuk pilihan ${rp(tambah)}` : ''}</span>
     {:else}<span class="redup">Harga per {barang.satuan}.</span> {jumlah(banyak)} {barang.satuan} jadi {rp(kali(isian.nilai + tambah, banyak))}{/if}
   </Hasil>
   <div class="cepat">

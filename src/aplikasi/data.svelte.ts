@@ -209,7 +209,7 @@ class Data {
   promo = (member: boolean): Promo[] => (this.punya('promo') ? promoAktif(this.setelan.promo, this.waktu, member) : [])
   /** Tempat barang ini dibuat, kalau tokonya memakai dapur. */
   stasiun = (b?: Barang) => (b && this.punya('dapur') ? this.setelan.kategori.find((k) => k.id === b.kategori)?.stasiun : undefined)
-  namaPengguna = (id: string) => this.pengguna.find((p) => p.id === id)?.nama ?? 'Tidak dikenal'
+  namaPengguna = (id: string) => this.pengguna.find((p) => p.id === id)?.nama ?? 'Nggak dikenal'
   kategorinya = (id: string) => this.setelan.kategori.find((k) => k.id === id)?.nama ?? ''
 
   /** Kunci stok semua varian barang ini, atau barangnya sendiri. */
@@ -429,7 +429,7 @@ export function pesanSalah(e: unknown): string {
   const nama = (e as Error)?.name
   if (nama === 'QuotaExceededError') return 'Penyimpanan perangkat ini penuh. Hapus berkas lain dulu, lalu coba lagi.'
   if (nama === 'SecurityError' || nama === 'InvalidStateError')
-    return 'Browser ini tidak mengizinkan penyimpanan data. Jangan pakai mode samaran, dan izinkan penyimpanan untuk situs ini.'
+    return 'Browser ini nggak mengizinkan penyimpanan data. Jangan pakai mode samaran, izinkan penyimpanan buat situs ini.'
   return e instanceof Error && e.message ? e.message : 'Ada yang gagal. Coba lagi.'
 }
 

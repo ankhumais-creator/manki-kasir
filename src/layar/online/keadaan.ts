@@ -12,13 +12,13 @@ export function tulisSinkron(): { judul: string; ket: string } | null {
   if (keadaan === 'menyambung') return { judul: 'Menyambung ke server', ket: menunggu ? `${catatan} menunggu dikirim.` : '' }
   if (keadaan === 'luring')
     return {
-      judul: 'Sedang tidak tersambung',
+      judul: 'Lagi nggak tersambung',
       ket: `Jualan tetap jalan. ${menunggu ? `${catatan} terkirim` : 'Catatannya terkirim'} sendiri begitu internetnya kembali.`,
     }
   if (keadaan === 'berakhir')
     return {
       judul: 'Langganan berakhir',
-      ket: `Jualan di perangkat ini tetap jalan, tapi catatannya tidak lagi disamakan dengan perangkat lain. Perpanjang lewat support@kodokapp.com.${menunggu ? ` ${catatan} menunggu dikirim.` : ''}`,
+      ket: `Jualan di perangkat ini tetap jalan, tapi catatannya nggak disamakan lagi dengan perangkat lain. Perpanjang lewat support@kodokapp.com.${menunggu ? ` ${catatan} menunggu dikirim.` : ''}`,
     }
   return null
 }

@@ -192,7 +192,7 @@
   const ALAT = $derived<{ id: Alat; ikon: string; nama: string; ket: string }[]>([
     { id: 'kategori', ikon: 'stack', nama: 'Kategori', ket: 'Tambah, ganti nama, dan urutkan' },
     { id: 'impor', ikon: 'upload-simple', nama: 'Impor barang', ket: 'Dari Excel atau berkas CSV, ribuan sekaligus' },
-    { id: 'ekspor', ikon: 'download-simple', nama: 'Ekspor ke CSV', ket: 'Untuk dibuka di Excel, bisa diimpor lagi' },
+    { id: 'ekspor', ikon: 'download-simple', nama: 'Ekspor ke CSV', ket: 'Buat dibuka di Excel, bisa diimpor lagi' },
     { id: 'label', ikon: 'tag', nama: 'Label harga', ket: 'Cetak label rak dengan barcode' },
     ...(berstok ? [{ id: 'stok' as const, ikon: 'warehouse', nama: 'Stok', ket: 'Terima barang, opname, dan yang menipis' }] : []),
   ])
@@ -305,14 +305,14 @@
       </Kosong>
     {:else if cari.trim()}
       {const teks = $derived(cari.trim())}
-      <Kosong judul="Tidak ada “{teks}”{saring ? ` yang ${SARING[saring].teks}` : ''}">
+      <Kosong judul="Nggak ada “{teks}”{saring ? ` yang ${SARING[saring].teks}` : ''}">
         <div class="tombol">
           {#if saring}<Tombol onklik={() => (saring = '')}>Cari di semua barang</Tombol>{/if}
           <Tombol ikon="plus" onklik={() => baru(/^\d{6,}$/.test(teks) ? { barcode: [teks] } : { nama: teks })}>Tambah barang ini</Tombol>
         </div>
       </Kosong>
     {:else if saring}
-      <Kosong judul="Tidak ada lagi yang {SARING[saring].teks}"><Tombol onklik={() => (saring = '')}>Lihat semua barang</Tombol></Kosong>
+      <Kosong judul="Nggak ada lagi yang {SARING[saring].teks}"><Tombol onklik={() => (saring = '')}>Lihat semua barang</Tombol></Kosong>
     {:else}
       <Kosong judul="{data.kategorinya(kategori)} masih kosong"><Tombol ikon="plus" onklik={() => baru()}>Tambah barang di sini</Tombol></Kosong>
     {/if}

@@ -184,7 +184,7 @@
 
   {#if lama?.nonaktif}
     <div class="nonaktif">
-      <p><b>Barang ini nonaktif.</b> Tidak muncul di layar jual, riwayatnya tetap ada.</p>
+      <p><b>Barang ini nonaktif.</b> Nggak muncul di layar jual, riwayatnya tetap ada.</p>
       <Tombol onklik={() => aksi.aktif(true)}>Aktifkan lagi</Tombol>
     </div>
   {/if}
@@ -225,9 +225,9 @@
       <Isian label="Harga modal" jenis="uang" bind:nilai={r.modal} contoh={r.varian.some((v) => v.modal) ? 'beda tiap varian' : '0'} />
     {/if}
     <p class={['penuh hasil angka', { rugi: r.harga && modal && untung < 0, redup: !r.harga || !modal }]}>
-      {#if !r.harga}{lama && data.hanyaBahan(lama) ? 'Bahan resep tanpa harga jual, jadi tidak tampil di layar jual.' : 'Tanpa harga, harganya ditanya tiap kali dijual.'}
+      {#if !r.harga}{lama && data.hanyaBahan(lama) ? 'Bahan resep tanpa harga jual, jadi nggak tampil di layar jual.' : 'Tanpa harga, harganya ditanya tiap kali dijual.'}
       {:else if !lihatModal}{rp(r.harga)} per {satuan}
-      {:else if !modal}{r.varian.some((v) => v.modal) ? 'Modal tiap varian ada di bagian Varian.' : 'Isi modalnya kalau mau melihat untungnya.'}
+      {:else if !modal}{r.varian.some((v) => v.modal) ? 'Modal tiap varian ada di bagian Varian.' : 'Isi modalnya kalau mau lihat untungnya.'}
       {:else if untung < 0}Rugi {rp(-untung)} per {satuan}. Harga jual di bawah modal.
       {:else}Untung {rp(untung)} per {satuan}, {Math.round((untung / r.harga) * 100)}% dari harga jual.{/if}
     </p>
@@ -264,7 +264,7 @@
         </button>
       </div>
     {:else if r.lacak && r.seri}
-      <p class="penuh redup">Stoknya diisi lewat Stok, Terima, supaya nomor seri tiap unitnya tercatat.</p>
+      <p class="penuh redup">Stoknya diisi lewat Stok, Terima, biar nomor seri tiap unitnya tercatat.</p>
     {:else if r.lacak && !r.varian.length}
       <Isian label="Stok awal" jenis="jumlah" bind:nilai={r.stokAwal} contoh="0" akhiran={satuan} />
     {/if}
@@ -308,7 +308,7 @@
     {#if tampil.member}
       <Lipat judul="Harga member" ringkas={r.hargaMember ? rp(r.hargaMember) : 'Sama dengan umum'} bind:buka={buka.member}>
         <Isian
-          label="Harga untuk member"
+          label="Harga buat member"
           jenis="uang"
           bind:nilai={r.hargaMember}
           contoh="sama"
@@ -327,7 +327,7 @@
       <Lipat judul="Resep dan paket" ringkas={r.resep.bahan.length ? `${r.resep.bahan.length} bahan` : 'Bahan berkurang sendiri'} bind:buka={buka.resep}>
         {@render galat('resep')}
         {#if r.varian.length}
-          <Pilih label="Resep untuk" bind:nilai={varianResep} pilihan={[{ id: '', teks: 'Semua varian' }, ...r.varian.map((v) => ({ id: v.id, teks: `${v.nama}${v.resep ? ', resep sendiri' : ''}` }))]} />
+          <Pilih label="Resep buat" bind:nilai={varianResep} pilihan={[{ id: '', teks: 'Semua varian' }, ...r.varian.map((v) => ({ id: v.id, teks: `${v.nama}${v.resep ? ', resep sendiri' : ''}` }))]} />
         {/if}
         {#if !vResep}
           <Resep bind:isi={r.resep} idBarang={barang?.id} {satuan} harga={r.harga} lacak={r.lacak} {lihatModal} />
@@ -335,7 +335,7 @@
           {#key vResep}<Resep bind:isi={vResep.resep} idBarang={barang?.id} {satuan} harga={vResep.harga ?? r.harga} lacak={r.lacak} {lihatModal} />{/key}
           <Tombol onklik={() => (vResep.resep = undefined)}>Pakai resep semua varian</Tombol>
         {:else}
-          <p class="redup">{vResep.nama} memakai resep semua varian.</p>
+          <p class="redup">{vResep.nama} pakai resep semua varian.</p>
           <Tombol onklik={() => (vResep.resep = $state.snapshot(r.resep))}>Buat resep sendiri</Tombol>
         {/if}
       </Lipat>
@@ -343,10 +343,10 @@
     {#if tampil.stok}
       <Lipat
         judul="Hitung stok"
-        ringkas={!r.lacak ? 'Tidak dihitung' : r.batasStok !== undefined ? `Menipis di ${jumlah(r.batasStok)} ${satuan}` : 'Menipis otomatis'}
+        ringkas={!r.lacak ? 'Nggak dihitung' : r.batasStok !== undefined ? `Menipis di ${jumlah(r.batasStok)} ${satuan}` : 'Menipis otomatis'}
         bind:buka={buka.stok}
       >
-        <Sakelar nama="Hitung stok barang ini" ket="Matikan untuk jasa atau minuman racikan" nyala={r.lacak} onubah={(n) => (r.lacak = n)} />
+        <Sakelar nama="Hitung stok barang ini" ket="Matikan buat jasa atau minuman racikan" nyala={r.lacak} onubah={(n) => (r.lacak = n)} />
         {#if r.lacak}
           <Isian
             label="Dianggap menipis di bawah"
@@ -354,7 +354,7 @@
             bind:nilai={r.batasStok}
             akhiran={satuan}
             contoh="otomatis"
-            ket="Kosongkan supaya diperkirakan sendiri dari penjualan sehari-hari."
+            ket="Kosongkan biar diperkirakan sendiri dari penjualan sehari-hari."
           />
         {/if}
       </Lipat>
@@ -378,11 +378,11 @@
       </Lipat>
     {/if}
     {#if tampil.komisi}
-      <Lipat judul="Komisi petugas" ringkas={r.komisi ? tulisKomisi(r.komisi) : r.lacak ? 'Tidak ada' : `Ikut toko, ${tulisKomisi(data.setelan.komisi)}`} bind:buka={buka.komisi}>
+      <Lipat judul="Komisi petugas" ringkas={r.komisi ? tulisKomisi(r.komisi) : r.lacak ? 'Nggak ada' : `Ikut toko, ${tulisKomisi(data.setelan.komisi)}`} bind:buka={buka.komisi}>
         {@render galat('komisi')}
         <Segmen
-          label="Komisi untuk yang mengerjakan"
-          pilihan={[{ id: '', teks: r.lacak ? 'Tidak ada' : 'Ikut toko' }, { id: 'persen', teks: 'Persen' }, { id: 'rupiah', teks: 'Rupiah' }]}
+          label="Komisi buat yang mengerjakan"
+          pilihan={[{ id: '', teks: r.lacak ? 'Nggak ada' : 'Ikut toko' }, { id: 'persen', teks: 'Persen' }, { id: 'rupiah', teks: 'Rupiah' }]}
           terpilih={r.komisi?.jenis ?? ''}
           onpilih={(j) => (r.komisi = j === 'persen' || j === 'rupiah' ? { jenis: j } : undefined)}
         />
@@ -397,7 +397,7 @@
         {:else if r.komisi}
           <Isian label="Rupiah per {satuan}" jenis="uang" contoh="0" bind:nilai={() => r.komisi?.nilai, (n) => (r.komisi = { jenis: 'rupiah', nilai: n as number | undefined })} />
         {:else}
-          <p class="redup">{r.lacak ? 'Barang berstok hanya berkomisi kalau diisi di sini.' : 'Mengikuti komisi jasa di Pengaturan.'}</p>
+          <p class="redup">{r.lacak ? 'Barang berstok cuma berkomisi kalau diisi di sini.' : 'Ikut komisi jasa di Pengaturan.'}</p>
         {/if}
       </Lipat>
     {/if}
@@ -407,7 +407,7 @@
           <Sakelar nama="Dijual per timbang atau ukur" ket="Jumlahnya boleh pecahan, misalnya 1,25 {satuan}" nyala={r.timbang} onubah={(n) => (r.timbang = n)} />
         {/if}
         {#if tampil.pajak}
-          <Sakelar nama="Bebas pajak" ket="{data.setelan.pajak.nama} tidak dihitung untuk barang ini" nyala={r.bebasPajak} onubah={(n) => (r.bebasPajak = n)} />
+          <Sakelar nama="Bebas pajak" ket="{data.setelan.pajak.nama} nggak dihitung buat barang ini" nyala={r.bebasPajak} onubah={(n) => (r.bebasPajak = n)} />
         {/if}
       </Lipat>
     {/if}

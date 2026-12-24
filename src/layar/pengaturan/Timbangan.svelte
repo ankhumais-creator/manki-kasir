@@ -28,7 +28,7 @@
 </script>
 
 <Isi bagian="timbangan" {isi} {asal} {simpan}>
-  <p class="redup">Hanya untuk timbangan yang mencetak label barcode sendiri. Labelnya cukup discan di kasir, berat dan harganya terisi.</p>
+  <p class="redup">Cuma buat timbangan yang cetak label barcode sendiri. Labelnya cukup discan di kasir, berat dan harganya terisi.</p>
   <Isian label="Dua angka awal labelnya" bind:nilai={isi.awalan} maks={2} contoh="20" ket="Terlihat di bawah garis barcodenya." />
   <Segmen
     label="Isi labelnya"

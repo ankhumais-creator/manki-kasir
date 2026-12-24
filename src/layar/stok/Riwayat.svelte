@@ -82,7 +82,7 @@
     {:else}
       {#if gerak}
         <Kosong
-          judul={masihAda ? `Tidak ada dalam ${mundur + 1} hari ini` : 'Belum ada catatannya'}
+          judul={masihAda ? `Nggak ada dalam ${mundur + 1} hari ini` : 'Belum ada catatannya'}
           ket={masihAda ? undefined : 'Barang yang masuk, terjual, dan dihitung ulang tercatat di sini dengan waktu dan orangnya.'}
         />
       {/if}

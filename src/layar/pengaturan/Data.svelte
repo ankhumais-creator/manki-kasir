@@ -40,7 +40,7 @@
     hasil = ''
     try {
       const [beda, semua] = [await periksaData((n) => (periksa = n)), await db.banyakDokumen()]
-      hasil = beda ? `${angka(beda)} angka tidak cocok dan sudah dihitung ulang dari catatannya.` : `Semuanya cocok. ${angka(semua)} catatan diperiksa.`
+      hasil = beda ? `${angka(beda)} angka nggak cocok dan sudah dihitung ulang dari catatannya.` : `Semuanya cocok. ${angka(semua)} catatan diperiksa.`
     } catch (e) {
       hasil = pesanSalah(e)
     } finally {
@@ -71,7 +71,7 @@
   <h3>Cadangan</h3>
   <p class={perangkat.rawan ? 'rawan' : ''}>{perangkat.tulisan}.</p>
   <p class="redup">
-    Kalau perangkat ini hilang atau rusak, hanya berkas cadangan yang bisa mengembalikan data {data.setelan.nama}. Simpan di
+    Kalau perangkat ini hilang atau rusak, cuma berkas cadangan yang bisa balikin data {data.setelan.nama}. Simpan di
     luar perangkat ini: Google Drive, WhatsApp, atau flashdisk.
   </p>
   <Tombol ragam={perangkat.rawan ? 'aksi' : 'biasa'} ikon="cloud-arrow-up" nonaktif={perangkat.kemajuan !== null} onklik={perangkat.cadangkan}>
@@ -92,7 +92,7 @@
 
 <section>
   <h3>Periksa data</h3>
-  <p class="redup">Menghitung ulang stok, utang, dan laporan dari semua catatan, lalu membandingkannya dengan yang tampil.</p>
+  <p class="redup">Hitung ulang stok, utang, dan laporan dari semua catatan, lalu bandingkan dengan yang tampil.</p>
   <Tombol ikon="arrows-clockwise" nonaktif={periksa !== null} onklik={jalankanPeriksa}>
     {periksa === null ? 'Periksa sekarang' : `Memeriksa, ${persen(periksa)}`}
   </Tombol>

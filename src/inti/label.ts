@@ -23,7 +23,7 @@ function nilaiKode(teks: string): number[] {
 }
 
 export function code128(teks: string): string {
-  if (!bisaDikode(teks)) throw new Error('Barcode hanya boleh berisi huruf, angka, dan tanda baca biasa.')
+  if (!bisaDikode(teks)) throw new Error('Barcode cuma boleh isi huruf, angka, dan tanda baca biasa.')
   const nilai = nilaiKode(teks)
   const cek = nilai.reduce((t, n, i) => t + n * Math.max(1, i), 0) % 103
   let x = 0

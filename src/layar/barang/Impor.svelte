@@ -148,7 +148,7 @@
   pasang(() => (kembali(), true), () => {})
 </script>
 
-{#snippet kepala()}<KepalaKerja judul={tabel ? 'Periksa isinya' : 'Impor barang'} {kembali} nonaktif={kemajuan !== null} />{/snippet}
+{#snippet kepala()}<KepalaKerja judul={tabel ? 'Cek isinya' : 'Impor barang'} {kembali} nonaktif={kemajuan !== null} />{/snippet}
 
 {#snippet cocokkan()}
   <div class="cocok">
@@ -157,7 +157,7 @@
       <Pilih
         label={k.nama}
         bind:nilai={() => kolom[k.id] ?? -1, (n) => ((kolom[k.id] = n === -1 ? undefined : n), susunUlang())}
-        pilihan={[{ id: -1, teks: 'Tidak ada' }, ...pilihanKolom]}
+        pilihan={[{ id: -1, teks: 'Nggak ada' }, ...pilihanKolom]}
       />
     {/each}
   </div>
@@ -173,7 +173,7 @@
       </label>
       {#if salah}<p class="galat" role="alert">{salah}</p>{/if}
       <div class="tombol">
-        {#if teks.trim()}<Tombol ragam="lempeng" onklik={() => olah(teks)}>Periksa isinya</Tombol>{/if}
+        {#if teks.trim()}<Tombol ragam="lempeng" onklik={() => olah(teks)}>Cek isinya</Tombol>{/if}
         <label class="berkas">
           <input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv,text/plain" class="hanya-pembaca" onchange={ambilBerkas} data-berkas />
           <Ikon nama="file-csv" ukuran={20} />Pilih berkas CSV
@@ -181,7 +181,7 @@
         <Tombol ragam="polos" ikon="download-simple" onklik={contoh}>Contoh berkas</Tombol>
       </div>
       <p class="redup">
-        Yang wajib hanya nama. Barang yang barcode atau namanya sudah ada diperbarui, sisanya jadi barang baru. Stok, modal, dan kategori ikut kalau kolomnya ada.
+        Yang wajib cuma nama. Barang yang barcode atau namanya sudah ada diperbarui, sisanya jadi barang baru. Stok, modal, dan kategori ikut kalau kolomnya ada.
       </p>
     </div>
   {:else if rencana}
@@ -191,7 +191,7 @@
       </div>
     {/if}
     {#if kolom.nama === undefined}
-      <Kosong judul="Kolom mana yang berisi nama?" ket="Pilih kolom nama barangnya dulu, sesudah itu isinya langsung terlihat di sini." />
+      <Kosong judul="Kolom mana yang berisi nama?" ket="Pilih kolom nama barangnya dulu, habis itu isinya langsung terlihat di sini." />
     {:else}
       <Segmen
         label="Hasil pemeriksaan"
@@ -201,7 +201,7 @@
       />
       <p class="ket redup">
         {#if lihat === 'salah' && rencana.salah.length}
-          Baris ini dilewati. Perbaiki di berkasnya lalu impor lagi, yang sudah masuk tidak akan dobel.
+          Baris ini dilewati. Perbaiki di berkasnya lalu impor lagi, yang sudah masuk nggak akan dobel.
         {:else}
           {[
             rencana.sama && `${angka(rencana.sama)} barang sudah sama persis.`,
@@ -220,7 +220,7 @@
           {/snippet}
         </Maya>
       {:else}
-        <Kosong judul={{ baru: 'Tidak ada barang baru', ubah: 'Tidak ada yang berubah', salah: 'Tidak ada yang bermasalah' }[lihat]} />
+        <Kosong judul={{ baru: 'Nggak ada barang baru', ubah: 'Nggak ada yang berubah', salah: 'Nggak ada yang bermasalah' }[lihat]} />
       {/if}
     {/if}
   {/if}

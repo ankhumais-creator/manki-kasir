@@ -10,7 +10,7 @@
 
 {#if android && !pasang.terpasang}
   <div>
-    <p>Aplikasi Android bisa mencetak langsung ke printer Bluetooth, USB, dan Wi-Fi tanpa jendela cetak.</p>
+    <p>Aplikasi Android bisa cetak langsung ke printer Bluetooth, USB, dan Wi-Fi tanpa jendela cetak.</p>
     <a href="./manki.apk" download>Unduh aplikasi Android</a>
   </div>
 {/if}
@@ -21,7 +21,7 @@
   </div>
 {:else if apple && !pasang.terpasang}
   <div>
-    <p>Pasang Manki di layar depan: ketuk tombol Bagikan di Safari, lalu Tambah ke Layar Utama.</p>
+    <p>Pasang Manki di layar depan: pencet Bagikan di Safari, lalu Tambah ke Layar Utama.</p>
   </div>
 {/if}
 

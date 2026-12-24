@@ -65,5 +65,5 @@ export async function bukaLayarPelanggan() {
   siarkan()
   if (diAndroid) {
     if (!(await asli('layarKedua', { buka: true })).ada) throw new Error('Layar kedua belum tersambung. Colokkan layarnya dulu, lalu coba lagi.')
-  } else if (!open('./?pelanggan', 'manki-pelanggan', 'popup,width=1024,height=640')) throw new Error('Jendelanya diblokir browser. Izinkan pop-up untuk Manki, lalu coba lagi.')
+  } else if (!open('./?pelanggan', 'manki-pelanggan', 'popup,width=1024,height=640')) throw new Error('Jendelanya diblokir browser. Izinkan pop-up buat Manki, lalu coba lagi.')
 }

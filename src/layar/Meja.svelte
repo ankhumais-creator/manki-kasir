@@ -65,7 +65,7 @@
       <p class="ringkas angka redup">{angka(terisi)} dari {angka(banyakMeja)} meja terisi{berjalan ? `, belum dibayar ${rp(berjalan)}` : ''}</p>
       <DaftarMeja onpilih={buka} />
     {:else}
-      <Kosong judul="Belum ada meja" ket="Tulis meja tokomu sekali saja, lalu tiap pesanan bisa ditaruh di mejanya.">
+      <Kosong judul="Belum ada meja" ket="Tulis meja tokomu sekali aja, lalu tiap pesanan bisa ditaruh di mejanya.">
         <Tombol onklik={() => void import('./pengaturan/buka.svelte.ts').then((b) => b.bukaPengaturan('meja'))}>Tambah meja</Tombol>
       </Kosong>
     {/if}

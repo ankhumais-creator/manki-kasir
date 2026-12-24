@@ -128,7 +128,7 @@
       {/snippet}
     </Maya>
   {:else}
-    <Kosong judul={cari.trim() ? `Tidak ada “${cari.trim()}”` : 'Belum ada barang yang berharga'} />
+    <Kosong judul={cari.trim() ? `Nggak ada “${cari.trim()}”` : 'Belum ada barang yang berharga'} />
   {/if}
 {/snippet}
 

@@ -109,8 +109,8 @@
       return `Barcode ${kode} belum ada di daftar barang.`
     }
     if (!barang.lacak) {
-      kasir.kabari(`Stok ${barang.nama} tidak dihitung`)
-      return `Stok ${barang.nama} tidak dihitung.`
+      kasir.kabari(`Stok ${barang.nama} nggak dihitung`)
+      return `Stok ${barang.nama} nggak dihitung.`
     }
     if (kena.pilihan.length > 1) {
       cari = barang.nama
@@ -195,7 +195,7 @@
     {#each hasil as s (s.sku)}
       <BarisSku {s} onpilih={() => tambah(s, '', false)} />
     {:else}
-      <Kosong judul="Tidak ada “{cari.trim()}”">
+      <Kosong judul="Nggak ada “{cari.trim()}”">
         <Tombol ikon="plus" onklik={() => kasir.bukaBarang(/^\d{6,}$/.test(cari.trim()) ? { barcode: cari.trim() } : { nama: cari.trim() })}>Tambah barang ini</Tombol>
       </Kosong>
     {/each}
@@ -246,7 +246,7 @@
         {#if isi.bayar}<Jangka label="Jatuh tempo" bind:nilai={isi.tempo} hari={[7, 14, 30]} />{/if}
       {/if}
       {#if bisaLaci}
-        <Sakelar nama="Uangnya dari laci" ket="{rp(dibayar)} dicatat sebagai uang keluar untuk belanja" nyala={!!isi.laci} onubah={(n) => (isi.laci = n || undefined)} />
+        <Sakelar nama="Uangnya dari laci" ket="{rp(dibayar)} dicatat sebagai uang keluar buat belanja" nyala={!!isi.laci} onubah={(n) => (isi.laci = n || undefined)} />
       {/if}
       <Isian label="Catatan" bind:nilai={isi.catatan} contoh="misalnya nomor nota" maks={120} />
       {#if naik}<p>{naik} barang harga belinya naik. Harga jual barunya bisa diisi di barisnya.</p>{/if}

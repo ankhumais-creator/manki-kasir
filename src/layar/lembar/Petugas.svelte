@@ -26,7 +26,7 @@
     {/each}
     <li><button type="button" class="redup" aria-pressed={kini === null} onclick={() => void pilih(null)}>Tanpa petugas</button></li>
   </ul>
-  {#if !petugas.length}<p class="redup">Tambahkan karyawannya di Pengaturan, bagian Kasir dan PIN.</p>{/if}
+  {#if !petugas.length}<p class="redup">Tambah karyawannya di Pengaturan, bagian Kasir dan PIN.</p>{/if}
 </Lembar>
 
 <style>

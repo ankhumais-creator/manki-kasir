@@ -17,7 +17,7 @@
 
   const SEMUA: Metode[] = ['tunai', 'qris', 'transfer', 'kartu']
   const KET: Partial<Record<Metode, string>> = {
-    qris: 'Pembeli memindai kode, nominalnya sudah terisi',
+    qris: 'Pembeli scan kode, nominalnya sudah terisi',
     transfer: 'Nomor rekeningmu tampil di layar bayar',
     kartu: 'Lewat mesin EDC milik bank',
   }
@@ -58,10 +58,10 @@
     salahQris = ''
     try {
       const kode = await bacaGambar(berkas)
-      if (!kode) salahQris = 'Kode di gambar ini tidak terbaca. Potong gambarnya sampai tinggal kodenya, atau foto lagi dari depan dengan terang.'
+      if (!kode) salahQris = 'Kode di gambar ini nggak terbaca. Potong gambarnya sampai tinggal kodenya, atau foto lagi dari depan yang terang.'
       else if (!pakaiQris(kode)) salahQris = 'Kode ini bukan QRIS. Pakai gambar QRIS dari aplikasi bank atau dompet digitalmu.'
     } catch {
-      salahQris = 'Gambar ini tidak bisa dibuka. Pakai foto JPG atau PNG.'
+      salahQris = 'Gambar ini nggak bisa dibuka. Pakai foto JPG atau PNG.'
     } finally {
       membaca = false
     }
@@ -73,7 +73,7 @@
 
   async function simpan() {
     const metode = isi.cara.filter((c) => c.nyala).map((c) => c.id)
-    if (!metode.length) throw new Error('Nyalakan paling sedikit satu cara bayar.')
+    if (!metode.length) throw new Error('Nyalakan minimal satu cara bayar.')
     isi.rekening = isi.rekening.trim()
     await aturSetelan({ metode, qris: isi.qris, rekening: isi.rekening })
   }
@@ -102,11 +102,11 @@
           <div>
             <p class="redup catatan">Nama di QRIS</p>
             <p class="nama">{toko || 'Tanpa nama'}</p>
-            <p class="redup catatan">Contoh untuk Rp25.000. Coba pindai: nama dan nominalnya harus muncul.</p>
+            <p class="redup catatan">Contoh buat Rp25.000. Coba scan: nama dan nominalnya harus muncul.</p>
           </div>
         </div>
       {:else}
-        <p class="redup">Unggah foto atau tangkapan layar QRIS tokomu. Saat dipakai membayar, nominalnya diisikan otomatis.</p>
+        <p class="redup">Unggah foto atau tangkapan layar QRIS tokomu. Saat dipakai bayar, nominalnya otomatis terisi.</p>
       {/if}
       <div class="tombol">
         <label class={{ sibuk: membaca }}>
@@ -126,7 +126,7 @@
   {/if}
 
   {#if nyala('transfer')}
-    <Isian label="Rekening untuk transfer" bind:nilai={isi.rekening} baris={2} maks={160} contoh="BCA 123 456 7890 atas nama Sri Rahayu" ket="Tampil di layar bayar, dan ikut di pesan tagihan kasbon." />
+    <Isian label="Rekening buat transfer" bind:nilai={isi.rekening} baris={2} maks={160} contoh="BCA 123 456 7890 atas nama Sri Rahayu" ket="Tampil di layar bayar, dan ikut di pesan tagihan kasbon." />
   {/if}
 </Isi>
 

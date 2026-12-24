@@ -22,7 +22,7 @@
   } = $props()
 
   const kerja = new Kerja()
-  const ALASAN = $derived(batal ? ['Salah ketik', 'Pembeli batal', 'Salah cara bayar', 'Lainnya'] : ['Rusak', 'Salah barang', 'Tidak jadi', 'Lainnya'])
+  const ALASAN = $derived(batal ? ['Salah ketik', 'Pembeli batal', 'Salah cara bayar', 'Lainnya'] : ['Rusak', 'Salah barang', 'Nggak jadi', 'Lainnya'])
   let alasan = $state('')
   let lain = $state('')
   let metode = $state<Metode>(data.setelan.metode[0] ?? 'tunai')
@@ -103,7 +103,7 @@
       {/each}
     </ul>
   {:else}
-    <p>Semua barangnya kembali ke stok, dan penjualan ini tidak dihitung lagi. Struknya tetap tersimpan dengan tanda batal.</p>
+    <p>Semua barangnya kembali ke stok, dan penjualan ini nggak dihitung lagi. Struknya tetap tersimpan dengan tanda batal.</p>
   {/if}
   <section>
     <h3>Alasannya</h3>
@@ -113,7 +113,7 @@
   {#if uang && !(batal && !status?.kali) && data.setelan.metode.length > 1}
     <section>
       <h3>Uangnya dikembalikan lewat</h3>
-      <Segmen label="Cara mengembalikan uang" pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
+      <Segmen label="Cara balikin uang" pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
     </section>
   {/if}
   {#snippet kaki()}

@@ -32,7 +32,7 @@
     <Tombol ragam="bahaya" ikon="trash" onklik={() => isi.splice(i, 1)}>Hapus satuan ini</Tombol>
   </div>
 {:else}
-  <p class="redup">Untuk barang yang juga dijual per dus, renceng, atau karung. Stoknya tetap satu, dihitung per {satuan}.</p>
+  <p class="redup">Buat barang yang juga dijual per dus, renceng, atau karung. Stoknya tetap satu, dihitung per {satuan}.</p>
 {/each}
 <Tombol ikon="plus" onklik={() => isi.push(satuanBaru())}>Tambah satuan</Tombol>
 

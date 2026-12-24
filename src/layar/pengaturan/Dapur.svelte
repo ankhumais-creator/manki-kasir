@@ -19,7 +19,7 @@
   let baru = $state('')
   const dipakai = $derived(semuaStasiun())
   const tempat = $derived([...new Set(['Dapur', 'Bar', ...dipakai, ...tambahan])])
-  const PILIHAN = $derived([{ id: '', teks: 'Tidak perlu' }, ...tempat.map((t) => ({ id: t, teks: t }))])
+  const PILIHAN = $derived([{ id: '', teks: 'Nggak perlu' }, ...tempat.map((t) => ({ id: t, teks: t }))])
 
   function tambah() {
     const nama = baru.trim()

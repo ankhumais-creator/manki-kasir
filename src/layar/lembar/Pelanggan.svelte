@@ -64,7 +64,7 @@
   {#if baru}
     <div class="isian">
       <Isian label="Nama" bind:nilai={baru.nama} maks={60} fokus={!baru.nama} onenter={() => void simpan()} />
-      <Isian label="Nomor WhatsApp" bind:nilai={baru.telepon} jenis="telepon" ket="Boleh kosong. Dipakai untuk mengirim struk." maks={20} fokus={!!baru.nama} onenter={() => void simpan()} />
+      <Isian label="Nomor WhatsApp" bind:nilai={baru.telepon} jenis="telepon" ket="Boleh kosong. Dipakai buat kirim struk." maks={20} fokus={!!baru.nama} onenter={() => void simpan()} />
     </div>
   {:else}
     <div class="cari"><Cari bind:nilai={cari} label="Cari nama atau nomor" onenter={() => (cocok.length ? kata && pilih(cocok[0]) : tambah())} /></div>
@@ -84,7 +84,7 @@
         </Maya>
       </div>
     {:else}
-      <p class="redup kosong">{kata ? `Belum ada pelanggan bernama “${cari.trim()}”.` : 'Belum ada pelanggan. Tambahkan yang pertama di bawah.'}</p>
+      <p class="redup kosong">{kata ? `Belum ada pelanggan bernama “${cari.trim()}”.` : 'Belum ada pelanggan. Tambah yang pertama di bawah.'}</p>
     {/if}
   {/if}
   {#snippet kaki()}

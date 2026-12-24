@@ -17,9 +17,9 @@
       <button type="button" aria-label="Hapus tingkat {i + 1}" onclick={() => isi.splice(i, 1)}><Ikon nama="x" ukuran={18} /></button>
     {/each}
   </div>
-  {#if tidakTurun}<p class="awas">Ada harga yang tidak lebih murah dari harga biasa, jadi tidak pernah terpakai.</p>{/if}
+  {#if tidakTurun}<p class="awas">Ada harga yang nggak lebih murah dari harga biasa, jadi nggak pernah terpakai.</p>{/if}
 {:else}
-  <p class="redup">Harga lebih murah untuk pembelian banyak, misalnya mulai 10 {satuan}. Harganya terpasang sendiri di keranjang.</p>
+  <p class="redup">Harga lebih murah buat pembelian banyak, misalnya mulai 10 {satuan}. Harganya terpasang sendiri di keranjang.</p>
 {/if}
 <Tombol ikon="plus" onklik={() => isi.push(tingkatBaru())}>Tambah tingkat</Tombol>
 

@@ -11,8 +11,8 @@
   let { gabung }: { gabung: () => void } = $props()
 
   const UNTUNG = [
-    ['Pakai beberapa HP', 'Kamu dan kasirmu memakai barang, stok, dan catatan yang sama.'],
-    ['Lihat penjualan dari rumah', 'Buka Manki di HP-mu, angkanya ikut berjalan.'],
+    ['Pakai beberapa HP', 'Kamu dan kasirmu pakai barang, stok, dan catatan yang sama.'],
+    ['Lihat penjualan dari rumah', 'Buka Manki di HP-mu, angkanya ikut jalan.'],
     ['Data selamat', 'HP hilang atau rusak? Masuk dari perangkat lain, tokomu kembali utuh.'],
   ]
   let isi = $state({ login: '', sandi: '', langganan: '' })
@@ -27,13 +27,13 @@
   {#each UNTUNG as [nama, ket] (nama)}<div><dt>{nama}</dt><dd class="redup">{ket}</dd></div>{/each}
 </dl>
 <p class="redup">Tanpa internet tetap bisa jualan. Catatannya menyusul begitu tersambung.</p>
-<p class="langganan">Mode online berlangganan karena memakai server. Tanya harga dan minta kodenya ke <b>support@kodokapp.com</b>. Dipakai di satu perangkat saja, Manki tetap gratis.</p>
+<p class="langganan">Mode online langganan karena pakai server. Tanya harga dan minta kodenya ke <b>support@kodokapp.com</b>. Dipakai di satu perangkat aja, Manki tetap gratis.</p>
 
 <div class="akun">
-  <Formulir tombol="Jadikan online" menunggu="Membuat akun" simpan={daftar}>
-    <Isian label="Nomor HP atau email" bind:nilai={isi.login} maks={200} contoh="0812 3456 7890" ket="Untuk masuk dari perangkat lain." />
+  <Formulir tombol="Jadikan online" menunggu="Bikin akun" simpan={daftar}>
+    <Isian label="Nomor HP atau email" bind:nilai={isi.login} maks={200} contoh="0812 3456 7890" ket="Buat masuk dari perangkat lain." />
     <Sandi bind:nilai={isi.sandi} ket="Paling sedikit {SANDI_TERPENDEK} huruf atau angka." />
-    <Isian label="Kode langganan" bind:nilai={isi.langganan} maks={40} ket="Satu kode untuk satu toko. Dikirim lewat email setelah kamu berlangganan." />
+    <Isian label="Kode langganan" bind:nilai={isi.langganan} maks={40} ket="Satu kode buat satu toko. Dikirim lewat email setelah kamu langganan." />
   </Formulir>
 </div>
 

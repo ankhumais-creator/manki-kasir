@@ -90,7 +90,7 @@ export function cariJanggal(b: BahanPeriksa): Janggal[] {
     if (Math.abs(beda) < 10_000) continue
     hasil.push({
       jenis: 'laci', berat: beda <= -50_000 ? 3 : 2, waktu: d.waktu, pengguna: d.pengguna,
-      teks: `Uang laci ${beda < 0 ? 'kurang' : 'lebih'} ${rp(Math.abs(beda))} saat ${b.nama(d.pengguna)} menutup shift.`,
+      teks: `Uang laci ${beda < 0 ? 'kurang' : 'lebih'} ${rp(Math.abs(beda))} saat ${b.nama(d.pengguna)} tutup shift.`,
     })
   }
   for (const d of b.kas)

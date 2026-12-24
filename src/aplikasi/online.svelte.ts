@@ -55,10 +55,10 @@ async function minta<T>(jalan: string, isi: object = {}, token?: string): Promis
       signal: AbortSignal.timeout(20_000),
     })
   } catch {
-    throw new GagalOnline('Server tidak bisa dihubungi. Periksa internetnya, lalu coba lagi.', 0)
+    throw new GagalOnline('Server nggak bisa dihubungi. Cek internetnya, lalu coba lagi.', 0)
   }
   const hasil = (await r.json().catch(() => null)) as (T & { pesan?: string }) | null
-  if (!r.ok || !hasil) throw new GagalOnline(hasil?.pesan ?? 'Server sedang bermasalah. Coba lagi sebentar.', r.status)
+  if (!r.ok || !hasil) throw new GagalOnline(hasil?.pesan ?? 'Server lagi bermasalah. Coba sebentar lagi.', r.status)
   return hasil
 }
 
@@ -86,7 +86,7 @@ async function olahSandi(login: string, sandi: string): Promise<string> {
 function periksaMasuk(login: string, sandi: string): string {
   const baku = bakuLogin(login)
   if (!baku) throw new Error('Isi nomor HP atau email yang benar.')
-  if (sandi.length < SANDI_TERPENDEK) throw new Error(`Password minimal ${SANDI_TERPENDEK} huruf.`)
+  if (sandi.length < SANDI_TERPENDEK) throw new Error(`Kata sandi minimal ${SANDI_TERPENDEK} huruf.`)
   return baku
 }
 

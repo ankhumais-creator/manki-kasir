@@ -86,7 +86,7 @@
 {#snippet belumAda(judul: string, ket: string)}
   <div class="isikan">
     <p class="kelompok">{judul}</p>
-    <p class="redup">{bolehAtur ? ket : 'Minta pemilik mengisinya di Pengaturan, sekali saja.'}</p>
+    <p class="redup">{bolehAtur ? ket : 'Minta pemilik isi di Pengaturan, sekali aja.'}</p>
     {#if bolehAtur}<Tombol onklik={() => kasir.pindah('pengaturan')}>Buka Pengaturan</Tombol>{/if}
   </div>
 {/snippet}
@@ -108,7 +108,7 @@
 
 {#if !tagihan}
   <div class="satu">
-    <p class="label">Tidak ada yang perlu dibayar lagi</p>
+    <p class="label">Nggak ada yang perlu dibayar lagi</p>
     <div class="besar"><Pas teks="Lunas" maks={0.155} /></div>
     {#if kasir.dpKembali}<p class="ket angka">Uang mukanya lebih. Kembalikan <b>{rp(kasir.dpKembali)}</b> tunai.</p>{/if}
   </div>
@@ -121,7 +121,7 @@
         {#if campur}
           {#if !kasir.diterima}Ketik uang tunainya dulu, sisanya lewat cara lain.
           {:else if sisa > 0}Sisa <b>{rp(sisa)}</b> lewat {NAMA_METODE[kasir.caraSisa]}
-          {:else}Tunainya sudah cukup. Pakai Tunai saja.{/if}
+          {:else}Tunainya sudah cukup. Pakai Tunai aja.{/if}
         {:else if !kasir.diterima || sisa === 0}Uang pas, tanpa kembalian
         {:else if sisa > 0}Masih kurang <b>{rp(sisa)}</b>
         {:else}Kembalian <b>{rp(-sisa)}</b>{/if}
@@ -177,13 +177,13 @@
   <div class="qris">
     {#if qris}<div class="kode"><Qris isi={qrisBernominal(qris, tagihan)} /></div>{/if}
     <div class="petunjuk">
-      <p class="label">{qris ? 'Minta pembeli memindai' : 'Minta pembeli membayar lewat QRIS toko'}</p>
+      <p class="label">{qris ? 'Minta pembeli memindai' : 'Minta pembeli bayar lewat QRIS toko'}</p>
       <div class="besar"><Pas teks={rp(tagihan)} maks={0.21} /></div>
       {#if qris}
-        <p>Nominalnya sudah terisi. Tekan Sudah masuk setelah notifikasinya muncul.</p>
+        <p>Nominal sudah terisi. Pencet Sudah masuk setelah notifikasinya muncul.</p>
       {:else}
-        <p>Pakai stiker QRIS di meja kasir seperti biasa, lalu tekan Sudah masuk setelah notifikasinya muncul.</p>
-        {@render belumAda('Mau kode QR-nya muncul di sini?', 'Unggah gambar QRIS toko sekali saja di Pengaturan. Sesudah itu nominalnya terisi sendiri di tiap transaksi.')}
+        <p>Pakai stiker QRIS di kasir seperti biasa, lalu pencet Sudah masuk setelah notifikasinya muncul.</p>
+        {@render belumAda('Mau kode QR-nya muncul di sini?', 'Unggah gambar QRIS toko sekali aja di Pengaturan. Nanti nominalnya terisi sendiri di tiap transaksi.')}
       {/if}
     </div>
   </div>
@@ -202,15 +202,15 @@
         {/each}
       </ul>
     {:else}
-      {@render belumAda('Nomor rekeningnya belum diisi', 'Isi sekali di Pengaturan, lalu muncul di sini supaya pembeli bisa langsung menyalinnya.')}
+      {@render belumAda('Nomor rekeningnya belum diisi', 'Isi sekali di Pengaturan, nanti muncul di sini biar pembeli bisa langsung salin.')}
     {/if}
-    <p class="redup">Periksa mutasi rekening dulu, baru tekan Sudah masuk.</p>
+    <p class="redup">Cek mutasi rekening dulu, baru pencet Sudah masuk.</p>
   </div>
 {:else if kasir.cara === 'kartu'}
   <div class="satu">
     <p class="label">Gesek atau tempel kartunya di mesin EDC</p>
     <div class="besar"><Pas teks={rp(tagihan)} maks={0.155} /></div>
-    <p class="redup">Ketik angka ini di mesinnya, lalu tekan Sudah masuk setelah struk mesinnya keluar.</p>
+    <p class="redup">Ketik angka ini di mesinnya, lalu pencet Sudah masuk setelah struknya keluar.</p>
   </div>
 {:else}
   <div class="satu">
@@ -228,7 +228,7 @@
           <li>
             <button type="button" onclick={() => (kasir.idPelanggan = p.id)}>
               <b>{p.nama}</b>
-              <span class="redup angka">{utang(p.id) ? `utang ${rp(utang(p.id))}` : 'tidak ada utang'}</span>
+              <span class="redup angka">{utang(p.id) ? `utang ${rp(utang(p.id))}` : 'nggak ada utang'}</span>
             </button>
           </li>
         {/each}

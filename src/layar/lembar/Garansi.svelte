@@ -52,7 +52,7 @@
     <p class={['keadaan', { habis: s.keadaan !== 'ada' && sisa < 0 }]}>{keadaan}</p>
     <dl class="angka">{#each rincian as [nama, isi] (nama)}<div><dt>{nama}</dt><dd>{isi}</dd></div>{/each}</dl>
   {:else if s === undefined}
-    <p class="redup">Nomor ini belum pernah dicatat di toko ini. Periksa lagi ketikannya.</p>
+    <p class="redup">Nomor ini belum pernah dicatat di toko ini. Cek lagi ketikannya.</p>
   {/if}
   {#snippet kaki()}
     {#if s?.jual}<Tombol ragam="aksi" besar onklik={() => s?.jual && kasir.bukaStruk(s.jual)}>Buka struknya</Tombol>{/if}

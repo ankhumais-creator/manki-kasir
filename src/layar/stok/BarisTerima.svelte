@@ -146,7 +146,7 @@
               jenis="uang"
               contoh={angka(j.kini)}
               bind:nilai={() => b.jual?.[j.id], (n) => naikkan(j.id, n as number | undefined)}
-              ket={untung < 0 ? undefined : `untung ${rp(untung)}${u.s.barang.varian?.length && !u.s.varian?.harga ? ', berlaku untuk semua varian' : ''}`}
+              ket={untung < 0 ? undefined : `untung ${rp(untung)}${u.s.barang.varian?.length && !u.s.varian?.harga ? ', berlaku buat semua varian' : ''}`}
               salah={untung < 0 ? `rugi ${rp(-untung)}` : undefined}
             />
             {#if nilai !== usul}<Tombol onklik={() => naikkan(j.id, usul)}>Jadikan {rp(usul)}</Tombol>{/if}
@@ -154,7 +154,7 @@
         {/each}
         {#if hargaLain}
           <div class="lain">
-            <p>Barang ini juga punya {hargaLain}. Yang itu tidak ikut berubah.</p>
+            <p>Barang ini juga punya {hargaLain}. Yang itu nggak ikut berubah.</p>
             <Tombol ikon="pencil-simple" onklik={() => kasir.bukaBarang({ id: u.s.barang.id })}>Buka barangnya</Tombol>
           </div>
         {/if}

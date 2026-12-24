@@ -10,12 +10,12 @@
 
   async function ganti() {
     tampilkanKode(await online.gantiSandi(sandi))
-    kasir.kabari('Password sudah diganti')
+    kasir.kabari('Kata sandi sudah diganti')
     selesai()
   }
 </script>
 
-<Formulir tombol="Ganti password" menunggu="Mengganti" nonaktif={!sandi} simpan={ganti}>
-  <Sandi label="Password baru" bind:nilai={sandi} ket="Paling sedikit {SANDI_TERPENDEK} huruf atau angka. Perangkat yang sudah tersambung tidak perlu masuk lagi." />
+<Formulir tombol="Ganti kata sandi" menunggu="Mengganti" nonaktif={!sandi} simpan={ganti}>
+  <Sandi label="Kata sandi baru" bind:nilai={sandi} ket="Paling sedikit {SANDI_TERPENDEK} huruf atau angka. Perangkat yang sudah tersambung nggak perlu masuk lagi." />
   <p class="redup">Kode pemulihanmu ikut diganti. Yang baru tampil sesudah ini.</p>
 </Formulir>

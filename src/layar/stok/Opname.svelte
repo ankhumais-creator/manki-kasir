@@ -92,7 +92,7 @@
     const bisa = !!b?.lacak && !bernomor(b)
     bunyi(bisa)
     if (!kena || !b || !bisa) {
-      const teks = b?.lacak ? `${b.nama} dihitung per nomor seri, di Sesuaikan` : b ? `Stok ${b.nama} tidak dihitung` : `Barcode ${kode} belum ada di daftar barang`
+      const teks = b?.lacak ? `${b.nama} dihitung per nomor seri, di Sesuaikan` : b ? `Stok ${b.nama} nggak dihitung` : `Barcode ${kode} belum ada di daftar barang`
       kasir.kabari(teks)
       return teks
     }
@@ -193,22 +193,22 @@
         onpilih={(s) => (saring = s as typeof saring)}
       />
     </div>
-    {#if perUnit}<p class="redup perunit">{perUnit} barang bernomor seri tidak ada di sini. Yang hilang dipilih nomornya di Sesuaikan.</p>{/if}
+    {#if perUnit}<p class="redup perunit">{perUnit} barang bernomor seri nggak ada di sini. Yang hilang dipilih nomornya di Sesuaikan.</p>{/if}
     {#if discan && skunya(discan) && !cari}
       <div class="discan"><p class="redup">Baru discan</p>{@render satu(skunya(discan)!)}</div>
     {/if}
     {#if tampil.length}
       <Maya isi={tampil} {wadah} tinggi={lebar.current ? 64 : 80} sela={3} kunci={(s) => s.sku} {satu} />
     {:else if cari.trim()}
-      <Kosong judul="Tidak ada “{cari.trim()}” di sini">
+      <Kosong judul="Nggak ada “{cari.trim()}” di sini">
         {#if kategori || saring !== 'semua'}<Tombol onklik={() => ((isi.kategori = ''), (saring = 'semua'))}>Cari di semua barang</Tombol>{/if}
       </Kosong>
     {:else if saring === 'belum'}
       <Kosong judul="Semuanya sudah dihitung" ket="Periksa selisihnya, lalu simpan." />
     {:else if saring === 'selisih'}
-      <Kosong judul="Belum ada selisih" ket="Barang yang hitungannya berbeda dari catatan muncul di sini." />
+      <Kosong judul="Belum ada selisih" ket="Barang yang hitungannya beda dari catatan muncul di sini." />
     {:else}
-      <Kosong judul="Kategori ini tidak punya stok" />
+      <Kosong judul="Kategori ini nggak punya stok" />
     {/if}
   {/if}
 {/snippet}
@@ -216,7 +216,7 @@
 {#snippet rincian()}
   {#if dihitung.length}
     <div class="rincian">
-      <p><b>{angka(dihitung.length)} dihitung</b>{belum ? `, ${angka(belum)} belum. Yang belum dihitung tidak diubah.` : ', semuanya lengkap.'}</p>
+      <p><b>{angka(dihitung.length)} dihitung</b>{belum ? `, ${angka(belum)} belum. Yang belum dihitung nggak diubah.` : ', semuanya lengkap.'}</p>
       {#if selisih.length}
         <ul>
           {#each selisih.slice(0, 60) as x (x.s.sku)}

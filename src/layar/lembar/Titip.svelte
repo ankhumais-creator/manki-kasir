@@ -97,7 +97,7 @@
         </ul>
       {/if}
     </div>
-    <Isian label="Nomor WhatsApp" jenis="telepon" bind:nilai={telepon} ket="Untuk mengabari kalau sudah selesai." maks={20} />
+    <Isian label="Nomor WhatsApp" jenis="telepon" bind:nilai={telepon} ket="Buat kabari kalau sudah selesai." maks={20} />
     {#if berpelanggan && !id && nama.trim() && telepon.trim()}
       <Sakelar nama="Simpan sebagai pelanggan" ket="Lain kali cukup ketik namanya" nyala={ingat} onubah={(n) => (ingat = n)} />
     {/if}

@@ -62,7 +62,7 @@
   <div class="kiri" inert={kerja.sibuk}>
     <header>
       <h1>Jual apa?</h1>
-      <p class="redup">Pilih yang paling mirip. Ini hanya susunan awalnya, semuanya bisa diubah nanti.</p>
+      <p class="redup">Pilih yang paling mirip. Ini cuma susunan awalnya, semuanya bisa diubah nanti.</p>
     </header>
     <div class="petak">
       {#each JENIS_TOKO as j (j.id)}
@@ -100,7 +100,7 @@
         </div>
         <Isian label="Nama toko" bind:nilai={nama} contoh="Toko Berkah" maks={40} onenter={() => panel.querySelectorAll('input')[1]?.focus()} />
         <Isian label="Nama pemilik" bind:nilai={pemilik} contoh="Bu Sri" maks={30} ket="Tercatat di tiap transaksi. Boleh diisi nanti." onenter={mulai} />
-        <Sakelar nama="Isi dengan barang contoh" ket="Supaya langsung bisa dicoba. Gampang dihapus." nyala={contoh} onubah={(n) => (contoh = n)} />
+        <Sakelar nama="Isi dengan barang contoh" ket="Biar langsung bisa dicoba. Gampang dihapus." nyala={contoh} onubah={(n) => (contoh = n)} />
       </div>
       <div class="utama">
         <Tombol ragam="aksi" besar nonaktif={!!kurang || kerja.sibuk} onklik={mulai}>{kurang || (kerja.sibuk ? 'Menyiapkan toko' : 'Mulai jualan')}</Tombol>

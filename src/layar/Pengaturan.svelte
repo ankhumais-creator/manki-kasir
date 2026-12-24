@@ -58,7 +58,7 @@
 
   const semua = $derived<Bagian[]>([
     { id: 'toko', nama: 'Toko', izin: 'pengaturan', isi: Toko, kini: [data.setelan.nama, data.setelan.alamat].filter(Boolean).join(', ') },
-    { id: 'online', nama: 'Online', izin: 'pengaturan', isi: Online, kini: tulisSinkron()?.judul ?? 'Hanya di perangkat ini' },
+    { id: 'online', nama: 'Online', izin: 'pengaturan', isi: Online, kini: tulisSinkron()?.judul ?? 'Cuma di perangkat ini' },
     { id: 'cabang', nama: 'Cabang', izin: 'pengaturan', isi: Cabang, kini: data.setelan.cabang.length > 1 ? data.setelan.cabang.filter((c) => !c.nonaktif).map((c) => c.nama).join(', ') : 'Satu tempat' },
     { id: 'jualan', nama: 'Cara jualan', izin: 'pengaturan', isi: Modul, kini: `${data.setelan.modul.length} dari ${Object.keys(MODUL).length} fitur dipakai` },
     { id: 'harga', nama: 'Harga dan pajak', izin: 'pengaturan', isi: Harga, kini: ringkasHarga },

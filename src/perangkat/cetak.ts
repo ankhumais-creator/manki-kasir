@@ -75,10 +75,10 @@ const LAYANAN_BLE: [string, string][] = [
   ['49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'],
 ]
 
-const TIDAK_MENJAWAB = 'Printer tidak menjawab. Nyalakan printernya lalu coba lagi.'
+const TIDAK_MENJAWAB = 'Printer nggak jawab. Nyalakan printernya lalu coba lagi.'
 const PILIH_ULANG = 'Printer belum dikenali di perangkat ini. Buka Pengaturan lalu pilih printernya lagi.'
-const HANYA_ANDROID = 'Printer jaringan hanya bisa dipakai dari aplikasi Android.'
-const TIDAK_DIDUKUNG = 'Browser ini tidak mendukung jalur printer itu. Pakai Chrome atau ganti jalurnya di Pengaturan.'
+const HANYA_ANDROID = 'Printer jaringan cuma bisa dipakai dari aplikasi Android.'
+const TIDAK_DIDUKUNG = 'Browser ini nggak mendukung jalur printer itu. Pakai Chrome atau ganti jalurnya di Pengaturan.'
 
 /** Galat yang pesannya sudah siap dibaca pengguna. */
 class GalatCetak extends Error {}
@@ -131,7 +131,7 @@ export async function pilihPrinter(jalur: Jalur): Promise<{ nama: string; alamat
     return { nama: d.productName || 'Printer USB', alamat: alamatUsb(d) }
   } catch (e) {
     if ((e as Error).name === 'NotFoundError') return null
-    throw new GalatCetak('Daftar printer tidak bisa dibuka. Izinkan aksesnya lalu tekan tombol pilih printer lagi.', { cause: e })
+    throw new GalatCetak('Daftar printer nggak bisa dibuka. Izinkan aksesnya lalu pencet tombol pilih printer lagi.', { cause: e })
   }
 }
 
@@ -234,7 +234,7 @@ export function lewatBrowser(html: string): Promise<void> {
         selesai()
       } catch (e) {
         buang()
-        gagal(new GalatCetak('Dialog cetak tidak bisa dibuka. Muat ulang halaman lalu coba lagi.', { cause: e }))
+        gagal(new GalatCetak('Dialog cetak nggak bisa dibuka. Muat ulang halaman lalu coba lagi.', { cause: e }))
       }
     }
     bingkai.srcdoc = html

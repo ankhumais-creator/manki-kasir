@@ -57,14 +57,14 @@
   <Isian label="Berapa yang dibuat" jenis="jumlah" bind:nilai={banyak} akhiran={satuan} contoh="0" ket="Di stok sekarang {jumlah(stokSku(s.sku))} {satuan}" fokus />
   {#if berkedaluwarsa}<Jangka label="Tanggal kedaluwarsa" bind:nilai={exp} hari={[1, 3, 7, 30]} />{/if}
   <div>
-    <h3>Bahan untuk {jumlah(banyak || 1000)} {satuan}</h3>
+    <h3>Bahan buat {jumlah(banyak || 1000)} {satuan}</h3>
     <ul>
       {#each bahan as { b, perlu, ada, kurang } (b.sku)}
         <li>
           <span>{b.nama}</span>
           <b class="angka">{jumlah(perlu)} {b.barang.satuan}</b>
           <span class={banyak && kurang ? 'kurang' : 'redup'}>
-            {!b.barang.lacak ? 'stoknya tidak dihitung' : banyak && kurang ? `kurang ${jumlah(kurang)} ${b.barang.satuan}` : `ada ${jumlah(ada)} ${b.barang.satuan}`}
+            {!b.barang.lacak ? 'stoknya nggak dihitung' : banyak && kurang ? `kurang ${jumlah(kurang)} ${b.barang.satuan}` : `ada ${jumlah(ada)} ${b.barang.satuan}`}
           </span>
         </li>
       {/each}

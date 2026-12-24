@@ -103,7 +103,7 @@ test('tanda transaksi janggal', () => {
   assert.deepEqual(h.map((x) => [x.jenis, x.berat]), [
     ['laci', 3], ['seringbatal', 3], ['batal', 3], ['potongan', 3], ['harga', 3], ['cetak', 1], ['rugi', 1],
   ])
-  assert.equal(h[0].teks, 'Uang laci kurang Rp60.000 saat Rina menutup shift.')
+  assert.equal(h[0].teks, 'Uang laci kurang Rp60.000 saat Rina tutup shift.')
   assert.equal(h[2].teks, 'Struk A-1 senilai Rp100.000 dibatalkan 3 jam sesudah dibayar, uang tunainya dikeluarkan Rina.')
 })
 

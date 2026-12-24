@@ -62,7 +62,7 @@
     const u = await cekSeri(kode)
     const s = u?.keadaan === 'ada' && u.cabang === data.lokal.cabang ? skunya(u.sku) : undefined
     bunyi(!!s)
-    if (!u || !s) return kasir.kabari(u ? `Nomor ${u.kode} tidak ada di stok sini` : `${kode} belum ada di daftar barang`)
+    if (!u || !s) return kasir.kabari(u ? `Nomor ${u.kode} nggak ada di stok sini` : `${kode} belum ada di daftar barang`)
     const b = tambah(s, '', true)
     if (!b.seri?.includes(u.kode)) b.seri = [...(b.seri ?? []), u.kode]
   }
@@ -72,7 +72,7 @@
     if (!kena && data.punya('seri')) return void scanSeri(kode), `Mencari nomor ${kode}.`
     bunyi(!!barang?.lacak)
     if (!kena || !barang?.lacak) {
-      const teks = barang ? `Stok ${barang.nama} tidak dihitung` : `Barcode ${kode} belum ada di daftar barang`
+      const teks = barang ? `Stok ${barang.nama} nggak dihitung` : `Barcode ${kode} belum ada di daftar barang`
       kasir.kabari(teks)
       return teks
     }
@@ -129,7 +129,7 @@
     {#each hasil as s (s.sku)}
       <BarisSku {s} onpilih={() => tambah(s)} />
     {:else}
-      <Kosong judul="Tidak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Bersihkan pencarian</Tombol></Kosong>
+      <Kosong judul="Nggak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Bersihkan pencarian</Tombol></Kosong>
     {/each}
   {:else if baris.length}
     <ul>
@@ -187,7 +187,7 @@
 
 {#if terkirim}
   <Lembar judul="Kiriman tercatat" tutup={() => (terkirim = null)}>
-    <p>Stoknya sudah pindah ke {data.setelan.cabang.find((c) => c.id === terkirim?.isi.ke)?.nama}. Surat jalannya bisa ikut dibawa bersama barangnya.</p>
+    <p>Stoknya sudah pindah ke {data.setelan.cabang.find((c) => c.id === terkirim?.isi.ke)?.nama}. Surat jalannya bisa ikut dibawa bareng barangnya.</p>
     {#snippet kaki()}
       <div class="sesudah">
         <Tombol besar onklik={() => (terkirim = null)}>Selesai</Tombol>

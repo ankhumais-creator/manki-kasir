@@ -36,7 +36,7 @@
   <div class="daftar">
     {#each semua.slice(0, BANYAK) as b (b.id)}{@render baris(b.nama, b.harga ? rp(b.harga) : '', barang.includes(b.id), () => (barang = balik(barang, b.id)))}{/each}
   </div>
-  {#if semua.length > BANYAK}<p class="redup">{angka(semua.length - BANYAK)} barang lagi. Ketik namanya untuk mencari.</p>{/if}
+  {#if semua.length > BANYAK}<p class="redup">{angka(semua.length - BANYAK)} barang lagi. Ketik namanya buat cari.</p>{/if}
   {#snippet kaki()}<Tombol ragam="aksi" besar onklik={tutup}>{dipilih ? `Pakai ${dipilih} pilihan` : 'Semua barang'}</Tombol>{/snippet}
 </Lembar>
 

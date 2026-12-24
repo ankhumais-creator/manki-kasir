@@ -4,7 +4,7 @@ const BATAS = 25_000
 /** Foto dari kamera atau berkas menjadi data URL kecil: paling panjang 320 px dan sekitar 25 KB. */
 export async function kecilkan(berkas: Blob): Promise<string> {
   const gambar = await createImageBitmap(berkas).catch(() => {
-    throw new Error('Foto ini tidak bisa dibuka. Pakai foto JPG atau PNG.')
+    throw new Error('Foto ini nggak bisa dibuka. Pakai foto JPG atau PNG.')
   })
   const skala = Math.min(1, SISI / Math.max(gambar.width, gambar.height))
   const kanvas = document.createElement('canvas')

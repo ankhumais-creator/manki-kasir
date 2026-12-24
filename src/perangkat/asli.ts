@@ -35,7 +35,7 @@ if (pos)
 /** Pesan galatnya sudah siap dibaca pengguna. */
 export function asli<A extends keyof Jalan>(aksi: A, isi: object = {}): Promise<Jalan[A]> {
   return new Promise((ya, tidak) => {
-    if (!pos) return tidak(new Error('Hanya bisa dari aplikasi Android.'))
+    if (!pos) return tidak(new Error('Cuma bisa dari aplikasi Android.'))
     menunggu.set(++nomor, { ya, tidak })
     pos.postMessage(JSON.stringify({ id: nomor, aksi, ...isi }))
   })

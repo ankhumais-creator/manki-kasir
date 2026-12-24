@@ -1,6 +1,7 @@
 <script lang="ts">
   import { version } from '../../../package.json'
   import LISENSI from '../../../contoh/LISENSI.md?raw'
+  import { TAUTAN_DUKUNG, tautanSaran, TEKS_DONASI } from '../../aplikasi/donasi.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
@@ -16,19 +17,23 @@
 </script>
 
 <p class="versi">Manki {version}</p>
-<p class="redup">Aplikasi kasir untuk semua jenis toko, tetap jalan tanpa internet.</p>
+<p class="redup">Aplikasi kasir buat semua jenis toko, tetap jalan tanpa internet.</p>
 
 {#if pasang.versiBaru}
   <section>
-    <p>{pasang.apkBaru ? 'Ada versi baru. Unduh, lalu buka berkasnya dan ketuk Update. Data tokomu tidak berubah.' : 'Versi baru sudah terunduh. Memakainya hanya sebentar, dan data tokomu tidak berubah.'}</p>
+    <p>{pasang.apkBaru ? 'Ada versi baru. Unduh, buka berkasnya, lalu pencet Update. Data tokomu nggak berubah.' : 'Versi baru sudah terunduh. Memakainya cuma sebentar, dan data tokomu nggak berubah.'}</p>
     <Tombol ragam="aksi" ikon="arrows-clockwise" nonaktif={kasir.keranjang.length > 0} onklik={pasang.pakaiVersiBaru}>{pasang.apkBaru ? 'Unduh versi baru' : 'Pakai versi baru'}</Tombol>
-    {#if kasir.keranjang.length}<p class="redup">Selesaikan atau tahan transaksi yang sedang berjalan dulu.</p>{/if}
+    {#if kasir.keranjang.length}<p class="redup">Selesaikan atau tahan transaksi yang lagi jalan dulu.</p>{/if}
   </section>
 {/if}
 <section><PasangAplikasi /></section>
+<nav>
+  <a href={tautanSaran(version)} target="_blank" rel="noopener noreferrer">{TEKS_DONASI.saran}</a>
+  <a href={TAUTAN_DUKUNG} target="_blank" rel="noopener noreferrer">{TEKS_DONASI.dukung}</a>
+</nav>
 
 <h3>Lisensi</h3>
-<p class="redup">Manki memakai karya terbuka ini. Terima kasih kepada pembuatnya.</p>
+<p class="redup">Manki pakai karya terbuka ini. Makasih buat pembuatnya.</p>
 {#each lisensi as { judul, isi } (judul)}
   <details>
     <summary>{judul}<Ikon nama="caret-down" /></summary>
@@ -94,5 +99,17 @@
   }
   a {
     color: inherit;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    margin-top: 12px;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
   }
 </style>

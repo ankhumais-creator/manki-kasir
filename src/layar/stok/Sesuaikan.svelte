@@ -33,7 +33,7 @@
     const u = await cekSeri(kode)
     const s = u?.keadaan === 'ada' && u.cabang === data.lokal.cabang ? skunya(u.sku) : undefined
     bunyi(!!s)
-    if (!u || !s) return kasir.kabari(u ? `Nomor ${u.kode} sudah tidak ada di stok` : `${kode} belum ada di daftar barang`)
+    if (!u || !s) return kasir.kabari(u ? `Nomor ${u.kode} sudah nggak ada di stok` : `${kode} belum ada di daftar barang`)
     pilih([s], terpilih?.length === 1 && terpilih[0].sku === s.sku ? [...new Set([...unit, u.kode])] : [u.kode])
   }
   function scan(kode: string): string {
@@ -43,9 +43,9 @@
     bunyi(!!b?.lacak)
     if (kena && b?.lacak) {
       pilih(kena.pilihan)
-      return `${b.nama} dibuka. Tutup kamera untuk mengisinya.`
+      return `${b.nama} dibuka. Tutup kamera buat mengisinya.`
     }
-    const teks = b ? `Stok ${b.nama} tidak dihitung` : `Barcode ${kode} belum ada di daftar barang`
+    const teks = b ? `Stok ${b.nama} nggak dihitung` : `Barcode ${kode} belum ada di daftar barang`
     kasir.kabari(teks)
     return teks
   }
@@ -66,7 +66,7 @@
         {#snippet satu(s)}<BarisSku {s} terpilih={terpilih?.[0].sku === s.sku} onpilih={() => pilih([s])} />{/snippet}
       </Maya>
     {:else if cari.trim()}
-      <div class="kosong"><Kosong judul="Tidak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Lihat semua barang</Tombol></Kosong></div>
+      <div class="kosong"><Kosong judul="Nggak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Lihat semua barang</Tombol></Kosong></div>
     {:else}
       <div class="kosong">
         <Kosong judul="Belum ada stok yang dihitung" ket="Tambahkan barangnya dulu.">

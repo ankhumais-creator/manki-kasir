@@ -31,7 +31,7 @@
 
 {#snippet simpan()}<Tombol ragam="aksi" besar nonaktif={!nama.trim()} onklik={() => void beriNama()}>Simpan nama</Tombol>{/snippet}
 
-<Lembar judul={namai ? 'Ditahan untuk siapa?' : 'Transaksi ditahan'} {tutup} kaki={namai ? simpan : undefined}>
+<Lembar judul={namai ? 'Ditahan buat siapa?' : 'Transaksi ditahan'} {tutup} kaki={namai ? simpan : undefined}>
   {#if namai}
     <Isian label="Nama atau ciri pembelinya" bind:nilai={nama} contoh="Bapak jaket merah" maks={40} fokus onenter={() => void beriNama()} />
   {:else}
@@ -52,7 +52,7 @@
       </li>
     {/each}
   </ul>
-  <p class="redup">Ketuk untuk melanjutkan. {kasir.keranjang.length ? 'Isi keranjang sekarang ikut ditahan.' : ''}</p>
+  <p class="redup">Ketuk buat lanjut. {kasir.keranjang.length ? 'Isi keranjang sekarang ikut ditahan.' : ''}</p>
   {/if}
 </Lembar>
 

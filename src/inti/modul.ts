@@ -11,7 +11,7 @@ export const MODUL = {
   tahan: { nama: 'Tahan transaksi', ket: 'Simpan keranjang dulu, layani pembeli berikutnya' },
   pelanggan: { nama: 'Pelanggan', ket: 'Catat siapa yang membeli' },
   kasbon: { nama: 'Kasbon', ket: 'Bayar belakangan, cicilan, dan tagihan' },
-  member: { nama: 'Harga member', ket: 'Harga khusus untuk pelanggan tetap' },
+  member: { nama: 'Harga member', ket: 'Harga khusus buat pelanggan tetap' },
   satuan: { nama: 'Banyak satuan', ket: 'Jual per bungkus, renceng, atau dus' },
   grosir: { nama: 'Harga bertingkat', ket: 'Beli banyak lebih murah' },
   timbang: { nama: 'Timbang dan ukur', ket: 'Jual per kg, meter, atau liter' },
@@ -27,7 +27,7 @@ export const MODUL = {
   suratjalan: { nama: 'Surat jalan dan faktur', ket: 'Cetak faktur dan surat jalan ukuran kertas' },
   pemasok: { nama: 'Pemasok dan utang', ket: 'Beli tempo dan catatan pembayarannya' },
   promo: { nama: 'Promo terjadwal', ket: 'Potongan otomatis menurut hari dan jam' },
-  poin: { nama: 'Poin member', ket: 'Belanja dapat poin, poin bisa untuk membayar' },
+  poin: { nama: 'Poin member', ket: 'Belanja dapat poin, poin bisa buat bayar' },
 } as const
 
 export type IdModul = keyof typeof MODUL

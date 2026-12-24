@@ -16,7 +16,7 @@
 
 <main>
   <h1>Perangkat ini sudah dikeluarkan dari toko</h1>
-  <p>Pemilik {nama} mencabut perangkat ini, jadi tokonya tidak bisa dibuka dari sini. Kalau ini keliru, minta kode baru ke pemiliknya.</p>
+  <p>Pemilik {nama} mencabut perangkat ini, jadi tokonya nggak bisa dibuka dari sini. Kalau ini keliru, minta kode baru ke pemiliknya.</p>
   {#if menunggu}
     <p class="tunggu">{angka(menunggu)} catatan di sini belum sempat terkirim. Kalau disambungkan lagi, catatannya menyusul.</p>
   {/if}
@@ -30,7 +30,7 @@
 {#if buka === 'buang'}
   <Yakin judul="Hapus isi toko dari sini?" tombol="Hapus dari perangkat ini" jalankan={() => online.buangIsi()} tutup={() => (buka = null)}>
     <p>
-      Semua catatan {nama} dihapus dari perangkat ini. Toko di perangkat lain tidak berubah.{menunggu
+      Semua catatan {nama} dihapus dari perangkat ini. Toko di perangkat lain nggak berubah.{menunggu
         ? ` ${angka(menunggu)} catatan yang belum terkirim ikut hilang.`
         : ''}
     </p>

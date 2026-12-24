@@ -108,7 +108,7 @@
           {/each}
         </ul>
       {:else if kata}
-        <Kosong judul="Tidak ada yang cocok"><Tombol ikon="plus" onklik={() => (dibuka = { id: null, sisa: { nama: cari.trim() } })}>Tambah "{cari.trim()}"</Tombol></Kosong>
+        <Kosong judul="Nggak ada yang cocok"><Tombol ikon="plus" onklik={() => (dibuka = { id: null, sisa: { nama: cari.trim() } })}>Tambah "{cari.trim()}"</Tombol></Kosong>
       {:else}
         <Kosong judul="Belum ada pemasok" ket="Catat tempat belanja barang tokomu. Pembelian yang belum dibayar dan jatuh temponya terkumpul di sini.">
           <Tombol ragam="lempeng" ikon="plus" onklik={() => (dibuka = { id: null })}>Pemasok pertama</Tombol>

@@ -91,7 +91,7 @@
           {/if}
           {#if nonaktif.length || saring === 'nonaktif'}
             <button type="button" class={{ nyala: saring === 'nonaktif' }} aria-pressed={saring === 'nonaktif'} onclick={() => (saring = saring === 'nonaktif' ? '' : 'nonaktif')}>
-              {nonaktif.length} tidak aktif{#if saring === 'nonaktif'}<Ikon nama="x" ukuran={14} />{/if}
+              {nonaktif.length} nggak aktif{#if saring === 'nonaktif'}<Ikon nama="x" ukuran={14} />{/if}
             </button>
           {/if}
         </div>
@@ -105,7 +105,7 @@
             <button type="button" class={['baris', { pilih: p.id === dibuka?.id }]} aria-pressed={p.id === dibuka?.id} onclick={() => (dibuka = { id: p.id })}>
               <span class="nama">
                 <b class="potong">{p.nama}</b>
-                <span class="redup potong lebar">{[p.member && 'Member', p.nonaktif && 'Tidak aktif', p.alamat].filter(Boolean).join(', ')}</span>
+                <span class="redup potong lebar">{[p.member && 'Member', p.nonaktif && 'Nggak aktif', p.alamat].filter(Boolean).join(', ')}</span>
                 <span class="redup potong sempit angka">{p.telepon || p.alamat || 'belum ada nomor HP'}</span>
               </span>
               <span class="lebar potong angka">{p.telepon}</span>
@@ -120,7 +120,7 @@
           <Tombol ragam="lempeng" ikon="user-plus" onklik={() => (dibuka = { id: null })}>Pelanggan pertama</Tombol>
         </Kosong>
       {:else}
-        <Kosong judul="Tidak ada yang cocok" ket={cari.trim() ? `Tidak ada pelanggan bernama atau bernomor "${cari.trim()}".` : 'Tidak ada pelanggan di saringan ini.'}>
+        <Kosong judul="Nggak ada yang cocok" ket={cari.trim() ? `Nggak ada pelanggan bernama atau bernomor "${cari.trim()}".` : 'Nggak ada pelanggan di saringan ini.'}>
           {#if cari.trim()}
             <Tombol ikon="user-plus" onklik={() => (dibuka = { id: null, sisa: { nama: cari.trim() } })}>Tambah "{cari.trim()}"</Tombol>
           {:else}

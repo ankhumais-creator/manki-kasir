@@ -36,7 +36,7 @@
       garis,
       ...(data.lokal.online?.login ? [{ teks: `Akun: ${data.lokal.online.login}` }] : []),
       { teks: `Dibuat: ${tulisTanggal(tanggal(data.kini()), true)}` },
-      { teks: 'Dipakai kalau lupa password. Jangan ditunjukkan ke orang lain.' },
+      { teks: 'Dipakai kalau lupa kata sandi. Jangan kasih lihat orang lain.' },
     ]
     mencetak = true
     try {
@@ -50,13 +50,13 @@
 </script>
 
 <Lembar judul="Simpan kode pemulihan" tutup={selesai}>
-  <p>Kalau lupa password, hanya kode ini yang bisa membuka tokomu lagi. Tampilnya sekali ini saja.</p>
+  <p>Kalau lupa kata sandi, cuma kode ini yang bisa buka tokomu lagi. Munculnya sekali ini aja.</p>
   <p class="kode" aria-label="Kode pemulihan {bagian.join(' ')}">{#each bagian as b, i (i)}<span aria-hidden="true">{b}</span>{/each}</p>
   <div class="alat">
     <Tombol ikon="copy" onklik={salin}>Salin</Tombol>
     <Tombol ikon="printer" nonaktif={mencetak} onklik={cetakKode}>Cetak</Tombol>
   </div>
-  <p class="redup">Simpan di tempat yang aman, di luar perangkat ini: buku catatan toko, atau kirim ke dirimu sendiri di WhatsApp.</p>
+  <p class="redup">Simpan di tempat aman di luar perangkat ini: buku catatan toko, atau kirim ke dirimu sendiri di WhatsApp.</p>
   <Sakelar nama="Sudah saya simpan" nyala={tersimpan} onubah={(n) => (tersimpan = n)} />
   {#snippet kaki()}<Tombol ragam="aksi" besar nonaktif={!tersimpan} onklik={selesai}>Selesai</Tombol>{/snippet}
 </Lembar>

@@ -197,16 +197,16 @@
     {#if !kasir.hasilCari.length}
       <div class="kosong">
         {#if teksCari}
-          <p class="kelompok">Tidak ada “{teksCari}”.</p>
+          <p class="kelompok">Nggak ada “{teksCari}”.</p>
           <p class="redup">
-            {bolehTambah ? 'Periksa ejaannya, atau tambahkan sebagai barang baru supaya bisa langsung dijual.' : 'Periksa ejaannya, atau minta pemilik menambahkannya.'}
+            {bolehTambah ? 'Cek ejaannya, atau tambah sebagai barang baru biar bisa langsung dijual.' : 'Cek ejaannya, atau minta pemilik tambahkan.'}
           </p>
         {:else if data.urut.length}
           <p class="kelompok">Belum ada barang di {data.kategorinya(kasir.kategori)}.</p>
-          <p class="redup">Kategori barang bisa diganti kapan saja di layar Barang.</p>
+          <p class="redup">Kategori barang bisa diganti kapan aja di layar Barang.</p>
         {:else}
           <p class="kelompok">Belum ada barang.</p>
-          <p class="redup">{bolehTambah ? 'Tambahkan satu, lalu langsung bisa dijual dari sini.' : 'Minta pemilik menambahkan barang dulu.'}</p>
+          <p class="redup">{bolehTambah ? 'Tambah satu, lalu langsung bisa dijual dari sini.' : 'Minta pemilik tambah barang dulu.'}</p>
         {/if}
         {#if bolehTambah}
           <Tombol ikon="plus" onklik={() => kasir.bukaBarang({ nama: teksCari || undefined })}>

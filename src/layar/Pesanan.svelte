@@ -105,7 +105,7 @@
       {#if lama}
         <div class="lama">{#each selesai as x (x.id)}{@render kartu(x)}{:else}<Kosong judul="Belum ada yang diambil" />{/each}</div>
       {:else if !semua.length && !selesai.length}
-        <Kosong judul="Tidak ada titipan yang berjalan" ket="Pilih jasanya di Jual, lalu ketuk Jadikan titipan. Nama, janji selesai, dan uang mukanya tercatat di sini.">
+        <Kosong judul="Nggak ada titipan yang berjalan" ket="Pilih jasanya di Jual, lalu ketuk Jadikan titipan. Nama, janji selesai, dan uang mukanya tercatat di sini.">
           <Tombol onklik={() => kasir.pindah('jual')}>Terima titipan</Tombol>
         </Kosong>
       {:else}

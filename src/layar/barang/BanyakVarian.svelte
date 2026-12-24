@@ -70,7 +70,7 @@
     {/each}
   </ul>
 {:else}
-  <p class="redup">Untuk barang yang punya ukuran atau warna. Tulis daftarnya, dipisah koma, dan semua gabungannya dibuat sekaligus.</p>
+  <p class="redup">Buat barang yang punya ukuran atau warna. Tulis daftarnya, pisah koma, semua gabungannya dibuat sekaligus.</p>
 {/if}
 
 <div class="pembuat">

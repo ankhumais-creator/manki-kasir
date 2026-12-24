@@ -83,7 +83,7 @@
         {/snippet}
       </Maya>
     </div>
-    {#if !hasil.length}<p class="redup">Tidak ada barang bernama itu.</p>{/if}
+    {#if !hasil.length}<p class="redup">Nggak ada barang bernama itu.</p>{/if}
   {/if}
   {#snippet kaki()}
     {#if berizin && !barang}

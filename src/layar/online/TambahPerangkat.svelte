@@ -78,11 +78,11 @@
       <p class="kelompok">Kodenya sudah habis</p>
       <Tombol onklik={buat}>Buat kode baru</Tombol>
     {:else}
-      <div class="qr">{#if kode}<Qris isi={kode.alamat} label="Kode QR untuk menyambungkan perangkat" />{/if}</div>
+      <div class="qr">{#if kode}<Qris isi={kode.alamat} label="Kode QR buat nyambungin perangkat" />{/if}</div>
       <p class="kode">{kode?.kode ?? '····-····'}</p>
-      <p class="angka sisa">{kode ? `Berlaku ${Math.floor(sisa / 60)}:${String(sisa % 60).padStart(2, '0')} lagi, untuk satu perangkat` : 'Membuat kode'}</p>
+      <p class="angka sisa">{kode ? `Berlaku ${Math.floor(sisa / 60)}:${String(sisa % 60).padStart(2, '0')} lagi, buat satu perangkat` : 'Membuat kode'}</p>
       <ol>
-        <li>Pindai QR ini dengan kamera HP yang baru, atau buka <b>{kode ? new URL(kode.alamat).host : 'Manki'}</b> di sana.</li>
+        <li>Scan QR ini pakai kamera HP baru, atau buka <b>{kode ? new URL(kode.alamat).host : 'Manki'}</b> di sana.</li>
         <li>Kalau diminta, pilih <b>Sudah punya toko di Manki</b>, lalu ketik kodenya.</li>
       </ol>
     {/if}

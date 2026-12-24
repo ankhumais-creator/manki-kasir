@@ -159,7 +159,7 @@ export class Toko extends DurableObject<Env> {
    */
   private simpan(perangkat: string, dok: unknown): Simpanan {
     if (this.berakhir()) return { tolak: BERAKHIR, status: 402 }
-    if (!Array.isArray(dok) || !dok.length || dok.length > 1000 || !dok.every(sah)) return { tolak: 'Isi kiriman tidak dikenali.', status: 400 }
+    if (!Array.isArray(dok) || !dok.length || dok.length > 1000 || !dok.every(sah)) return { tolak: 'Isi kiriman nggak dikenali.', status: 400 }
     const isi = dok.map((d) => JSON.stringify(d))
     if (isi.some((x) => x.length > MAKS_DOK)) return { tolak: 'Ada catatan yang terlalu besar.', status: 413 }
     if (this.sql.databaseSize > MAKS_ISI) return { tolak: 'Penyimpanan online toko ini penuh.', status: 507 }

@@ -29,7 +29,7 @@
   const daftar = $derived((cari.trim() ? cariSku(cari, barang) : barang.flatMap(semuaSku)).filter(bisa))
   function ket(s: Sku) {
     const n = cukupUntuk(resepnya(s.barang, s.varian?.id)!)
-    return n === Infinity ? undefined : n ? `bahan cukup untuk ${jumlah(n * 1000)} ${s.barang.satuan}` : 'bahannya kurang'
+    return n === Infinity ? undefined : n ? `bahan cukup buat ${jumlah(n * 1000)} ${s.barang.satuan}` : 'bahannya kurang'
   }
 
   function scan(kode: string): string {
@@ -37,7 +37,7 @@
     bunyi(kena.length > 0)
     if (kena.length === 1) {
       terpilih = kena[0]
-      return `${kena[0].nama} dibuka. Tutup kamera untuk mengisinya.`
+      return `${kena[0].nama} dibuka. Tutup kamera buat mengisinya.`
     }
     if (kena.length) {
       cari = kena[0].barang.nama
@@ -66,12 +66,12 @@
         {#snippet satu(s)}<BarisSku {s} ket={ket(s)} terpilih={terpilih?.sku === s.sku} onpilih={() => (terpilih = s)} />{/snippet}
       </Maya>
     {:else if cari.trim()}
-      <div class="kosong"><Kosong judul="Tidak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Lihat semua</Tombol></Kosong></div>
+      <div class="kosong"><Kosong judul="Nggak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Lihat semua</Tombol></Kosong></div>
     {:else}
       <div class="kosong">
         <Kosong
           judul="Belum ada barang yang dibuat dulu"
-          ket="Isi resep di barangnya dan nyalakan hitung stoknya, lalu catat di sini tiap kali membuat. Yang baru dibuat waktu dipesan tidak perlu dicatat."
+          ket="Isi resep di barangnya dan nyalakan hitung stoknya, lalu catat di sini tiap kali bikin. Yang baru dibuat waktu dipesan nggak perlu dicatat."
         >
           <Tombol onklik={() => kasir.pindah('barang')}>Buka daftar barang</Tombol>
         </Kosong>

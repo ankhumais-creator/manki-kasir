@@ -101,7 +101,7 @@
     </div>
   {:else if bagian === 'harga'}
     <Hasil teks={rp(harga)} samar={!khusus.nilai}>
-      {#if khusus.nilai}Harga khusus per {namaSatuan}{:else}<span class="redup">Harga biasa. Ketik angka untuk menggantinya.</span>{/if}
+      {#if khusus.nilai}Harga khusus per {namaSatuan}{:else}<span class="redup">Harga biasa. Ketik angka buat ganti.</span>{/if}
     </Hasil>
     <div class="cepat">
       {#if khusus.nilai && biasa}

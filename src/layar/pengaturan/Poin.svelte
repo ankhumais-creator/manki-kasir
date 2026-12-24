@@ -24,8 +24,8 @@
 </script>
 
 <Isi bagian="poin" {isi} {asal} {simpan}>
-  <p class="redup">Hanya untuk pelanggan yang ditandai Member. Poinnya terkumpul sendiri dan bisa dipakai saat membayar.</p>
-  <Isian label="Satu poin untuk tiap belanja" jenis="uang" bind:nilai={isi.per} contoh="10.000" />
+  <p class="redup">Cuma buat pelanggan yang ditandai Member. Poinnya terkumpul sendiri dan bisa dipakai waktu bayar.</p>
+  <Isian label="Satu poin buat tiap belanja" jenis="uang" bind:nilai={isi.per} contoh="10.000" />
   <Isian label="Nilai satu poin" jenis="uang" bind:nilai={isi.nilai} contoh="100" />
   {#if contoh}<p class="angka" aria-live="polite">{contoh}</p>{/if}
 </Isi>

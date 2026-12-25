@@ -78,6 +78,10 @@ export async function bukaChrome(profil, { lebar = 390, tinggi = 844 } = {}) {
   const chrome = await chromium.connectOverCDP(`http://127.0.0.1:${gerbang}`)
   const page = chrome.contexts()[0].pages()[0]
   await page.setViewportSize({ width: lebar, height: tinggi })
+  // Uji mencari tulisan Indonesia, apa pun bahasa komputernya.
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Jakarta' })
+  await cdp.send('Emulation.setLocaleOverride', { locale: 'id-ID' })
   page.salah = []
   page.on('pageerror', (e) => page.salah.push(e.message))
   page.on('console', (m) => m.type() === 'error' && page.salah.push(m.text()))

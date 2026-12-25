@@ -9,6 +9,7 @@ import Donasi from '../layar/lembar/Donasi.svelte'
 import { asli, diAndroid, keAndroid } from '../perangkat/asli.ts'
 import { pasang } from '../perangkat/pasang.svelte.ts'
 import { data } from './data.svelte.ts'
+import { adaDonasi } from './donasi.ts'
 import { bolehHitung, catatPakai } from './hitung.ts'
 
 const AWALAN = 'manki-otomatis-'
@@ -36,7 +37,7 @@ async function hitung() {
 
 export function jaga() {
   // Hanya di aplikasi resmi, sama dengan hitungan pemakaian.
-  if (bolehHitung('siap', import.meta.env.VITE_SERVER || location.origin)) mount(Donasi, { target: document.body })
+  if (adaDonasi && bolehHitung('siap', import.meta.env.VITE_SERVER || location.origin)) mount(Donasi, { target: document.body })
   const cek = () => {
     // Gagal mengirim diam saja: dicoba lagi nanti.
     hitung().catch(() => {})

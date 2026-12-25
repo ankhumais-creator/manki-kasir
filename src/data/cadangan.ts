@@ -1,3 +1,4 @@
+import { t } from '../inti/bahasa.ts'
 import type { SembarangDokumen } from '../inti/jenis.ts'
 import { sah } from '../inti/dokumen.ts'
 import { asli, banyakDokumen, catat, sesudah } from './db.ts'
@@ -52,7 +53,7 @@ export async function bacaCadangan(berkas: Blob): Promise<Cadangan> {
   try {
     teks = await new Response(berkas.stream().pipeThrough(new DecompressionStream('gzip'))).text()
   } catch {
-    throw new Error('Berkas ini bukan cadangan Manki, atau rusak.')
+    throw new Error(t('Berkas ini bukan cadangan Manki, atau rusak.', "This isn't a Manki backup, or it's damaged."))
   }
   const baris = teks.split('\n').filter(Boolean)
   let ket: Keterangan, akhir: { akhir?: number }, dokumen: unknown[]
@@ -61,11 +62,11 @@ export async function bacaCadangan(berkas: Blob): Promise<Cadangan> {
     akhir = JSON.parse(baris.at(-1)!)
     dokumen = baris.slice(1, -1).map((b) => JSON.parse(b))
   } catch {
-    throw new Error('Berkas cadangan ini rusak.')
+    throw new Error(t('Berkas cadangan ini rusak.', 'This backup file is damaged.'))
   }
-  if (ket?.manki !== 1) throw new Error('Berkas ini bukan cadangan Manki.')
-  if (akhir.akhir !== dokumen.length) throw new Error('Berkas cadangan ini terpotong. Pakai berkas lain.')
-  if (!dokumen.every(sah)) throw new Error('Isi berkas cadangan ini nggak dikenali.')
+  if (ket?.manki !== 1) throw new Error(t('Berkas ini bukan cadangan Manki.', "This isn't a Manki backup."))
+  if (akhir.akhir !== dokumen.length) throw new Error(t('Berkas cadangan ini terpotong. Pakai berkas lain.', 'This backup file is incomplete. Use another file.'))
+  if (!dokumen.every(sah)) throw new Error(t('Isi berkas cadangan ini nggak dikenali.', "Manki can't read what's in this backup."))
   return { ...ket, dokumen }
 }
 

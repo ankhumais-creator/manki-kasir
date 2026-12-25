@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../inti/bahasa.ts'
   import { angka, rp } from '../../inti/uang.ts'
   import Batang from '../../komponen/Batang.svelte'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -9,13 +10,14 @@
 
   const batang = $derived(perWaktu(isi, kini))
   const per = $derived(satuanWaktu(isi.rentang))
+  const judul = $derived(t(`Omzet per ${per}`, `Revenue by ${{ hari: 'day', minggu: 'week', bulan: 'month' }[per]}`))
   let tabel = $state(false)
 </script>
 
 <section>
   <header>
-    <h2 class="kelompok">Omzet per {per}</h2>
-    <button type="button" class="ganti" aria-label={tabel ? 'Tampilkan sebagai grafik' : 'Tampilkan sebagai daftar'} onclick={() => (tabel = !tabel)}>
+    <h2 class="kelompok">{judul}</h2>
+    <button type="button" class="ganti" aria-label={tabel ? t('Tampilkan sebagai grafik', 'Show as chart') : t('Tampilkan sebagai daftar', 'Show as list')} onclick={() => (tabel = !tabel)}>
       <Ikon nama={tabel ? 'chart-bar' : 'rows'} ukuran={22} />
     </button>
   </header>
@@ -25,14 +27,14 @@
         <li>
           <button type="button" onclick={() => onbuka(b.awal, b.akhir)}>
             <span>{b.ket[0]}</span>
-            <span class="redup">{angka(b.jual)} transaksi</span>
+            <span class="redup">{t(`${angka(b.jual)} transaksi`, `${angka(b.jual)} ${b.jual === 1 ? 'transaction' : 'transactions'}`)}</span>
             <b>{rp(b.nilai ?? 0)}</b>
           </button>
         </li>
       {/each}
     </ul>
   {:else}
-    <Batang isi={batang} label="Omzet per {per}" />
+    <Batang isi={batang} label={judul} />
   {/if}
 </section>
 

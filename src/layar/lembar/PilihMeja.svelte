@@ -2,6 +2,7 @@
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import { pesananMeja, pindahMeja } from '../../aplikasi/usaha.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Meja } from '../../inti/jenis.ts'
   import Isian from '../../komponen/Isian.svelte'
   import Langkah from '../../komponen/Langkah.svelte'
@@ -24,12 +25,12 @@
       return void kerja.jalankan(async () => {
         await pindahMeja(dasar, m.id)
         tutup()
-        kasir.kabari(`Dipindah ke meja ${m.nama}`)
+        kasir.kabari(t(`Dipindah ke meja ${m.nama}`, `Moved to table ${m.nama}`))
       })
     }
     if (isi && kasir.keranjang.length) {
       kasir.tambahKe(isi.id)
-      return kasir.kabari(`Ditambahkan ke pesanan meja ${m.nama}`)
+      return kasir.kabari(t(`Ditambahkan ke pesanan meja ${m.nama}`, `Added to table ${m.nama}'s order`))
     }
     if (isi) return void kasir.bukaPesanan(isi.id)
     kasir.aturPesanan({ meja: m.id, tamu: tamu || undefined, nama: undefined })
@@ -45,18 +46,18 @@
   }
 </script>
 
-<Lembar judul={dasar ? 'Pindah ke meja mana?' : 'Meja berapa?'} {tutup}>
+<Lembar judul={dasar ? t('Pindah ke meja mana?', 'Move to which table?') : t('Meja berapa?', 'Which table?')} {tutup}>
   <DaftarMeja onpilih={pilih} kini={meja} />
   <div class="tamu">
-    <span>Berapa orang</span>
-    <Langkah nilai={tamu} tulis={tamu ? String(tamu) : '-'} maks={99} label="tamu" onubah={ubahTamu} />
+    <span>{t('Berapa orang', 'Guests')}</span>
+    <Langkah nilai={tamu} tulis={tamu ? String(tamu) : '-'} maks={99} label={t('tamu', 'guests')} onubah={ubahTamu} />
   </div>
   <div class="pulang">
-    <Isian label="Dibawa pulang atas nama" bind:nilai={nama} contoh="Boleh kosong" maks={40} onenter={bawaPulang} />
-    <Tombol onklik={bawaPulang}>Bawa pulang</Tombol>
+    <Isian label={t('Dibawa pulang atas nama', 'Takeout name')} bind:nilai={nama} contoh={t('Boleh kosong', 'Optional')} maks={40} onenter={bawaPulang} />
+    <Tombol onklik={bawaPulang}>{t('Bawa pulang', 'Takeout')}</Tombol>
   </div>
   {#if data.punya('pesanan') && !dasar}
-    <Tombol ragam="polos" onklik={() => (kasir.lembar = { jenis: 'titip' })}>Titipan, diambil nanti</Tombol>
+    <Tombol ragam="polos" onklik={() => (kasir.lembar = { jenis: 'titip' })}>{t('Titipan, diambil nanti', 'Drop-off, pick up later')}</Tombol>
   {/if}
 </Lembar>
 

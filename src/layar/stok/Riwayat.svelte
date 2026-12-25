@@ -8,9 +8,10 @@
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
   import * as db from '../../data/db.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { JenisDokumen, SembarangDokumen } from '../../inti/jenis.ts'
   import { boleh } from '../../inti/izin.ts'
-  import { geserTanggal, kapan, namaHari, tulisTanggal } from '../../inti/jam.ts'
+  import { geserTanggal, namaHari, selisihHari, tulisTanggal } from '../../inti/jam.ts'
   import BarisGerak from './BarisGerak.svelte'
   import GerakStok from './GerakStok.svelte'
   import { uraiGerak, type Gerak } from './gerak.ts'
@@ -63,31 +64,34 @@
   {@render atas()}
   <div class="saring">
     <Segmen
-      label="Yang ditampilkan"
-      pilihan={[{ id: 'semua', teks: 'Semua' }, { id: 'masuk', teks: 'Masuk' }, { id: 'jual', teks: 'Terjual' }, { id: 'ubah', teks: 'Koreksi' }]}
+      label={t('Yang ditampilkan', 'Show')}
+      pilihan={[
+        { id: 'semua', teks: t('Semua', 'All') }, { id: 'masuk', teks: t('Masuk', 'In') },
+        { id: 'jual', teks: t('Terjual', 'Sold') }, { id: 'ubah', teks: t('Koreksi', 'Changes') },
+      ]}
       terpilih={saring}
       onpilih={(x) => (saring = x as Saring)}
     />
   </div>
   <div class="gulir" bind:this={wadah}>
     {#each hari as [tgl, isi] (tgl)}
-      <h3>{tgl === data.tgl ? 'Hari ini' : kapan(tgl, data.tgl) === 'kemarin' ? 'Kemarin' : `${namaHari(tgl)}, ${tulisTanggal(tgl)}`}</h3>
+      <h3>{tgl === data.tgl ? t('Hari ini', 'Today') : selisihHari(tgl, data.tgl) === 1 ? t('Kemarin', 'Yesterday') : `${namaHari(tgl)}, ${tulisTanggal(tgl)}`}</h3>
       <Maya {isi} {wadah} tinggi={72} sela={3} kunci={(g) => g.kunci}>
         {#snippet satu(g)}
           <button type="button" class={{ terpilih: terpilih === g.sku }} onclick={() => (terpilih = g.sku)}>
-            <BarisGerak {g} nama={skunya(g.sku)?.nama ?? 'Barang yang sudah dihapus'} tanggal={false} />
+            <BarisGerak {g} nama={skunya(g.sku)?.nama ?? t('Barang yang sudah dihapus', 'Deleted item')} tanggal={false} />
           </button>
         {/snippet}
       </Maya>
     {:else}
       {#if gerak}
         <Kosong
-          judul={masihAda ? `Nggak ada dalam ${mundur + 1} hari ini` : 'Belum ada catatannya'}
-          ket={masihAda ? undefined : 'Barang yang masuk, terjual, dan dihitung ulang tercatat di sini dengan waktu dan orangnya.'}
+          judul={masihAda ? t(`Nggak ada dalam ${mundur + 1} hari terakhir`, `Nothing in the last ${mundur + 1} days`) : t('Belum ada catatannya', 'No records yet')}
+          ket={masihAda ? undefined : t('Barang yang masuk, terjual, dan dihitung ulang tercatat di sini dengan waktu dan orangnya.', 'Items received, sold, and recounted show up here with who did it and when.')}
         />
       {/if}
     {/each}
-    {#if gerak && masihAda}<div class="lagi"><Tombol onklik={() => (mundur += 7)}>Muat 7 hari sebelumnya</Tombol></div>{/if}
+    {#if gerak && masihAda}<div class="lagi"><Tombol onklik={() => (mundur += 7)}>{t('Muat 7 hari sebelumnya', 'Load 7 more days')}</Tombol></div>{/if}
   </div>
 {/snippet}
 

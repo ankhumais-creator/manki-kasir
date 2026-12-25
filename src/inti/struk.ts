@@ -1,8 +1,9 @@
 /** Susunan struk sebagai baris netral, lalu jadi teks atau pesan WhatsApp. Bentuk untuk printer ada di cetakan.ts. */
+import { t } from './bahasa.ts'
 import type { Dokumen, Metode, PerMetode, Setelan, Shift } from './jenis.ts'
 import { pukul, tanggal, tulisTanggal } from './jam.ts'
 import { uangLaci } from './proyeksi.ts'
-import { angka, jumlah, rp } from './uang.ts'
+import { angka, jumlah, rp, denganSatuan } from './uang.ts'
 
 export type BarisCetak =
   | { teks: string; kanan?: string; tengah?: boolean; tebal?: boolean; besar?: boolean }
@@ -26,7 +27,7 @@ export interface KeteranganStruk {
 export const kolomCetak = (lebar: 58 | 80) => (lebar === 80 ? 48 : 32)
 
 const NAMA_METODE: Record<Metode, string> = {
-  tunai: 'Tunai', qris: 'QRIS', transfer: 'Transfer', kartu: 'Kartu', kasbon: 'Kasbon', dp: 'Uang muka', poin: 'Poin',
+  tunai: t('Tunai', 'Cash'), qris: 'QRIS', transfer: 'Transfer', kartu: t('Kartu', 'Card'), kasbon: t('Kasbon', 'Tab'), dp: t('Uang muka', 'Deposit'), poin: t('Poin', 'Points'),
 }
 export const garis: BarisCetak = { garis: true }
 
@@ -37,17 +38,17 @@ export const kiriKanan = (teks: string, kanan: string): BarisCetak => ({ teks, k
 const banyakBaris = (teks: string): BarisCetak[] =>
   teks.trim() ? teks.trim().split(/\r?\n/).map((t) => ({ teks: t, tengah: true })) : []
 
-/** "22 Des 2026 14.05" menurut zona tempat dokumennya dibuat. */
+/** "22 Des 2026 14.05" ("22 Dec 2026 14:05") menurut zona tempat dokumennya dibuat. */
 function waktuDokumen(d: { waktu: number; zona: number }): string {
   const iso = new Date(d.waktu + d.zona * 60_000).toISOString()
-  return `${tulisTanggal(iso.slice(0, 10))} ${iso.slice(11, 16).replace(':', '.')}`
+  return `${tulisTanggal(iso.slice(0, 10))} ${iso.slice(11, 16).replace(':', t('.', ':'))}`
 }
 
 export function kepalaToko(s: Setelan, salinan?: boolean, batal?: boolean): BarisCetak[] {
   const tanda = (teks: string): BarisCetak => ({ teks, tengah: true, tebal: true })
   return [
-    ...(batal ? [tanda('DIBATALKAN')] : []),
-    ...(salinan ? [tanda('SALINAN')] : []),
+    ...(batal ? [tanda(t('DIBATALKAN', 'VOIDED'))] : []),
+    ...(salinan ? [tanda(t('SALINAN', 'COPY'))] : []),
     { teks: s.nama, tengah: true, tebal: true, besar: true },
     ...banyakBaris(s.alamat),
     ...banyakBaris(s.telepon),
@@ -62,38 +63,38 @@ export function susunStruk(d: Dokumen<'jual'>, k: KeteranganStruk): BarisCetak[]
     ...kepalaToko(k.setelan, k.salinan, k.batal),
     garis,
     kiriKanan(j.nomor, waktuDokumen(d)),
-    { teks: `Kasir: ${k.kasir}` },
-    ...(k.pelanggan ? [{ teks: `Pelanggan: ${k.pelanggan}` }] : []),
-    ...(j.nota ? [{ teks: `Pesanan: ${j.nota}` }] : []),
-    ...(j.meja ? [{ teks: `Meja: ${j.meja}` }] : []),
-    ...(j.antrean ? [{ teks: `Antrean ${j.antrean}`, tengah: true, tebal: true, besar: true }] : []),
+    { teks: t(`Kasir: ${k.kasir}`, `Cashier: ${k.kasir}`) },
+    ...(k.pelanggan ? [{ teks: t(`Pelanggan: ${k.pelanggan}`, `Customer: ${k.pelanggan}`) }] : []),
+    ...(j.nota ? [{ teks: t(`Pesanan: ${j.nota}`, `Order: ${j.nota}`) }] : []),
+    ...(j.meja ? [{ teks: t(`Meja: ${j.meja}`, `Table: ${j.meja}`) }] : []),
+    ...(j.antrean ? [{ teks: t(`Antrean ${j.antrean}`, `Queue ${j.antrean}`), tengah: true, tebal: true, besar: true }] : []),
     garis,
   ]
   for (const b of j.baris) {
-    hasil.push({ teks: b.nama }, kiriKanan(`${jumlah(b.jumlah)} ${b.satuan} x ${nilai(b.harga)}`, nilai(b.kotor)))
+    hasil.push({ teks: b.nama }, kiriKanan(`${denganSatuan(b.jumlah, b.satuan)} x ${nilai(b.harga)}`, nilai(b.kotor)))
     for (const p of b.pilihan ?? []) hasil.push({ teks: `  ${p}` })
-    for (const s of b.seri ?? []) hasil.push({ teks: `  No. seri ${s}` })
-    if (b.garansi) hasil.push({ teks: `  Garansi sampai ${tulisTanggal(b.garansi)}` })
-    if (b.petugas && k.petugas) hasil.push({ teks: `  Dikerjakan ${k.petugas(b.petugas)}` })
+    for (const s of b.seri ?? []) hasil.push({ teks: t(`  No. seri ${s}`, `  Serial no. ${s}`) })
+    if (b.garansi) hasil.push({ teks: t(`  Garansi sampai ${tulisTanggal(b.garansi)}`, `  Warranty until ${tulisTanggal(b.garansi)}`) })
+    if (b.petugas && k.petugas) hasil.push({ teks: t(`  Dikerjakan ${k.petugas(b.petugas)}`, `  Done by ${k.petugas(b.petugas)}`) })
     if (b.catatan) hasil.push({ teks: `  ${b.catatan}` })
-    if (b.potongan > 0) hasil.push(kiriKanan(`  ${b.promo ?? 'Potongan'}`, nilai(-b.potongan)))
+    if (b.potongan > 0) hasil.push(kiriKanan(`  ${b.promo ?? t('Potongan', 'Discount')}`, nilai(-b.potongan)))
   }
   hasil.push(garis)
   const subtotal = j.baris.reduce((t, b) => t + b.kotor - b.potongan, 0)
   const potonganStruk = j.baris.reduce((t, b) => t + b.bagi, 0)
   if (subtotal !== j.total) hasil.push(kiriKanan('Subtotal', nilai(subtotal)))
-  if (potonganStruk) hasil.push(kiriKanan(j.promo ?? 'Potongan', nilai(-potonganStruk)))
-  if (j.layanan) hasil.push(kiriKanan('Layanan', nilai(j.layanan)))
+  if (potonganStruk) hasil.push(kiriKanan(j.promo ?? t('Potongan', 'Discount'), nilai(-potonganStruk)))
+  if (j.layanan) hasil.push(kiriKanan(t('Biaya layanan', 'Service charge'), nilai(j.layanan)))
   if (j.pajak && !j.pajakTermasuk) hasil.push(kiriKanan(namaPajak, nilai(j.pajak)))
-  if (j.bulat) hasil.push(kiriKanan('Pembulatan', nilai(j.bulat)))
+  if (j.bulat) hasil.push(kiriKanan(t('Pembulatan', 'Rounding'), nilai(j.bulat)))
   hasil.push({ teks: 'TOTAL', kanan: duit(j.total), tebal: true, besar: true })
-  if (j.pajak && j.pajakTermasuk) hasil.push(kiriKanan(`Sudah termasuk ${namaPajak}`, nilai(j.pajak)))
+  if (j.pajak && j.pajakTermasuk) hasil.push(kiriKanan(t(`Sudah termasuk ${namaPajak}`, `Includes ${namaPajak}`), nilai(j.pajak)))
   for (const b of j.bayar) hasil.push(kiriKanan(NAMA_METODE[b.metode], nilai(b.nilai)))
-  if (j.diterima !== undefined) hasil.push(kiriKanan('Diterima', nilai(j.diterima)), kiriKanan('Kembali', nilai(kembalian(d))))
+  if (j.diterima !== undefined) hasil.push(kiriKanan(t('Diterima', 'Received'), nilai(j.diterima)), kiriKanan(t('Kembali', 'Change'), nilai(kembalian(d))))
   if (k.sisaUtang !== undefined && j.bayar.some((b) => b.metode === 'kasbon'))
-    hasil.push(kiriKanan('Sisa utang', nilai(k.sisaUtang)))
-  if (j.poin?.dapat) hasil.push(kiriKanan('Poin didapat', nilai(j.poin.dapat)))
-  if (j.poin && k.sisaPoin !== undefined) hasil.push(kiriKanan('Poin sekarang', nilai(k.sisaPoin)))
+    hasil.push(kiriKanan(t('Sisa utang', 'Tab balance'), nilai(k.sisaUtang)))
+  if (j.poin?.dapat) hasil.push(kiriKanan(t('Poin didapat', 'Points earned'), nilai(j.poin.dapat)))
+  if (j.poin && k.sisaPoin !== undefined) hasil.push(kiriKanan(t('Poin sekarang', 'Points balance'), nilai(k.sisaPoin)))
   const kaki = banyakBaris(k.setelan.struk.kaki)
   if (kaki.length) hasil.push(garis, ...kaki)
   return hasil
@@ -108,21 +109,21 @@ export function susunRetur(d: Dokumen<'retur'>, k: KeteranganStruk): BarisCetak[
   const hasil: BarisCetak[] = [
     ...kepalaToko(k.setelan, k.salinan),
     garis,
-    { teks: r.batal ? 'PEMBATALAN' : 'RETUR', tengah: true, tebal: true },
+    { teks: r.batal ? t('PEMBATALAN', 'VOID') : t('RETUR', 'RETURN'), tengah: true, tebal: true },
     kiriKanan(r.nomor, waktuDokumen(d)),
-    { teks: `Struk asal: ${r.nomorJual}` },
-    { teks: `Kasir: ${k.kasir}` },
-    ...(k.pelanggan ? [{ teks: `Pelanggan: ${k.pelanggan}` }] : []),
+    { teks: t(`Struk asal: ${r.nomorJual}`, `Original receipt: ${r.nomorJual}`) },
+    { teks: t(`Kasir: ${k.kasir}`, `Cashier: ${k.kasir}`) },
+    ...(k.pelanggan ? [{ teks: t(`Pelanggan: ${k.pelanggan}`, `Customer: ${k.pelanggan}`) }] : []),
     garis,
   ]
   for (const b of r.baris) hasil.push({ teks: b.nama }, kiriKanan(`  ${jumlah(b.jumlah)}`, nilai(b.total)))
   hasil.push(garis)
-  if (r.bulat) hasil.push(kiriKanan('Pembulatan', nilai(r.bulat)))
-  hasil.push({ teks: 'TOTAL', kanan: duit(r.total), tebal: true, besar: true }, { teks: `Alasan: ${r.alasan}` })
+  if (r.bulat) hasil.push(kiriKanan(t('Pembulatan', 'Rounding'), nilai(r.bulat)))
+  hasil.push({ teks: 'TOTAL', kanan: duit(r.total), tebal: true, besar: true }, { teks: t(`Alasan: ${r.alasan}`, `Reason: ${r.alasan}`) })
   for (const b of r.kembali)
-    hasil.push(kiriKanan(b.metode === 'kasbon' ? 'Potong utang' : `Kembali ${NAMA_METODE[b.metode]}`, nilai(b.nilai)))
+    hasil.push(kiriKanan(b.metode === 'kasbon' ? t('Potong utang', 'Tab credit') : t(`Kembali ${NAMA_METODE[b.metode]}`, `${NAMA_METODE[b.metode]} refund`), nilai(b.nilai)))
   if (k.sisaUtang !== undefined && r.kembali.some((b) => b.metode === 'kasbon'))
-    hasil.push(kiriKanan('Sisa utang', nilai(k.sisaUtang)))
+    hasil.push(kiriKanan(t('Sisa utang', 'Tab balance'), nilai(k.sisaUtang)))
   return hasil
 }
 
@@ -136,26 +137,26 @@ export function susunShift(s: Shift, k: { setelan: Setelan; pembuka: string; pen
   const sistem = uangLaci(s)
   return [
     { teks: k.setelan.nama, tengah: true, tebal: true },
-    { teks: 'TUTUP SHIFT', tengah: true, tebal: true },
+    { teks: t('TUTUP SHIFT', 'SHIFT CLOSED'), tengah: true, tebal: true },
     garis,
-    kiriKanan('Buka', saat(s.buka)),
-    ...(s.tutup ? [kiriKanan('Tutup', saat(s.tutup.waktu))] : []),
-    kiriKanan('Dibuka oleh', k.pembuka),
-    kiriKanan('Ditutup oleh', k.penutup),
+    kiriKanan(t('Buka', 'Opened'), saat(s.buka)),
+    ...(s.tutup ? [kiriKanan(t('Tutup', 'Closed'), saat(s.tutup.waktu))] : []),
+    kiriKanan(t('Dibuka oleh', 'Opened by'), k.pembuka),
+    kiriKanan(t('Ditutup oleh', 'Closed by'), k.penutup),
     garis,
-    kiriKanan('Transaksi', String(s.jual)),
-    ...perMetode('Penjualan', s.bayar),
-    ...perMetode('Kasbon dibayar', s.kasbonDibayar),
-    ...perMetode('Uang muka', s.dp),
-    ...perMetode('Bayar pemasok', s.utangDibayar),
-    kiriKanan('Kas masuk', nilai(s.kasMasuk)),
-    kiriKanan('Kas keluar', nilai(s.kasKeluar)),
-    kiriKanan(`Retur (${s.retur + s.batal})`, nilai(s.nilaiRetur)),
+    kiriKanan(t('Transaksi', 'Transactions'), String(s.jual)),
+    ...perMetode(t('Penjualan', 'Sales'), s.bayar),
+    ...perMetode(t('Kasbon dibayar', 'Tab payments'), s.kasbonDibayar),
+    ...perMetode(t('Uang muka', 'Deposits'), s.dp),
+    ...perMetode(t('Bayar pemasok', 'Supplier payments'), s.utangDibayar),
+    kiriKanan(t('Kas masuk', 'Cash in'), nilai(s.kasMasuk)),
+    kiriKanan(t('Kas keluar', 'Cash out'), nilai(s.kasKeluar)),
+    kiriKanan(t(`Retur (${s.retur + s.batal})`, `Returns (${s.retur + s.batal})`), nilai(s.nilaiRetur)),
     garis,
-    kiriKanan('Kas awal', nilai(s.kasAwal)),
-    kiriKanan('Uang laci menurut sistem', nilai(sistem)),
+    kiriKanan(t('Kas awal', 'Starting cash'), nilai(s.kasAwal)),
+    kiriKanan(t('Hitungan sistem', 'Expected in drawer'), nilai(sistem)),
     ...(s.tutup
-      ? [kiriKanan('Hasil hitung', nilai(s.tutup.hitung)), { teks: 'Selisih', kanan: nilai(s.tutup.hitung - sistem), tebal: true }]
+      ? [kiriKanan(t('Hasil hitung', 'Counted'), nilai(s.tutup.hitung)), { teks: t('Selisih', 'Difference'), kanan: nilai(s.tutup.hitung - sistem), tebal: true }]
       : []),
   ]
 }
@@ -203,18 +204,18 @@ export function keTeks(baris: BarisCetak[], kolom: number): string[] {
 export function keWhatsapp(d: Dokumen<'jual'>, k: KeteranganStruk): string {
   const j = d.isi
   const hasil = [
-    ...(k.batal ? ['*DIBATALKAN*'] : []),
+    ...(k.batal ? [t('*DIBATALKAN*', '*VOIDED*')] : []),
     `*${k.setelan.nama}*`,
     `${j.nomor}, ${waktuDokumen(d)}`,
     '',
     ...j.baris.map((b) => `${jumlah(b.jumlah)}x ${b.nama}  ${duit(b.kotor)}`),
     '',
-    ...(j.potongan ? [`Potongan ${duit(-j.potongan)}`] : []),
+    ...(j.potongan ? [t(`Potongan ${duit(-j.potongan)}`, `Discount ${duit(-j.potongan)}`)] : []),
     `*Total ${duit(j.total)}*`,
     ...j.bayar.map((b) =>
       `${NAMA_METODE[b.metode]} ${duit(b.metode === 'tunai' && j.diterima !== undefined ? j.diterima : b.nilai)}`),
-    ...(j.diterima !== undefined ? [`Kembali ${duit(kembalian(d))}`] : []),
-    ...(k.sisaUtang !== undefined && j.bayar.some((b) => b.metode === 'kasbon') ? [`Sisa utang ${duit(k.sisaUtang)}`] : []),
+    ...(j.diterima !== undefined ? [t(`Kembali ${duit(kembalian(d))}`, `Change ${duit(kembalian(d))}`)] : []),
+    ...(k.sisaUtang !== undefined && j.bayar.some((b) => b.metode === 'kasbon') ? [t(`Sisa utang ${duit(k.sisaUtang)}`, `Tab balance ${duit(k.sisaUtang)}`)] : []),
     ...(k.setelan.struk.kaki.trim() ? ['', k.setelan.struk.kaki.trim()] : []),
   ]
   return hasil.join('\n')

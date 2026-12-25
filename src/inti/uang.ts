@@ -1,3 +1,4 @@
+import { bahasa, t } from './bahasa.ts'
 import type { Potongan, Seribu, Warna } from './jenis.ts'
 
 /** Uang selalu bilangan bulat rupiah. */
@@ -6,10 +7,10 @@ const pemisah = (n: number) => String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g, '
 export const angka = (n: number) => (n < 0 ? '−' : '') + pemisah(Math.round(n))
 export const rp = (n: number) => (n < 0 ? '−' : '') + 'Rp' + pemisah(Math.round(n))
 
-/** 1,8 jt / 350 rb: hanya untuk sumbu grafik dan label sempit. */
+/** 1,8 jt / 350 rb (Inggris: 1,8M / 350K): hanya untuk sumbu grafik dan label sempit. */
 export function rpRingkas(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace('.', ',').replace(',0', '')} jt`
-  if (n >= 1000) return `${Math.round(n / 1000)} rb`
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace('.', ',').replace(',0', '')}${t(' jt', 'M')}`
+  if (n >= 1000) return `${Math.round(n / 1000)}${t(' rb', 'K')}`
   return String(n)
 }
 
@@ -18,6 +19,11 @@ export const jumlah = (n: Seribu) => {
   const [bulat, pecahan] = String(Math.abs(n) / 1000).split('.')
   return (n < 0 ? '−' : '') + pemisah(Number(bulat)) + (pecahan ? ',' + pecahan : '')
 }
+
+const BISA_JAMAK = /^(bottle|pack|packet|sachet|cup|glass|box|carton|crate|bag|sack|can|jar|tube|roll|sheet|ream|bar|piece|slice|serving|plate|bowl|portion|tray|bunch|strip|length|pair|set|service|unit|item)$/i
+/** "2 dus". Dalam bahasa Inggris satuan yang dikenal dijamakkan ("2 boxes"), satuan lain ditulis apa adanya. */
+export const denganSatuan = (n: Seribu, satuan: string) =>
+  `${jumlah(n)} ${bahasa === 'en' && Math.abs(n) !== 1000 && BISA_JAMAK.test(satuan) ? satuan + (/(x|s|ch)$/i.test(satuan) ? 'es' : 's') : satuan}`
 
 /** "1,25" -> 1250. Titik dianggap pemisah ribuan. null kalau bukan angka. */
 export function bacaJumlah(teks: string): Seribu | null {
@@ -46,8 +52,21 @@ function kataAngka(n: number): string {
   }
   return angka(n)
 }
-/** 1.250.000 -> "satu juta dua ratus lima puluh ribu rupiah" */
-export const terbilang = (n: number) => `${n ? kataAngka(Math.round(Math.abs(n))) : 'nol'} rupiah`
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+function words(n: number): string {
+  if (n < 20) return ONES[n]
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : '')
+  for (const [batas, per, nama] of [[1000, 100, 'hundred'], [1e6, 1000, 'thousand'], [1e9, 1e6, 'million'], [1e12, 1e9, 'billion'], [1e15, 1e12, 'trillion']] as const)
+    if (n < batas) return `${words(Math.floor(n / per))} ${nama} ${words(n % per)}`.trim()
+  return angka(n)
+}
+
+/** 1.250.000 -> "satu juta dua ratus lima puluh ribu rupiah" / "one million two hundred fifty thousand rupiah" */
+export function terbilang(n: number): string {
+  const bulat = Math.round(Math.abs(n))
+  return `${n ? t(kataAngka(bulat), words(bulat)) : t('nol', 'zero')} rupiah`
+}
 
 /** Membagi nilai menurut bobot tanpa sisa: jumlah hasilnya selalu sama dengan nilainya. */
 export function bagi(nilai: number, bobot: number[]): number[] {

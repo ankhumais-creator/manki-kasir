@@ -5,6 +5,7 @@
   import { kasir } from '../aplikasi/kasir.svelte.ts'
   import { tahanMundur } from '../aplikasi/kembali.ts'
   import * as db from '../data/db.ts'
+  import { t } from '../inti/bahasa.ts'
   import { kapan } from '../inti/jam.ts'
   import type { Pelanggan, SembarangDokumen } from '../inti/jenis.ts'
   import { angka, rp } from '../inti/uang.ts'
@@ -68,45 +69,45 @@
     if (!kini) return
     kasir.idPelanggan = kini.id
     kasir.pindah('jual')
-    kasir.kabari(`${kini.nama} jadi pembelinya`)
+    kasir.kabari(t(`${kini.nama} jadi pembelinya`, `Customer set to ${kini.nama}`))
   }
   let wadah = $state<HTMLElement>()
 </script>
 
-<DuaBidang judul={kini?.nama ?? 'Pelanggan baru'} terbuka={!!dibuka} {tutup}>
+<DuaBidang judul={kini?.nama ?? t('Pelanggan baru', 'New customer')} terbuka={!!dibuka} {tutup}>
   {#snippet kiri()}
     <Kepala />
     <div class="alat">
-      <Cari bind:nilai={cari} label="Cari nama atau nomor" onenter={() => daftar[0] && (dibuka = { id: daftar[0].p.id })} />
-      <Tombol ikon="user-plus" onklik={() => (dibuka = { id: null })}><span class="hanya-pembaca">Pelanggan baru</span><span aria-hidden="true" class="panjang">Pelanggan baru</span><span aria-hidden="true" class="pendek">Baru</span></Tombol>
+      <Cari bind:nilai={cari} label={t('Cari nama atau nomor', 'Search name or number')} onenter={() => daftar[0] && (dibuka = { id: daftar[0].p.id })} />
+      <Tombol ikon="user-plus" onklik={() => (dibuka = { id: null })}><span class="hanya-pembaca">{t('Pelanggan baru', 'New customer')}</span><span aria-hidden="true" class="panjang">{t('Pelanggan baru', 'New customer')}</span><span aria-hidden="true" class="pendek">{t('Baru', 'New')}</span></Tombol>
     </div>
     <div class="daftar gulir" bind:this={wadah}>
       {#if data.pelanggan.length}
-        <div class="ringkas angka" role="group" aria-label="Saringan cepat">
-          <span class="redup">{angka(daftar.length)} pelanggan</span>
+        <div class="ringkas angka" role="group" aria-label={t('Filter cepat', 'Quick filters')}>
+          <span class="redup">{t(`${angka(daftar.length)} pelanggan`, `${angka(daftar.length)} ${daftar.length === 1 ? 'customer' : 'customers'}`)}</span>
           {#if berutang.length || saring === 'utang'}
             <button type="button" class={{ nyala: saring === 'utang' }} aria-pressed={saring === 'utang'} onclick={() => (saring = saring === 'utang' ? '' : 'utang')}>
-              {berutang.length} punya kasbon, {rp(berutang.reduce((t, p) => t + utangnya(p), 0))}{#if saring === 'utang'}<Ikon nama="x" ukuran={14} />{/if}
+              {t(`${berutang.length} punya kasbon`, `${berutang.length} with a tab`)}, {rp(berutang.reduce((n, p) => n + utangnya(p), 0))}{#if saring === 'utang'}<Ikon nama="x" ukuran={14} />{/if}
             </button>
           {/if}
           {#if nonaktif.length || saring === 'nonaktif'}
             <button type="button" class={{ nyala: saring === 'nonaktif' }} aria-pressed={saring === 'nonaktif'} onclick={() => (saring = saring === 'nonaktif' ? '' : 'nonaktif')}>
-              {nonaktif.length} nggak aktif{#if saring === 'nonaktif'}<Ikon nama="x" ukuran={14} />{/if}
+              {t(`${nonaktif.length} nggak aktif`, `${nonaktif.length} inactive`)}{#if saring === 'nonaktif'}<Ikon nama="x" ukuran={14} />{/if}
             </button>
           {/if}
         </div>
       {/if}
       {#if daftar.length}
-        <div class="judul baris redup" aria-hidden="true"><span>Nama</span><span class="lebar">Nomor HP</span><span class="lebar kanan">Total belanja</span><span class="lebar kanan">Terakhir datang</span><span class="kanan">Kasbon</span></div>
+        <div class="judul baris redup" aria-hidden="true"><span>{t('Nama', 'Name')}</span><span class="lebar">{t('Nomor HP', 'Phone')}</span><span class="lebar kanan">{t('Total belanja', 'Total spent')}</span><span class="lebar kanan">{t('Terakhir datang', 'Last visit')}</span><span class="kanan">{t('Kasbon', 'Tab')}</span></div>
         <Maya isi={daftar} {wadah} tinggi={60} kunci={(d) => d.p.id}>
           {#snippet satu({ p, utang })}
             {const s = $derived(data.saldo.get(p.id))}
-            {const lama = $derived(s?.terakhir ? kapan(s.terakhir, data.tgl) : 'belum pernah')}
+            {const lama = $derived(s?.terakhir ? kapan(s.terakhir, data.tgl) : t('belum pernah', 'never'))}
             <button type="button" class={['baris', { pilih: p.id === dibuka?.id }]} aria-pressed={p.id === dibuka?.id} onclick={() => (dibuka = { id: p.id })}>
               <span class="nama">
                 <b class="potong">{p.nama}</b>
-                <span class="redup potong lebar">{[p.member && 'Member', p.nonaktif && 'Nggak aktif', p.alamat].filter(Boolean).join(', ')}</span>
-                <span class="redup potong sempit angka">{p.telepon || p.alamat || 'belum ada nomor HP'}</span>
+                <span class="redup potong lebar">{[p.member && 'Member', p.nonaktif && t('Nggak aktif', 'Inactive'), p.alamat].filter(Boolean).join(', ')}</span>
+                <span class="redup potong sempit angka">{p.telepon || p.alamat || t('belum ada nomor HP', 'no phone number')}</span>
               </span>
               <span class="lebar potong angka">{p.telepon}</span>
               <span class="lebar kanan angka">{s?.belanja ? rp(s.belanja) : ''}</span>
@@ -116,15 +117,20 @@
           {/snippet}
         </Maya>
       {:else if !data.pelanggan.length}
-        <Kosong judul="Belum ada pelanggan" ket="Catat yang sering belanja atau yang suka berutang. Kasbon dan riwayat belanjanya terkumpul di sini.">
-          <Tombol ragam="lempeng" ikon="user-plus" onklik={() => (dibuka = { id: null })}>Pelanggan pertama</Tombol>
+        <Kosong judul={t('Belum ada pelanggan', 'No customers yet')} ket={t('Catat yang sering belanja atau yang pakai kasbon. Kasbon dan riwayat belanjanya tercatat di sini.', 'Add your regulars and people who buy on a tab. You’ll see their tabs and history here.')}>
+          <Tombol ragam="lempeng" ikon="user-plus" onklik={() => (dibuka = { id: null })}>{t('Tambah pelanggan pertama', 'Add first customer')}</Tombol>
         </Kosong>
       {:else}
-        <Kosong judul="Nggak ada yang cocok" ket={cari.trim() ? `Nggak ada pelanggan bernama atau bernomor "${cari.trim()}".` : 'Nggak ada pelanggan di saringan ini.'}>
+        <Kosong
+          judul={t('Nggak ada yang cocok', 'No matches')}
+          ket={cari.trim()
+            ? t(`Nggak ada pelanggan dengan nama atau nomor "${cari.trim()}".`, `No customer with the name or number "${cari.trim()}".`)
+            : t('Nggak ada pelanggan di filter ini.', 'No customers match this filter.')}
+        >
           {#if cari.trim()}
-            <Tombol ikon="user-plus" onklik={() => (dibuka = { id: null, sisa: { nama: cari.trim() } })}>Tambah "{cari.trim()}"</Tombol>
+            <Tombol ikon="user-plus" onklik={() => (dibuka = { id: null, sisa: { nama: cari.trim() } })}>{t(`Tambah "${cari.trim()}"`, `Add "${cari.trim()}"`)}</Tombol>
           {:else}
-            <Tombol onklik={() => (saring = '')}>Lihat semua</Tombol>
+            <Tombol onklik={() => (saring = '')}>{t('Lihat semua', 'See all')}</Tombol>
           {/if}
         </Kosong>
       {/if}
@@ -133,7 +139,7 @@
 
   {#snippet alat()}
     {#if kini && !mengubah}
-      <button type="button" class="ubah" onclick={() => (dibuka = { id: kini.id, ubah: true })}><Ikon nama="pencil-simple" /> Ubah</button>
+      <button type="button" class="ubah" onclick={() => (dibuka = { id: kini.id, ubah: true })}><Ikon nama="pencil-simple" /> {t('Ubah', 'Edit')}</button>
     {/if}
   {/snippet}
 
@@ -152,14 +158,14 @@
       <div class="berdua">
         {#if utang > 0}
           {#if kini.telepon}
-            <Tombol ikon="whatsapp-logo" onklik={() => bukaWa(kini.telepon, teksTagihan(kini, utang, dok))}>Tagih WhatsApp</Tombol>
+            <Tombol ikon="whatsapp-logo" onklik={() => bukaWa(kini.telepon, teksTagihan(kini, utang, dok))}>{t('Tagih WhatsApp', 'Remind on WhatsApp')}</Tombol>
           {:else}
-            <Tombol onklik={() => (dibuka = { id: kini.id, ubah: true })}>Isi nomor HP</Tombol>
+            <Tombol onklik={() => (dibuka = { id: kini.id, ubah: true })}>{t('Isi nomor HP', 'Add phone number')}</Tombol>
           {/if}
         {/if}
-        {#if !kini.nonaktif}<Tombol onklik={jadikanPembeli}>Jadikan pembeli</Tombol>{/if}
+        {#if !kini.nonaktif}<Tombol onklik={jadikanPembeli}>{t('Jadikan pembeli', 'Set as customer')}</Tombol>{/if}
       </div>
-      {#if utang > 0}<Tombol ragam="aksi" besar onklik={() => (membayar = true)}>Bayar kasbon</Tombol>{/if}
+      {#if utang > 0}<Tombol ragam="aksi" besar onklik={() => (membayar = true)}>{t('Bayar kasbon', 'Pay tab')}</Tombol>{/if}
     {/if}
   {/snippet}
 </DuaBidang>

@@ -3,6 +3,7 @@
   import { aturSetelan } from '../../aplikasi/aksi.ts'
   import { data } from '../../aplikasi/data.svelte.ts'
   import { NAMA_METODE } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Metode } from '../../inti/jenis.ts'
   import { periksaQris, qrisBernominal } from '../../inti/qris.ts'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -17,9 +18,9 @@
 
   const SEMUA: Metode[] = ['tunai', 'qris', 'transfer', 'kartu']
   const KET: Partial<Record<Metode, string>> = {
-    qris: 'Pembeli scan kode, nominalnya sudah terisi',
-    transfer: 'Nomor rekeningmu tampil di layar bayar',
-    kartu: 'Lewat mesin EDC milik bank',
+    qris: t('Pembeli scan kode, nominalnya sudah terisi', 'Customer scans with the amount already filled in'),
+    transfer: t('Nomor rekeningmu tampil di layar bayar', 'Your account number shows on the payment screen'),
+    kartu: t('Lewat mesin EDC milik bank', "On your bank's card machine"),
   }
 
   /** Yang menyala di atas menurut urutannya, sisanya menyusul. */
@@ -58,22 +59,22 @@
     salahQris = ''
     try {
       const kode = await bacaGambar(berkas)
-      if (!kode) salahQris = 'Kode di gambar ini nggak terbaca. Potong gambarnya sampai tinggal kodenya, atau foto lagi dari depan yang terang.'
-      else if (!pakaiQris(kode)) salahQris = 'Kode ini bukan QRIS. Pakai gambar QRIS dari aplikasi bank atau dompet digitalmu.'
+      if (!kode) salahQris = t('Kode di gambar ini nggak terbaca. Potong gambarnya sampai tinggal kodenya, atau foto lagi dari depan di tempat terang.', "Can't read the code in this image. Crop it to just the code, or retake it straight on in good light.")
+      else if (!pakaiQris(kode)) salahQris = t('Kode ini bukan QRIS. Pakai gambar QRIS dari aplikasi bank atau dompet digitalmu.', "This code isn't QRIS. Use the QRIS image from your bank or e-wallet app.")
     } catch {
-      salahQris = 'Gambar ini nggak bisa dibuka. Pakai foto JPG atau PNG.'
+      salahQris = t('Gambar ini nggak bisa dibuka. Pakai foto JPG atau PNG.', "Can't open this image. Use a JPG or PNG photo.")
     } finally {
       membaca = false
     }
   }
   function tempel(isian: string) {
     teks = isian
-    salahQris = !isian.trim() || pakaiQris(isian) ? '' : 'Teksnya belum utuh. Salin seluruhnya, dari 000201 sampai akhir.'
+    salahQris = !isian.trim() || pakaiQris(isian) ? '' : t('Teksnya belum utuh. Salin seluruhnya, dari 000201 sampai akhir.', "The text isn't complete. Copy all of it, from 000201 to the end.")
   }
 
   async function simpan() {
     const metode = isi.cara.filter((c) => c.nyala).map((c) => c.id)
-    if (!metode.length) throw new Error('Nyalakan minimal satu cara bayar.')
+    if (!metode.length) throw new Error(t('Nyalakan minimal satu cara bayar.', 'Turn on at least one payment method.'))
     isi.rekening = isi.rekening.trim()
     await aturSetelan({ metode, qris: isi.qris, rekening: isi.rekening })
   }
@@ -81,44 +82,44 @@
 
 <Isi bagian="bayar" {isi} {asal} {simpan}>
   <section>
-    <p class="redup">Yang paling atas langsung terpilih saat membayar.</p>
+    <p class="redup">{t('Yang paling atas langsung terpilih saat bayar.', 'The top one is preselected at checkout.')}</p>
     <ul>
       {#each isi.cara as c, i (c.id)}
         <li>
-          <button type="button" class="naik" disabled={!i} aria-label="Naikkan {NAMA_METODE[c.id]}" onclick={() => naik(i)}><Ikon nama="arrow-up" ukuran={18} /></button>
+          <button type="button" class="naik" disabled={!i} aria-label={t(`Naikkan ${NAMA_METODE[c.id]}`, `Move ${NAMA_METODE[c.id]} up`)} onclick={() => naik(i)}><Ikon nama="arrow-up" ukuran={18} /></button>
           <Sakelar nama={NAMA_METODE[c.id]} ket={KET[c.id]} nyala={c.nyala} onubah={(n) => (c.nyala = n)} />
         </li>
       {/each}
     </ul>
-    {#if data.punya('kasbon')}<p class="redup catatan">Kasbon selalu paling akhir. Mematikannya lewat Cara jualan.</p>{/if}
+    {#if data.punya('kasbon')}<p class="redup catatan">{t('Kasbon selalu paling akhir. Bisa dimatikan lewat Cara jualan.', 'Tab is always last. Turn it off under How you sell.')}</p>{/if}
   </section>
 
   {#if nyala('qris')}
     <section>
-      <h3>QRIS toko</h3>
+      <h3>{t('QRIS toko', 'Shop QRIS')}</h3>
       {#if toko !== null}
         <div class="qris">
           <div class="kode"><Qris isi={qrisBernominal(isi.qris, 25_000)} /></div>
           <div>
-            <p class="redup catatan">Nama di QRIS</p>
-            <p class="nama">{toko || 'Tanpa nama'}</p>
-            <p class="redup catatan">Contoh buat Rp25.000. Coba scan: nama dan nominalnya harus muncul.</p>
+            <p class="redup catatan">{t('Nama di QRIS', 'Name on QRIS')}</p>
+            <p class="nama">{toko || t('Tanpa nama', 'No name')}</p>
+            <p class="redup catatan">{t('Contoh buat Rp25.000. Coba scan: nama dan nominalnya harus muncul.', 'Sample for Rp25.000. Try scanning it: the name and amount should show.')}</p>
           </div>
         </div>
       {:else}
-        <p class="redup">Unggah foto atau tangkapan layar QRIS tokomu. Saat dipakai bayar, nominalnya otomatis terisi.</p>
+        <p class="redup">{t('Unggah foto atau tangkapan layar QRIS tokomu. Saat dipakai bayar, nominalnya otomatis terisi.', "Upload a photo or screenshot of your shop's QRIS. At checkout, the amount is filled in for you.")}</p>
       {/if}
       <div class="tombol">
         <label class={{ sibuk: membaca }}>
           <Ikon nama="image" />
-          {membaca ? 'Membaca kode' : toko === null ? 'Unggah gambar' : 'Ganti gambar'}
+          {membaca ? t('Membaca kode', 'Reading code') : toko === null ? t('Unggah gambar', 'Upload image') : t('Ganti gambar', 'Change image')}
           <input type="file" accept="image/*" disabled={membaca} onchange={unggah} />
         </label>
-        {#if toko !== null}<Tombol ragam="bahaya" onklik={() => (isi.qris = '')}>Hapus QRIS</Tombol>
-        {:else if teks === null}<Tombol ragam="polos" onklik={() => (teks = '')}>Tempel teksnya</Tombol>{/if}
+        {#if toko !== null}<Tombol ragam="bahaya" onklik={() => (isi.qris = '')}>{t('Hapus QRIS', 'Remove QRIS')}</Tombol>
+        {:else if teks === null}<Tombol ragam="polos" onklik={() => (teks = '')}>{t('Tempel teksnya', 'Paste the text')}</Tombol>{/if}
       </div>
       {#if teks !== null}
-        <Isian label="Teks QRIS" bind:nilai={() => teks ?? '', (t) => tempel(String(t ?? ''))} baris={3} contoh="000201..." salah={salahQris} fokus />
+        <Isian label={t('Teks QRIS', 'QRIS text')} bind:nilai={() => teks ?? '', (v) => tempel(String(v ?? ''))} baris={3} contoh="000201..." salah={salahQris} fokus />
       {:else if salahQris}
         <p class="salah" role="alert">{salahQris}</p>
       {/if}
@@ -126,7 +127,7 @@
   {/if}
 
   {#if nyala('transfer')}
-    <Isian label="Rekening buat transfer" bind:nilai={isi.rekening} baris={2} maks={160} contoh="BCA 123 456 7890 atas nama Sri Rahayu" ket="Tampil di layar bayar, dan ikut di pesan tagihan kasbon." />
+    <Isian label={t('Rekening buat transfer', 'Account for transfers')} bind:nilai={isi.rekening} baris={2} maks={160} contoh={t('BCA 123 456 7890 atas nama Sri Rahayu', 'BCA 123 456 7890, Sri Rahayu')} ket={t('Tampil di layar bayar, dan ikut di pesan tagihan kasbon.', 'Shown on the payment screen and in tab reminder messages.')} />
   {/if}
 </Isi>
 

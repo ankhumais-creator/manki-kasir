@@ -34,11 +34,6 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import kotlin.concurrent.schedule
 
-const val BLUETOOTH_MATI = "Nyalakan Bluetooth lalu coba lagi."
-private const val DIAM = "Printer nggak menjawab. Nyalakan printernya lalu coba lagi."
-private const val TAK_DIKENAL = "Printer belum dikenali di perangkat ini. Buka Pengaturan lalu pilih printernya lagi."
-private const val USB_LEPAS = "Printer USB belum tersambung. Colokkan dan nyalakan printernya, lalu coba lagi."
-private const val ALAMAT_SALAH = "Alamat printer jaringannya salah. Contoh: 192.168.1.50"
 private const val AKSI_USB = "id.manki.kasir.IZIN_USB"
 private const val GERBANG = 9100
 private val SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
@@ -60,10 +55,12 @@ private fun <T> berbatas(ms: Long, soket: Closeable, kerja: () -> T): T {
 class Pencetak(private val konteks: Context) {
     private val usb = konteks.getSystemService(UsbManager::class.java)
 
+    private fun galat(pesan: Int, sebab: Throwable? = null) = GalatAsli(konteks.getString(pesan), sebab)
+
     fun cari(jalur: String): JSONArray {
         val daftar = when (jalur) {
             "bluetooth" -> adaptor().bondedDevices.sortedByDescending(::sepertiPrinter).map { (it.name ?: it.address) to it.address }
-            "usb" -> usb.deviceList.values.filter { saluran(it) != null }.map { (it.productName ?: "Printer USB") to alamatUsb(it) }
+            "usb" -> usb.deviceList.values.filter { saluran(it) != null }.map { (it.productName ?: konteks.getString(R.string.printer_usb)) to alamatUsb(it) }
             else -> cariLan()
         }
         return JSONArray(daftar.map { (nama, alamat) -> JSONObject().put("nama", nama).put("alamat", alamat) })
@@ -79,7 +76,7 @@ class Pencetak(private val konteks: Context) {
     // ---------- Bluetooth ----------
 
     fun adaptor(): BluetoothAdapter = konteks.getSystemService(BluetoothManager::class.java)?.adapter
-        ?: throw GalatAsli("Perangkat ini nggak punya Bluetooth. Pakai printer USB atau jaringan.")
+        ?: throw galat(R.string.tanpa_bluetooth)
 
     private fun sepertiPrinter(d: BluetoothDevice) =
         d.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.IMAGING || MIRIP_PRINTER.containsMatchIn(d.name.orEmpty())
@@ -96,7 +93,7 @@ class Pencetak(private val konteks: Context) {
     }
 
     private fun keBluetooth(alamat: String, data: ByteArray, terkirim: () -> Unit) {
-        val printer = adaptor().bondedDevices.find { it.address == alamat } ?: throw GalatAsli(TAK_DIKENAL)
+        val printer = adaptor().bondedDevices.find { it.address == alamat } ?: throw galat(R.string.printer_tak_dikenal)
         // Sebagian printer murah hanya mau disambung dengan cara kedua atau ketiga.
         val cara = listOf<() -> BluetoothSocket>(
             { printer.createRfcommSocketToServiceRecord(SPP) },
@@ -106,7 +103,7 @@ class Pencetak(private val konteks: Context) {
         val mulai = SystemClock.elapsedRealtime()
         // Sudah lama tidak dijawab berarti printernya mati atau jauh, bukan salah caranya.
         val soket = cara.firstNotNullOfOrNull { if (SystemClock.elapsedRealtime() - mulai > 6_000) null else sambung(it) }
-            ?: throw GalatAsli(DIAM)
+            ?: throw galat(R.string.printer_diam)
         soket.use {
             try {
                 berbatas(30_000, it) {
@@ -114,7 +111,7 @@ class Pencetak(private val konteks: Context) {
                     it.outputStream.flush()
                 }
             } catch (e: IOException) {
-                throw GalatAsli(DIAM, e)
+                throw galat(R.string.printer_diam, e)
             }
             terkirim()
             // Printer murah membuang sisa data kalau sambungannya diputus terlalu cepat.
@@ -141,7 +138,7 @@ class Pencetak(private val konteks: Context) {
     private fun alamatUsb(alat: UsbDevice) = "${alat.vendorId}:${alat.productId}"
 
     private fun alatUsb(alamat: String): UsbDevice =
-        usb.deviceList.values.find { alamatUsb(it) == alamat && saluran(it) != null } ?: throw GalatAsli(USB_LEPAS)
+        usb.deviceList.values.find { alamatUsb(it) == alamat && saluran(it) != null } ?: throw galat(R.string.usb_lepas)
 
     fun izinUsb(alamat: String, lanjut: (Boolean) -> Unit) {
         val alat = alatUsb(alamat)
@@ -160,13 +157,13 @@ class Pencetak(private val konteks: Context) {
     private fun keUsb(alamat: String, data: ByteArray, terkirim: () -> Unit) {
         val alat = alatUsb(alamat)
         val jalan = saluran(alat)!!
-        val sambungan = usb.openDevice(alat) ?: throw GalatAsli(DIAM)
+        val sambungan = usb.openDevice(alat) ?: throw galat(R.string.printer_diam)
         try {
-            if (!sambungan.claimInterface(jalan.antarmuka, true)) throw GalatAsli(DIAM)
+            if (!sambungan.claimInterface(jalan.antarmuka, true)) throw galat(R.string.printer_diam)
             var i = 0
             while (i < data.size) {
                 val n = sambungan.bulkTransfer(jalan.keluar, data, i, minOf(4096, data.size - i), 5_000)
-                if (n <= 0) throw GalatAsli(DIAM)
+                if (n <= 0) throw galat(R.string.printer_diam)
                 i += n
             }
             terkirim()
@@ -179,9 +176,9 @@ class Pencetak(private val konteks: Context) {
     // ---------- jaringan ----------
 
     private fun keLan(alamat: String, data: ByteArray, terkirim: () -> Unit) {
-        val (inang, gerbang) = ALAMAT_LAN.matchEntire(alamat.trim())?.destructured ?: throw GalatAsli(ALAMAT_SALAH)
+        val (inang, gerbang) = ALAMAT_LAN.matchEntire(alamat.trim())?.destructured ?: throw galat(R.string.alamat_salah)
         val nomor = if (gerbang.isEmpty()) GERBANG else gerbang.toInt()
-        if (nomor !in 1..65535) throw GalatAsli(ALAMAT_SALAH)
+        if (nomor !in 1..65535) throw galat(R.string.alamat_salah)
         try {
             Socket().use {
                 it.connect(InetSocketAddress(inang, nomor), 4_000)
@@ -195,9 +192,9 @@ class Pencetak(private val konteks: Context) {
                 runCatching { berbatas(3_000, it) { while (it.getInputStream().read() >= 0) Unit } }
             }
         } catch (e: UnknownHostException) {
-            throw GalatAsli(ALAMAT_SALAH, e)
+            throw galat(R.string.alamat_salah, e)
         } catch (e: IOException) {
-            throw GalatAsli(DIAM, e)
+            throw galat(R.string.printer_diam, e)
         }
     }
 
@@ -211,7 +208,7 @@ class Pencetak(private val konteks: Context) {
             } == true
         }.flatMap { penghubung.getLinkProperties(it)?.linkAddresses.orEmpty() }
             .map { it.address }.filterIsInstance<Inet4Address>().map { it.hostAddress!! }.distinct()
-        if (sendiri.isEmpty()) throw GalatAsli("Sambungkan perangkat ini ke Wi-Fi yang sama dengan printernya, lalu coba lagi.")
+        if (sendiri.isEmpty()) throw galat(R.string.wifi_sama)
 
         val pekerja = Executors.newFixedThreadPool(64)
         try {
@@ -221,7 +218,7 @@ class Pencetak(private val konteks: Context) {
                         a.takeIf { runCatching { Socket().use { it.connect(InetSocketAddress(a, GERBANG), 500) } }.isSuccess }
                     })
                 }
-                .mapNotNull { it.get() }.map { "Printer jaringan" to it }
+                .mapNotNull { it.get() }.map { konteks.getString(R.string.printer_jaringan) to it }
         } finally {
             pekerja.shutdownNow()
         }

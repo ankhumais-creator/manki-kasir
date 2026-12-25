@@ -1,8 +1,9 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import Etiket from '../../komponen/Etiket.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Barang } from '../../inti/jenis.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { rp, denganSatuan } from '../../inti/uang.ts'
   import { semuaSku, skunya, stokSku } from '../stok/sku.ts'
   import KaitanBarang from './KaitanBarang.svelte'
   import { tulisGaransi } from './rancangan.ts'
@@ -12,15 +13,15 @@
   const foto = $derived(data.foto(b.foto))
   const harga = $derived<[string, number][]>([
     ...(b.varian?.some((v) => v.harga) ? b.varian.map((v): [string, number] => [v.nama, v.harga ?? b.harga]) : [[`Per ${b.satuan}`, b.harga] as [string, number]]),
-    ...(b.grosir ?? []).map((g): [string, number] => [`Beli mulai ${jumlah(g.mulai)} ${b.satuan}`, g.harga]),
+    ...(b.grosir ?? []).map((g): [string, number] => [t(`Beli mulai ${denganSatuan(g.mulai, b.satuan)}`, `${denganSatuan(g.mulai, b.satuan)} or more`), g.harga]),
     ...(b.hargaMember ? [['Member', b.hargaMember] as [string, number]] : []),
-    ...(b.satuanLain ?? []).map((s): [string, number] => [`Per ${s.nama}, isi ${jumlah(s.isi)} ${b.satuan}`, s.harga]),
+    ...(b.satuanLain ?? []).map((s): [string, number] => [t(`Per ${s.nama}, isi ${denganSatuan(s.isi, b.satuan)}`, `Per ${s.nama} of ${denganSatuan(s.isi, b.satuan)}`), s.harga]),
   ])
   const kode = $derived([...(b.barcode ?? []), ...(b.varian ?? []).flatMap((v) => v.barcode ?? []), ...(b.satuanLain ?? []).flatMap((s) => s.barcode ?? [])])
 </script>
 
 <div class={['pratinjau', `k-${b.warna}`, { berfoto: foto }]}>
-  {#if foto}<img src={foto} alt="Foto {b.nama}" />{/if}
+  {#if foto}<img src={foto} alt={t(`Foto ${b.nama}`, `Photo of ${b.nama}`)} />{/if}
   <div class="tulis"><Etiket nama={b.nama} rasio={foto ? 0.9 : 0.42} maks={foto ? 0.3 : 0.2} /><span>{[b.isi, data.kategorinya(b.kategori)].filter(Boolean).join(', ')}</span></div>
 </div>
 
@@ -31,18 +32,18 @@
   </dl>
 {/snippet}
 
-{@render daftar('Harga', harga.map(([nama, n]) => ({ nama, nilai: n ? rp(n) : 'ditanya saat dijual' })))}
+{@render daftar(t('Harga', 'Price'), harga.map(([nama, n]) => ({ nama, nilai: n ? rp(n) : t('ditanya saat dijual', 'set at checkout') })))}
 {#if b.lacak && data.punya('stok')}
-  {@render daftar('Stok', semuaSku(b).map((s) => ({ nama: s.varian?.nama ?? 'Sekarang', nilai: `${jumlah(stokSku(s.sku))} ${b.satuan}`, tipis: stokSku(s.sku) <= 0 })))}
+  {@render daftar(t('Stok', 'Stock'), semuaSku(b).map((s) => ({ nama: s.varian?.nama ?? t('Sekarang', 'Current'), nilai: denganSatuan(stokSku(s.sku), b.satuan), tipis: stokSku(s.sku) <= 0 })))}
 {/if}
 {#if b.resep?.length}
-  {@render daftar('Dibuat dari', b.resep.map((r) => ({ nama: skunya(r.sku)?.nama ?? 'Bahan sudah dihapus', nilai: `${jumlah(r.jumlah)} ${skunya(r.sku)?.barang.satuan ?? ''}` })))}
+  {@render daftar(t('Dibuat dari', 'Made from'), b.resep.map((r) => ({ nama: skunya(r.sku)?.nama ?? t('Bahan sudah dihapus', 'Deleted ingredient'), nilai: denganSatuan(r.jumlah, skunya(r.sku)?.barang.satuan ?? '') })))}
 {/if}
 {#if b.garansi || b.seri || b.kedaluwarsa}
-  {@render daftar('Keterangan', [
-    ...(b.garansi ? [{ nama: 'Garansi', nilai: tulisGaransi(b.garansi) }] : []),
-    ...(b.seri ? [{ nama: 'Nomor seri', nilai: 'tiap unit' }] : []),
-    ...(b.kedaluwarsa ? [{ nama: 'Tanggal kedaluwarsa', nilai: 'dicatat' }] : []),
+  {@render daftar(t('Keterangan', 'Details'), [
+    ...(b.garansi ? [{ nama: t('Garansi', 'Warranty'), nilai: tulisGaransi(b.garansi) }] : []),
+    ...(b.seri ? [{ nama: t('Nomor seri', 'Serial number'), nilai: t('tiap unit', 'each unit') }] : []),
+    ...(b.kedaluwarsa ? [{ nama: t('Tanggal kedaluwarsa', 'Expiry date'), nilai: t('dicatat', 'tracked') }] : []),
   ])}
 {/if}
 <KaitanBarang barang={b} />

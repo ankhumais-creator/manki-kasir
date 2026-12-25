@@ -1,4 +1,6 @@
 /** Jembatan ke bagian asli aplikasi Android: cetak langsung, simpan berkas, layar kedua. Di browser tidak ada. */
+import { t } from '../inti/bahasa.ts'
+
 interface Pos {
   postMessage(teks: string): void
   onmessage: ((e: MessageEvent<string>) => void) | null
@@ -35,7 +37,7 @@ if (pos)
 /** Pesan galatnya sudah siap dibaca pengguna. */
 export function asli<A extends keyof Jalan>(aksi: A, isi: object = {}): Promise<Jalan[A]> {
   return new Promise((ya, tidak) => {
-    if (!pos) return tidak(new Error('Cuma bisa dari aplikasi Android.'))
+    if (!pos) return tidak(new Error(t('Cuma bisa dari aplikasi Android.', 'This only works in the Android app.')))
     menunggu.set(++nomor, { ya, tidak })
     pos.postMessage(JSON.stringify({ id: nomor, aksi, ...isi }))
   })

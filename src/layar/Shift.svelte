@@ -3,6 +3,7 @@
   import { data, pesanSalah } from '../aplikasi/data.svelte.ts'
   import { kasir, NAMA_METODE } from '../aplikasi/kasir.svelte.ts'
   import { padaTanggal, semuaIsi } from '../data/db.ts'
+  import { t } from '../inti/bahasa.ts'
   import { boleh } from '../inti/izin.ts'
   import { namaHari, pukul, tanggal, tulisTanggal } from '../inti/jam.ts'
   import type { Dokumen, Metode, Shift } from '../inti/jenis.ts'
@@ -42,8 +43,8 @@
   const cara = $derived(s ? (Object.keys(NAMA_METODE) as Metode[]).filter((m) => s.bayar[m]) : [])
   const terbesar = $derived(s ? Math.max(1, ...cara.map((m) => s.bayar[m]!)) : 1)
   const saat = (w: number) => {
-    const t = tanggal(w)
-    return t === data.tgl ? `jam ${pukul(w)}` : `${namaHari(t)} ${tulisTanggal(t).slice(0, -5)}, ${pukul(w)}`
+    const tgl = tanggal(w)
+    return tgl === data.tgl ? t(`jam ${pukul(w)}`, pukul(w)) : `${namaHari(tgl)} ${tulisTanggal(tgl).slice(0, -5)}, ${pukul(w)}`
   }
 
   let pilih = $state.raw<Shift | null>(null)
@@ -53,9 +54,9 @@
 <div class="shift">
   <div class="kepala"><Kepala /></div>
   <div class="gulung">
-    <aside class="lempeng" aria-label="Shift berjalan">
+    <aside class="lempeng" aria-label={t('Shift berjalan', 'Current shift')}>
       {#if s}
-        <p class="waktu"><span>{data.namaPengguna(s.pengguna)}</span><span>sejak {saat(s.buka)}</span></p>
+        <p class="waktu"><span>{data.namaPengguna(s.pengguna)}</span><span>{t('sejak', 'since')} {saat(s.buka)}</span></p>
         {#if kas.length}
           <ul class="kas angka">
             {#each kas.slice(0, 6) as k (k.id)}
@@ -74,27 +75,27 @@
           </ul>
         {/if}
         <dl class="pokok angka">
-          <div><dt>Transaksi</dt><dd>{s.jual}</dd></div>
-          {#if melihat}<div><dt>Kas awal</dt><dd>{rp(s.kasAwal)}</dd></div>{/if}
-          <div><dt>Kas masuk</dt><dd>{rp(s.kasMasuk)}</dd></div>
-          <div><dt>Kas keluar</dt><dd>{rp(s.kasKeluar)}</dd></div>
-          {#if melihat && s.nilaiRetur}<div><dt>Retur dan batal</dt><dd>{rp(s.nilaiRetur)}</dd></div>{/if}
-          {#if melihat}<div><dt>Seharusnya di laci</dt><dd>{rp(uangLaci(s))}</dd></div>{/if}
+          <div><dt>{t('Transaksi', 'Transactions')}</dt><dd>{s.jual}</dd></div>
+          {#if melihat}<div><dt>{t('Kas awal', 'Starting cash')}</dt><dd>{rp(s.kasAwal)}</dd></div>{/if}
+          <div><dt>{t('Kas masuk', 'Cash in')}</dt><dd>{rp(s.kasMasuk)}</dd></div>
+          <div><dt>{t('Kas keluar', 'Cash out')}</dt><dd>{rp(s.kasKeluar)}</dd></div>
+          {#if melihat && s.nilaiRetur}<div><dt>{t('Retur dan batal', 'Returns and voids')}</dt><dd>{rp(s.nilaiRetur)}</dd></div>{/if}
+          {#if melihat}<div><dt>{t('Seharusnya di laci', 'Expected in drawer')}</dt><dd>{rp(uangLaci(s))}</dd></div>{/if}
         </dl>
         <div class="besar">
-          <p>{melihat ? 'Penjualan' : 'Kas awal'}</p>
+          <p>{melihat ? t('Penjualan', 'Sales') : t('Kas awal', 'Starting cash')}</p>
           <Pas teks={rp(melihat ? s.total : s.kasAwal)} maks={0.2} />
         </div>
       {:else}
         <div class="besar">
-          <Pas teks="Belum buka" maks={0.2} />
-          <p class="ket">Buka shift dulu sebelum terima uang, biar isi laci bisa dicocokkan saat tutup.</p>
+          <Pas teks={t('Belum buka', 'Not open')} maks={0.2} />
+          <p class="ket">{t('Buka shift dulu sebelum terima uang, biar isi laci bisa dicocokkan saat tutup.', 'Open a shift before taking money, so the drawer can be checked at closing.')}</p>
         </div>
       {/if}
     </aside>
 
     <section class="riwayat gulir" bind:this={wadah}>
-      <h2 class="kelompok">Shift sebelumnya</h2>
+      <h2 class="kelompok">{t('Shift sebelumnya', 'Past shifts')}</h2>
       {#if lama?.length}
         <div class="daftar">
           <Maya isi={lama} {wadah} tinggi={62} sela={3} kunci={(x) => x.id}>
@@ -103,28 +104,33 @@
               <button type="button" class="satu" disabled={!melihat} onclick={() => (pilih = x)}>
                 <span class="nama">
                   <b class="potong">{namaHari(x.tgl)}, {tulisTanggal(x.tgl)}</b>
-                  <span class="redup angka potong">{data.namaPengguna(x.pengguna)}, {pukul(x.buka)} sampai {pukul(x.tutup!.waktu)}, {x.jual} transaksi</span>
+                  <span class="redup angka potong">{data.namaPengguna(x.pengguna)}, {t(`${pukul(x.buka)} sampai ${pukul(x.tutup!.waktu)}, ${x.jual} transaksi`, `${pukul(x.buka)} to ${pukul(x.tutup!.waktu)}, ${x.jual} ${x.jual === 1 ? 'transaction' : 'transactions'}`)}</span>
                 </span>
                 <span class="uang angka">
                   <b>{rp(melihat ? x.total : x.tutup!.hitung)}</b>
-                  {#if melihat}<span class={{ kurang: beda < 0, redup: beda >= 0 }}>{!beda ? 'laci cocok' : beda < 0 ? `kurang ${rp(-beda)}` : `lebih ${rp(beda)}`}</span>
-                  {:else}<span class="redup">dihitung</span>{/if}
+                  {#if melihat}<span class={{ kurang: beda < 0, redup: beda >= 0 }}>{!beda ? t('laci cocok', 'drawer matches') : beda < 0 ? t(`kurang ${rp(-beda)}`, `short ${rp(-beda)}`) : t(`lebih ${rp(beda)}`, `over ${rp(beda)}`)}</span>
+                  {:else}<span class="redup">{t('dihitung', 'counted')}</span>{/if}
                 </span>
               </button>
             {/snippet}
           </Maya>
         </div>
       {:else if lama}
-        <Kosong judul="Belum ada shift yang ditutup" ket={melihat ? 'Tiap shift yang ditutup tercatat di sini, lengkap dengan selisih lacinya.' : 'Tiap shift yang ditutup tercatat di sini.'} />
+        <Kosong
+          judul={t('Belum ada shift yang ditutup', 'No closed shifts yet')}
+          ket={melihat
+            ? t('Tiap shift yang ditutup tercatat di sini, lengkap dengan selisih lacinya.', 'Closed shifts are listed here, with any drawer difference.')
+            : t('Tiap shift yang ditutup tercatat di sini.', 'Closed shifts are listed here.')}
+        />
       {/if}
     </section>
   </div>
   <div class="utama">
-    <Tombol ragam="lempeng" onklik={() => (kasir.lembar = { jenis: 'kas' })}>Kas masuk atau keluar</Tombol>
+    <Tombol ragam="lempeng" onklik={() => (kasir.lembar = { jenis: 'kas' })}>{t('Kas masuk atau keluar', 'Cash in or out')}</Tombol>
     {#if s}
-      <Tombol ragam="aksi" besar onklik={() => (kasir.lembar = { jenis: 'tutupshift' })}>Tutup shift</Tombol>
+      <Tombol ragam="aksi" besar onklik={() => (kasir.lembar = { jenis: 'tutupshift' })}>{t('Tutup shift', 'Close shift')}</Tombol>
     {:else}
-      <Tombol ragam="aksi" besar onklik={() => (kasir.lembar = { jenis: 'bukashift' })}>Buka shift</Tombol>
+      <Tombol ragam="aksi" besar onklik={() => (kasir.lembar = { jenis: 'bukashift' })}>{t('Buka shift', 'Open shift')}</Tombol>
     {/if}
   </div>
 </div>
@@ -132,8 +138,8 @@
 {#if pilih}
   {const x = $derived(pilih)}
   <Lembar judul="Shift {tulisTanggal(x.tgl)}" tutup={() => (pilih = null)}>
-    <Struk baris={isiShift(x)} label="Laporan shift" />
-    {#snippet kaki()}<Tombol besar ikon="printer" nonaktif={kerja.sibuk} onklik={() => void kerja.jalankan(() => cetakShift(x))}>Cetak</Tombol>{/snippet}
+    <Struk baris={isiShift(x)} label={t('Laporan shift', 'Shift report')} />
+    {#snippet kaki()}<Tombol besar ikon="printer" nonaktif={kerja.sibuk} onklik={() => void kerja.jalankan(() => cetakShift(x))}>{t('Cetak', 'Print')}</Tombol>{/snippet}
   </Lembar>
 {/if}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Isian from '../../komponen/Isian.svelte'
+  import { t } from '../../inti/bahasa.ts'
 
   /** Password yang bisa dilihat selagi diketik. */
   let { label = 'Password', nilai = $bindable(''), ket, onenter }: { label?: string; nilai: string; ket?: string; onenter?: () => void } = $props()
@@ -8,9 +9,9 @@
 
 <div class="sandi">
   <div class="isian">
-    <Isian {label} jenis={lihat ? 'teks' : 'sandi'} bind:nilai akhiran={lihat ? 'Tutup' : 'Lihat'} {onenter} />
+    <Isian {label} jenis={lihat ? 'teks' : 'sandi'} bind:nilai akhiran={lihat ? t('Tutup', 'Hide') : t('Lihat', 'Show')} {onenter} />
     <!-- Kata "Lihat" di isiannya hanya tulisan; tombolnya di atasnya. -->
-    <button type="button" aria-label="{lihat ? 'Tutup' : 'Lihat'} {label.toLowerCase()}" onclick={() => (lihat = !lihat)}></button>
+    <button type="button" aria-label={lihat ? t(`Tutup ${label.toLowerCase()}`, `Hide ${label.toLowerCase()}`) : t(`Lihat ${label.toLowerCase()}`, `Show ${label.toLowerCase()}`)} onclick={() => (lihat = !lihat)}></button>
   </div>
   {#if ket}<p class="redup">{ket}</p>{/if}
 </div>

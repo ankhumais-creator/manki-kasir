@@ -2,6 +2,7 @@
   import { data } from '../aplikasi/data.svelte.ts'
   import { judulPesanan, kasir } from '../aplikasi/kasir.svelte.ts'
   import { hitungPesanan, ketBayar, pesananMeja, sisaTagihan, tandaiSiap } from '../aplikasi/usaha.ts'
+  import { t } from '../inti/bahasa.ts'
   import type { Meja, Pesanan } from '../inti/jenis.ts'
   import { barisPesanan, belumDibayar, keadaanDapur } from '../inti/pesanan.ts'
   import { angka, rp } from '../inti/uang.ts'
@@ -35,7 +36,7 @@
   }
   const kosongkan = (p: Pesanan) => void kerja.jalankan(() => tandaiSiap(p, barisPesanan(p).flatMap((b) => (b.dapur ? [b.kunci] : []))))
 
-  const DAPUR = { belum: 'menunggu dapur', dimasak: 'sebagian siap', siap: 'sudah siap' }
+  const DAPUR = { belum: t('menunggu dapur', 'waiting on kitchen'), dimasak: t('sebagian siap', 'partly ready'), siap: t('sudah siap', 'ready') }
   const ket = (p: Pesanan) => {
     const dapur = keadaanDapur(p)
     return [ketBayar(p), dapur && DAPUR[dapur], lamanya(p.dibuat, data.waktu)].filter(Boolean).join(', ')
@@ -52,7 +53,7 @@
           <span class="potong">{isi(p)}</span>
           <span class="redup angka">{ket(p)}</span>
         </button>
-        {#if !belumDibayar(p).length}<Tombol nonaktif={kerja.sibuk} onklik={() => kosongkan(p)}>{p.meja ? 'Kosongkan' : 'Sudah diambil'}</Tombol>{/if}
+        {#if !belumDibayar(p).length}<Tombol nonaktif={kerja.sibuk} onklik={() => kosongkan(p)}>{p.meja ? t('Kosongkan', 'Clear table') : t('Sudah diambil', 'Picked up')}</Tombol>{/if}
       </li>
     {/each}
   </ul>
@@ -62,16 +63,16 @@
   <Kepala />
   <div class="isi gulir">
     {#if banyakMeja}
-      <p class="ringkas angka redup">{angka(terisi)} dari {angka(banyakMeja)} meja terisi{berjalan ? `, belum dibayar ${rp(berjalan)}` : ''}</p>
+      <p class="ringkas angka redup">{t(`${angka(terisi)} dari ${angka(banyakMeja)} meja terisi`, `${angka(terisi)} of ${angka(banyakMeja)} tables taken`)}{berjalan ? t(`, belum dibayar ${rp(berjalan)}`, `, ${rp(berjalan)} unpaid`) : ''}</p>
       <DaftarMeja onpilih={buka} />
     {:else}
-      <Kosong judul="Belum ada meja" ket="Tulis meja tokomu sekali aja, lalu tiap pesanan bisa ditaruh di mejanya.">
-        <Tombol onklik={() => void import('./pengaturan/buka.svelte.ts').then((b) => b.bukaPengaturan('meja'))}>Tambah meja</Tombol>
+      <Kosong judul={t('Belum ada meja', 'No tables yet')} ket={t('Tulis meja tokomu sekali aja, lalu tiap pesanan bisa ditaruh di mejanya.', 'List your tables once, then put each order on its table.')}>
+        <Tombol onklik={() => void import('./pengaturan/buka.svelte.ts').then((b) => b.bukaPengaturan('meja'))}>{t('Tambah meja', 'Add table')}</Tombol>
       </Kosong>
     {/if}
     {#if tanpaMeja.length}
       <section>
-        <h2>Dibawa pulang</h2>
+        <h2>{t('Dibawa pulang', 'Takeout')}</h2>
         {@render daftar(tanpaMeja)}
       </section>
     {/if}
@@ -80,9 +81,9 @@
 
 {#if lihat && isinya.length}
   {const m = $derived(lihat)}
-  <Lembar judul="Meja {m.nama}" tutup={() => (lihat = null)}>
+  <Lembar judul={t(`Meja ${m.nama}`, `Table ${m.nama}`)} tutup={() => (lihat = null)}>
     {@render daftar(isinya)}
-    {#snippet kaki()}<Tombol besar ikon="plus" onklik={() => void kasir.mulaiMeja(m.id)}>Pesanan baru di meja ini</Tombol>{/snippet}
+    {#snippet kaki()}<Tombol besar ikon="plus" onklik={() => void kasir.mulaiMeja(m.id)}>{t('Pesanan baru di meja ini', 'New order at this table')}</Tombol>{/snippet}
   </Lembar>
 {/if}
 

@@ -4,6 +4,7 @@
   import { unitAda } from '../../aplikasi/usaha.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Isian from '../../komponen/Isian.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Seri } from '../../inti/jenis.ts'
   import { tulisTanggal } from '../../inti/jam.ts'
 
@@ -29,8 +30,8 @@
 
 {#if unit?.length}
   <div class="unit">
-    <p><b>Pilih unitnya</b><span class="redup angka">{terpilih.length} dari {unit.length}</span></p>
-    {#if unit.length > 5}<Isian label="Cari nomor seri" tanpaLabel bind:nilai={cari} contoh="Ketik atau scan nomornya" onenter={masuk} />{/if}
+    <p><b>{t('Pilih unitnya', 'Pick the units')}</b><span class="redup angka">{t(`${terpilih.length} dari ${unit.length}`, `${terpilih.length} of ${unit.length}`)}</span></p>
+    {#if unit.length > 5}<Isian label={t('Cari nomor seri', 'Search serial numbers')} tanpaLabel bind:nilai={cari} contoh={t('Ketik atau scan nomornya', 'Type or scan the number')} onenter={masuk} />{/if}
     <ul class="gulir">
       {#each tampil as u (u.kode)}
         {const nyala = $derived(terpilih.includes(u.kode))}
@@ -38,16 +39,16 @@
           <button type="button" role="checkbox" aria-checked={nyala} class={{ nyala }} onclick={() => balik(u.kode)}>
             <i aria-hidden="true">{#if nyala}<Ikon nama="check" ukuran={16} />{/if}</i>
             <b class="angka">{u.kode}</b>
-            <span class="redup">masuk {tulisTanggal(u.tgl)}</span>
+            <span class="redup">{t(`masuk ${tulisTanggal(u.tgl)}`, `received ${tulisTanggal(u.tgl)}`)}</span>
           </button>
         </li>
       {:else}
-        <li class="redup kosong">Nggak ada nomor itu di stok.</li>
+        <li class="redup kosong">{t('Nggak ada nomor itu di stok.', 'That serial isn’t in stock.')}</li>
       {/each}
     </ul>
   </div>
 {:else if unit}
-  <p>Belum ada unit yang nomornya tercatat di stok.</p>
+  <p>{t('Belum ada unit yang nomornya tercatat di stok.', 'No units with serial numbers in stock yet.')}</p>
 {/if}
 
 <style>

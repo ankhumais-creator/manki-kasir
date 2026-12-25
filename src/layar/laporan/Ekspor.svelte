@@ -2,6 +2,7 @@
   import { simpanBerkas } from '../../aplikasi/aksi.ts'
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Lembar from '../../komponen/Lembar.svelte'
   import { csvBarang, csvHarian, csvTransaksi } from './ekspor.ts'
@@ -10,9 +11,9 @@
   let { isi, laku, laba, tutup }: { isi: Isi; laku: BarisLaku[]; laba: boolean; tutup: () => void } = $props()
 
   const PILIHAN: { nama: string; ket: string; susun: () => File | Promise<File> }[] = [
-    { nama: 'Ringkasan per hari', ket: 'Satu baris per hari: omzet, potongan, pajak, cara bayar, kas', susun: () => csvHarian(isi, laba) },
-    { nama: 'Per barang', ket: 'Jumlah terjual dan omzet tiap barang', susun: () => csvBarang(isi, laku, laba) },
-    { nama: 'Daftar transaksi', ket: 'Tiap struk, retur, dan pembatalan', susun: () => csvTransaksi(isi) },
+    { nama: t('Ringkasan per hari', 'Daily summary'), ket: t('Satu baris per hari: omzet, potongan, pajak, cara bayar, kas', 'One row per day: revenue, discounts, tax, payments, cash'), susun: () => csvHarian(isi, laba) },
+    { nama: t('Per barang', 'By item'), ket: t('Jumlah terjual dan omzet tiap barang', 'Units sold and revenue per item'), susun: () => csvBarang(isi, laku, laba) },
+    { nama: t('Daftar transaksi', 'Transaction list'), ket: t('Tiap struk, retur, dan pembatalan', 'Every receipt, return, and void'), susun: () => csvTransaksi(isi) },
   ]
   let sibuk = $state(false)
 
@@ -29,8 +30,8 @@
   }
 </script>
 
-<Lembar judul="Simpan buat Excel" {tutup}>
-  <p class="redup">{tulisRentang(isi.rentang, data.tgl)}. Berkas CSV, bisa dibuka di Excel atau Google Sheets.</p>
+<Lembar judul={t('Simpan buat Excel', 'Save for Excel')} {tutup}>
+  <p class="redup">{t(`${tulisRentang(isi.rentang, data.tgl)}. File CSV, bisa dibuka di Excel atau Google Sheets.`, `${tulisRentang(isi.rentang, data.tgl)}. CSV files open in Excel or Google Sheets.`)}</p>
   <ul>
     {#each PILIHAN as p (p.nama)}
       <li>

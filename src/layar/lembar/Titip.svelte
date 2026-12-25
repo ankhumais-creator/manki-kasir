@@ -3,6 +3,7 @@
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir, NAMA_METODE } from '../../aplikasi/kasir.svelte.ts'
   import { cetakNota } from '../../aplikasi/usaha.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { geserTanggal, pukul, tanggal } from '../../inti/jam.ts'
   import type { Metode, Pelanggan } from '../../inti/jenis.ts'
   import { rp } from '../../inti/uang.ts'
@@ -71,7 +72,7 @@
       if (!jadi || tersimpan) return
       const cetak = () => void cetakNota(jadi).catch((e) => kasir.kabari(pesanSalah(e)))
       if (printer().otomatis) cetak()
-      else kasir.kabari(`Titipan ${jadi.nomor} disimpan`, cetak, 'Cetak nota')
+      else kasir.kabari(t(`Titipan ${jadi.nomor} disimpan`, `Drop-off ${jadi.nomor} saved`), cetak, t('Cetak nota', 'Print invoice'))
     })
   const lunasi = () =>
     void kerja.jalankan(async () => {
@@ -81,13 +82,13 @@
     })
 </script>
 
-<Lembar judul={tersimpan ? 'Ubah data titipan' : 'Titipan'} {tutup}>
+<Lembar judul={tersimpan ? t('Ubah data titipan', 'Edit drop-off details') : t('Titipan', 'Drop-off')} {tutup}>
   <div class="isi">
     <div class="siapa">
       <Isian
-        label="Atas nama" maks={60} fokus={!nama}
+        label={t('Atas nama', 'Name')} maks={60} fokus={!nama}
         bind:nilai={() => nama, (n) => ((nama = n), terpilih && n !== terpilih.nama && (id = undefined))}
-        ket={terpilih ? 'Pelanggan tetap' : undefined}
+        ket={terpilih ? t('Pelanggan tetap', 'Regular customer') : undefined}
       />
       {#if cocok.length}
         <ul>
@@ -97,43 +98,49 @@
         </ul>
       {/if}
     </div>
-    <Isian label="Nomor WhatsApp" jenis="telepon" bind:nilai={telepon} ket="Buat kabari kalau sudah selesai." maks={20} />
+    <Isian label={t('Nomor WhatsApp', 'WhatsApp number')} jenis="telepon" bind:nilai={telepon} ket={t('Buat kasih kabar kalau sudah selesai.', "To tell them when it's done.")} maks={20} />
     {#if berpelanggan && !id && nama.trim() && telepon.trim()}
-      <Sakelar nama="Simpan sebagai pelanggan" ket="Lain kali cukup ketik namanya" nyala={ingat} onubah={(n) => (ingat = n)} />
+      <Sakelar nama={t('Simpan sebagai pelanggan', 'Save as customer')} ket={t('Lain kali cukup ketik namanya', 'Next time, just type their name')} nyala={ingat} onubah={(n) => (ingat = n)} />
     {/if}
 
     <section>
-      <h3>Dijanjikan selesai</h3>
+      <h3>{t('Dijanjikan selesai', 'Due date')}</h3>
       <Segmen
-        label="Hari selesai"
+        label={t('Hari selesai', 'Due day')}
         kolom={3}
-        pilihan={[...['Hari ini', 'Besok', 'Lusa', '3 hari lagi'].map((teks, i) => ({ id: DEKAT[i], teks })), { id: 'lain', teks: 'Tanggal lain' }, { id: '', teks: 'Belum tahu' }]}
+        pilihan={[...[t('Hari ini', 'Today'), t('Besok', 'Tomorrow'), t('Lusa', 'In 2 days'), t('3 hari lagi', 'In 3 days')].map((teks, i) => ({ id: DEKAT[i], teks })), { id: 'lain', teks: t('Tanggal lain', 'Other date') }, { id: '', teks: t('Belum tahu', 'Not sure') }]}
         terpilih={lain ? 'lain' : tgl}
         onpilih={(h) => ((lain = h === 'lain'), (tgl = lain ? geserTanggal(hariIni, 4) : h))}
       />
       {#if tgl}
         <div class="berdua">
-          {#if lain}<Isian label="Tanggal" jenis="tanggal" bind:nilai={tgl} />{/if}
-          <Isian label="Jam" jenis="jam" bind:nilai={jam} />
+          {#if lain}<Isian label={t('Tanggal', 'Date')} jenis="tanggal" bind:nilai={tgl} />{/if}
+          <Isian label={t('Jam', 'Time')} jenis="jam" bind:nilai={jam} />
         </div>
       {/if}
     </section>
 
-    <Isian label="Catatan" bind:nilai={catatan} maks={200} baris={2} contoh="Kemeja putih dipisah" />
+    <Isian label={t('Catatan', 'Notes')} bind:nilai={catatan} maks={200} baris={2} contoh={t('Kemeja putih dipisah', 'Wash white shirts separately')} />
 
     {#if !tersimpan}
       <section>
-        <Isian label="Uang muka" jenis="uang" bind:nilai={dp} contoh="Boleh kosong" salah={lebih ? `Lebih dari totalnya, ${rp(kasir.total)}` : undefined} />
+        <Isian
+          label={t('Uang muka', 'Deposit')}
+          jenis="uang"
+          bind:nilai={dp}
+          contoh={t('Boleh kosong', 'Optional')}
+          salah={lebih ? t(`Lebih dari totalnya, ${rp(kasir.total)}`, `More than the total, ${rp(kasir.total)}`) : undefined}
+        />
         {#if dp && data.setelan.metode.length > 1}
-          <Segmen label="Cara bayar uang muka" pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
+          <Segmen label={t('Cara bayar uang muka', 'Deposit payment method')} pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
         {/if}
       </section>
     {/if}
   </div>
   {#snippet kaki()}
-    {#if !tersimpan && kasir.keranjang.length && !dp}<Tombol besar nonaktif={!nama.trim() || kerja.sibuk} onklik={lunasi}>Bayar sekarang</Tombol>{/if}
+    {#if !tersimpan && kasir.keranjang.length && !dp}<Tombol besar nonaktif={!nama.trim() || kerja.sibuk} onklik={lunasi}>{t('Bayar sekarang', 'Pay now')}</Tombol>{/if}
     <Tombol ragam="aksi" besar nonaktif={!nama.trim() || lebih || kerja.sibuk || (!tersimpan && !kasir.keranjang.length)} onklik={simpan}>
-      {!nama.trim() ? 'Isi namanya' : dp ? `Terima ${rp(dp)} dan simpan` : 'Simpan titipan'}
+      {!nama.trim() ? t('Isi namanya', 'Enter a name') : dp ? t(`Terima ${rp(dp)} dan simpan`, `Take ${rp(dp)} and save`) : t('Simpan titipan', 'Save drop-off')}
     </Tombol>
   {/snippet}
 </Lembar>

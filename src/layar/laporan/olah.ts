@@ -2,6 +2,7 @@ import { daftarCabang, laporan } from '../../aplikasi/aksi.ts'
 import { data } from '../../aplikasi/data.svelte.ts'
 import type { Batang } from '../../komponen/Batang.svelte'
 import * as db from '../../data/db.ts'
+import { t } from '../../inti/bahasa.ts'
 import { daftarTanggal, geserTanggal, namaBulan, namaHari, selisihHari, tulisTanggal } from '../../inti/jam.ts'
 import type { Harian, SembarangDokumen, Seribu, Warna } from '../../inti/jenis.ts'
 import { banyakJual, gabung, omzet } from '../../inti/laporan.ts'
@@ -41,7 +42,7 @@ export function tulisRentang({ awal, akhir }: { awal: string; akhir: string }, k
   if (awal === akhir) return hariTanggal(awal, kini)
   const sebulan = awal.slice(0, 7) === akhir.slice(0, 7)
   if (sebulan && awal === awalBulan(awal) && awalBulan(geserTanggal(akhir, 1)) !== awal) return namaBulan(awal)
-  return `${sebulan ? Number(awal.slice(8)) : tanpaTahun(awal, kini)} sampai ${tanpaTahun(akhir, kini)}`
+  return `${sebulan ? Number(awal.slice(8)) : tanpaTahun(awal, kini)}${t(' sampai ', ' to ')}${tanpaTahun(akhir, kini)}`
 }
 
 // ---------- isi ----------
@@ -69,10 +70,10 @@ async function sepadan(r: Rentang, kini: string, hari: Map<string, Harian>, pert
   if (panjang < 1 || !pertama) return null
   const lalu = bulanLalu(r.awal)
   const [awal, sampai, nama] =
-    r.id === '7hari' ? [geserTanggal(r.awal, -7), geserTanggal(akhir, -7), 'minggu sebelumnya']
-    : r.id === 'bulanlalu' ? [lalu, geserTanggal(r.awal, -1), `bulan ${namaBulan(lalu).split(' ')[0]}`]
-    : r.id === 'bulanini' ? [lalu, [geserTanggal(lalu, panjang - 1), geserTanggal(r.awal, -1)].sort()[0], 'tanggal yang sama bulan lalu']
-    : [geserTanggal(r.awal, -panjang), geserTanggal(r.awal, -1), `${panjang} hari sebelumnya`]
+    r.id === '7hari' ? [geserTanggal(r.awal, -7), geserTanggal(akhir, -7), t('minggu sebelumnya', 'the week before')]
+    : r.id === 'bulanlalu' ? [lalu, geserTanggal(r.awal, -1), t(`bulan ${namaBulan(lalu).split(' ')[0]}`, namaBulan(lalu).split(' ')[0])]
+    : r.id === 'bulanini' ? [lalu, [geserTanggal(lalu, panjang - 1), geserTanggal(r.awal, -1)].sort()[0], t('tanggal yang sama bulan lalu', 'the same dates last month')]
+    : [geserTanggal(r.awal, -panjang), geserTanggal(r.awal, -1), t(panjang === 1 ? 'hari sebelumnya' : `${panjang} hari sebelumnya`, panjang === 1 ? 'the day before' : `the previous ${panjang} days`)]
   if (awal < pertama) return null
   const dulu = perHari([...(await laporan(awal, sampai, cabang)).hari.values()], selisihHari(awal, sampai) + 1)
   return dulu > 0 ? { nama, dulu, kini: perHari([...hari].flatMap(([t, h]) => (t <= akhir ? [h] : [])), panjang) } : null
@@ -130,7 +131,7 @@ export const barisLaku = (h: Harian): BarisLaku[] =>
       const varian = b?.varian?.find((v) => v.id === idVarian)?.nama
       return {
         sku, jumlah, omzet, modal,
-        nama: [b?.nama ?? 'Barang nggak dikenal', varian].filter(Boolean).join(' '),
+        nama: [b?.nama ?? t('Barang nggak dikenal', 'Unknown item'), varian].filter(Boolean).join(' '),
         warna: b?.warna ?? 'kapas',
         foto: b?.foto,
         satuan: b?.satuan ?? '',
@@ -143,7 +144,7 @@ export function perKategori(laku: BarisLaku[]): { id: string; nama: string; omze
   const hasil = new Map<string, number>()
   for (const l of laku) hasil.set(l.kategori, (hasil.get(l.kategori) ?? 0) + l.omzet)
   return [...hasil]
-    .map(([id, omzet]) => ({ id, omzet, nama: data.kategorinya(id) || 'Tanpa kategori' }))
+    .map(([id, omzet]) => ({ id, omzet, nama: data.kategorinya(id) || t('Tanpa kategori', 'No category') }))
     .sort((a, b) => b.omzet - a.omzet)
 }
 
@@ -171,7 +172,7 @@ export function perWaktu({ rentang, hari }: Isi, kini: string): (Batang & { awal
       : cara === 'minggu' ? tulisTanggal(a).split(' ').slice(0, 2).join(' ')
       : namaBulan(a).slice(0, 3)
     return {
-      kunci: k, sumbu, nilai: omzet(total), ket: [tulisRentang({ awal: a, akhir: z }, kini), `${angka(banyakJual(total))} transaksi`],
+      kunci: k, sumbu, nilai: omzet(total), ket: [tulisRentang({ awal: a, akhir: z }, kini), t(`${angka(banyakJual(total))} transaksi`, `${angka(banyakJual(total))} ${banyakJual(total) === 1 ? 'transaction' : 'transactions'}`)],
       awal: a, akhir: z, jual: banyakJual(total),
     }
   })
@@ -193,7 +194,9 @@ export function perJam({ rentang, hari, total, minggu }: Isi, jamKini: number | 
     return {
       kunci: String(jam), sumbu: String(jam), nilai,
       ...(minggu.length && { biasa: rataJam(minggu, jam) }),
-      ket: [`jam ${jam} sampai ${jam + 1}${rentang.awal === rentang.akhir ? '' : ', rata-rata per hari'}`],
+      ket: [
+        t(`jam ${jam} sampai ${jam + 1}`, `${jam}:00 to ${jam + 1}:00`) + (rentang.awal === rentang.akhir ? '' : t(', rata-rata per hari', ', daily average')),
+      ],
     }
   })
 }
@@ -201,15 +204,21 @@ export function perJam({ rentang, hari, total, minggu }: Isi, jamKini: number | 
 // ---------- kabar ----------
 
 /** "Selasa lalu" kalau baru ada satu minggu pembanding, supaya tidak mengaku tahu yang biasanya. */
-export const namaBiasa = ({ rentang, minggu }: Isi) => `${namaHari(rentang.awal)} ${minggu.length > 1 ? 'biasanya' : 'lalu'}`
+export const namaBiasa = ({ rentang, minggu }: Isi) => {
+  const hari = namaHari(rentang.awal)
+  return minggu.length > 1 ? t(`${hari} biasanya`, `a typical ${hari}`) : t(`${hari} lalu`, `last ${hari}`)
+}
 
 function banding(kini: number, dulu: number, nama: string): string {
   const p = Math.round((kini / dulu - 1) * 100)
-  if (Math.abs(p) < 3) return `hampir sama dengan ${nama}`
-  if (p >= 100) return `${(kini / dulu).toFixed(1).replace('.', ',').replace(',0', '')} kali ${nama}`
-  return `${Math.abs(p)}% di ${p > 0 ? 'atas' : 'bawah'} ${nama}`
+  if (Math.abs(p) < 3) return t(`hampir sama dengan ${nama}`, `about the same as ${nama}`)
+  if (p >= 100) {
+    const kali = (kini / dulu).toFixed(1).replace('.', ',').replace(',0', '')
+    return t(`${kali} kali ${nama}`, `${kali} times ${nama}`)
+  }
+  return t(`${Math.abs(p)}% di ${p > 0 ? 'atas' : 'bawah'} ${nama}`, `${Math.abs(p)}% ${p > 0 ? 'above' : 'below'} ${nama}`)
 }
-const besar = (teks: string) => teks[0].toUpperCase() + teks.slice(1)
+export const besar = (teks: string) => teks[0].toUpperCase() + teks.slice(1)
 
 /** Apa yang terjadi, dalam satu dua kalimat. Pembanding hanya disebut kalau datanya memang ada. */
 export function susunKabar(isi: Isi, kini: { tgl: string; jam: number }): string {
@@ -220,22 +229,36 @@ export function susunKabar(isi: Isi, kini: { tgl: string; jam: number }): string
     const sampai = (h: Harian) =>
       Object.entries(h.jam).reduce((t, [j, [, n]]) => (!hariIni || urutJam(Number(j)) < urutJam(kini.jam) ? t + n : t), 0)
     const biasa = minggu.length ? minggu.reduce((t, h) => t + sampai(h), 0) / minggu.length : 0
-    const waktu = hariIni ? `sampai jam\u00a0${kini.jam}` : ''
+    const waktu = hariIni ? t(`sampai jam\u00a0${kini.jam}`, `by ${kini.jam}:00`) : ''
     if (!total.jual) {
-      kalimat.push(hariIni ? 'Belum ada penjualan hari ini.' : 'Nggak ada penjualan hari itu.')
-      if (biasa && hariIni) kalimat.push(`${namaBiasa(isi)} sudah ${rp(biasa)} ${waktu}.`)
+      kalimat.push(hariIni ? t('Belum ada penjualan hari ini.', 'No sales yet today.') : t('Nggak ada penjualan hari itu.', 'No sales that day.'))
+      if (biasa && hariIni)
+        kalimat.push(t(`${namaBiasa(isi)} sudah ${rp(biasa)} ${waktu}.`, `${besar(namaBiasa(isi))} ${minggu.length > 1 ? 'has' : 'had'} ${rp(biasa)} ${waktu}.`))
     } else {
-      if (biasa) kalimat.push(besar(`${waktu && waktu + ', '}penjualan ${banding(sampai(total), biasa, namaBiasa(isi))}.`))
+      if (biasa) {
+        const awalan = waktu && waktu + ', '
+        const hasil = banding(sampai(total), biasa, namaBiasa(isi))
+        kalimat.push(besar(t(`${awalan}penjualan ${hasil}.`, `${awalan}sales ${hariIni ? 'are' : 'were'} ${hasil}.`)))
+      }
       // Dengan sedikit transaksi, jam paling sibuk belum berarti apa-apa.
-      if (total.jual >= 10) kalimat.push(`Paling sibuk jam\u00a0${Object.entries(total.jam).sort((a, b) => b[1][1] - a[1][1])[0][0]}.`)
+      if (total.jual >= 10) {
+        const sibuk = Object.entries(total.jam).sort((a, b) => b[1][1] - a[1][1])[0][0]
+        kalimat.push(t(`Paling sibuk jam\u00a0${sibuk}.`, `Busiest at ${sibuk}:00.`))
+      }
     }
   } else if (!total.jual) {
-    kalimat.push('Nggak ada penjualan di rentang ini.')
+    kalimat.push(t('Nggak ada penjualan di rentang ini.', 'No sales in this range.'))
   } else {
-    if (dulu) kalimat.push(besar(`${hariIni ? 'sampai kemarin, ' : ''}penjualan per hari ${banding(dulu.kini, dulu.dulu, dulu.nama)}.`))
+    if (dulu) {
+      const hasil = banding(dulu.kini, dulu.dulu, dulu.nama)
+      kalimat.push(besar(t(
+        `${hariIni ? 'sampai kemarin, ' : ''}penjualan per hari ${hasil}.`,
+        `${hariIni ? 'through yesterday, ' : ''}daily sales ${hariIni ? 'are' : 'were'} ${hasil}.`,
+      )))
+    }
     const [tgl, h] = [...hari].reduce((a, b) => (omzet(b[1]) > omzet(a[1]) ? b : a))
-    kalimat.push(`Paling ramai ${hariTanggal(tgl, kini.tgl)}, ${rp(omzet(h))}.`)
+    kalimat.push(t(`Paling ramai ${hariTanggal(tgl, kini.tgl)}, ${rp(omzet(h))}.`, `Best day was ${hariTanggal(tgl, kini.tgl)}, ${rp(omzet(h))}.`))
   }
-  if (pertama && rentang.awal < pertama) kalimat.push(`Toko ini mulai pakai Manki ${tulisTanggal(pertama, true)}.`)
+  if (pertama && rentang.awal < pertama) kalimat.push(t(`Toko ini mulai pakai Manki ${tulisTanggal(pertama, true)}.`, `This shop started using Manki on ${tulisTanggal(pertama, true)}.`))
   return kalimat.join(' ')
 }

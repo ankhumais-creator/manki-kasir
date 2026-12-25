@@ -1,3 +1,4 @@
+import { t } from '../inti/bahasa.ts'
 import type { SembarangDokumen } from '../inti/jenis.ts'
 
 /**
@@ -63,7 +64,7 @@ const BESAR_KIRIMAN = 400_000
 const PALING_LAMA = 60_000
 const JEDA_BERAKHIR = 30 * 60_000
 
-type Jawaban = { dari: number; n: number; tolak?: string; status?: number }
+type Jawaban = { dari: number; n: number; tolak?: string; tolak_en?: string; status?: number }
 
 export class Sinkron {
   private o: Pilihan
@@ -282,8 +283,8 @@ export class Sinkron {
     if (r.status === 402) throw new Keluar('berakhir')
     if (r.status === 410) throw new Keluar('dihapus')
     if (r.ok) return r
-    const { pesan } = (await r.json().catch(() => ({}))) as { pesan?: string }
-    throw new (TOLAK_ISI.includes(r.status) ? Ditolak : Error)(pesan ?? `Server menjawab ${r.status}`)
+    const { pesan, pesan_en } = (await r.json().catch(() => ({}))) as { pesan?: string; pesan_en?: string }
+    throw new (TOLAK_ISI.includes(r.status) ? Ditolak : Error)(pesan ? t(pesan, pesan_en ?? pesan) : t(`Server merespons kode ${r.status}`, `Server returned ${r.status}`))
   }
 
   private async tarikSemua() {
@@ -345,9 +346,9 @@ export class Sinkron {
       ws.send(`{"t":"kirim","i":${i},"dok":${isi}}`)
     })
     this.balasan.delete(i)
-    if (!jawaban) throw new Error('Server tidak menjawab')
+    if (!jawaban) throw new Error(t('Server nggak merespons', "The server didn't respond"))
     if (jawaban.status === 402) throw new Keluar('berakhir')
-    if (jawaban.tolak) throw new (TOLAK_ISI.includes(jawaban.status!) ? Ditolak : Error)(jawaban.tolak)
+    if (jawaban.tolak) throw new (TOLAK_ISI.includes(jawaban.status!) ? Ditolak : Error)(t(jawaban.tolak, jawaban.tolak_en ?? jawaban.tolak))
     return jawaban
   }
 }

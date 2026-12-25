@@ -2,10 +2,11 @@
   import { data } from '../../aplikasi/data.svelte.ts'
   import { NAMA_METODE } from '../../aplikasi/kasir.svelte.ts'
   import { aturTahap, hitungPesanan, riwayatPesanan, sisaTagihan, teleponPesanan } from '../../aplikasi/usaha.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { pukul, tanggal, tulisTanggal } from '../../inti/jam.ts'
   import type { Pesanan, SembarangDokumen } from '../../inti/jenis.ts'
   import { barisPesanan, tahapnya } from '../../inti/pesanan.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { rp, denganSatuan } from '../../inti/uang.ts'
   import Segmen from '../../komponen/Segmen.svelte'
   import { Kerja } from '../lembar/kerja.svelte.ts'
   import { tulisJanji } from './janji.ts'
@@ -28,28 +29,34 @@
   const uang = $derived(
     dok.flatMap((d) => {
       const saat = `${tulisTanggal(d.tgl)}, ${pukul(d.waktu)}`
-      if (d.jenis === 'dp') return [{ id: d.id, nama: d.isi.nilai > 0 ? 'Uang muka' : 'Uang muka kembali', ket: `${saat}, ${NAMA_METODE[d.isi.metode]}`, nilai: d.isi.nilai }]
-      if (d.jenis === 'jual') return [{ id: d.id, nama: `Struk ${d.isi.nomor}`, ket: saat, nilai: d.isi.total }]
+      if (d.jenis === 'dp') return [{ id: d.id, nama: d.isi.nilai > 0 ? t('Uang muka', 'Deposit') : t('Uang muka kembali', 'Deposit returned'), ket: `${saat}, ${NAMA_METODE[d.isi.metode]}`, nilai: d.isi.nilai }]
+      if (d.jenis === 'jual') return [{ id: d.id, nama: t(`Struk ${d.isi.nomor}`, `Receipt ${d.isi.nomor}`), ket: saat, nilai: d.isi.total }]
       return []
     }),
   )
   const rincian = $derived(
     ([
-      ['Telepon', teleponPesanan(p)],
-      ['Diterima', `${tulisTanggal(tanggal(p.dibuat))}, ${pukul(p.dibuat)}, ${data.namaPengguna(p.oleh)}`],
-      ['Catatan', p.catatan],
-      ['Diambil', p.selesai && !p.batal && `${tulisTanggal(tanggal(p.selesai))}, ${pukul(p.selesai)}`],
-      ['Dibatalkan', p.batal],
+      [t('Telepon', 'Phone'), teleponPesanan(p)],
+      [t('Diterima', 'Received'), `${tulisTanggal(tanggal(p.dibuat))}, ${pukul(p.dibuat)}, ${data.namaPengguna(p.oleh)}`],
+      [t('Catatan', 'Notes'), p.catatan],
+      [t('Diambil', 'Picked up'), p.selesai && !p.batal && `${tulisTanggal(tanggal(p.selesai))}, ${pukul(p.selesai)}`],
+      [t('Dibatalkan', 'Canceled'), p.batal],
     ] as [string, string | false | undefined | 0][]).filter((x): x is [string, string] => !!x[1]),
   )
   const pindah = (id: string) => void kerja.jalankan(() => aturTahap(p, id))
 </script>
 
-{#if janji}<p class={['janji', { lewat: janji.lewat }]}>{janji.lewat ? 'Janjinya ' : 'Selesai '}{janji.teks}</p>{/if}
+{#if janji}
+  <p class={['janji', { lewat: janji.lewat }]}>
+    {janji.lewat
+      ? t(`Janjinya ${janji.teks}`, janji.teks[0].toUpperCase() + janji.teks.slice(1))
+      : t(`Selesai ${janji.teks}`, `Due ${janji.teks}`)}
+  </p>
+{/if}
 
 {#if !p.selesai}
   <div class="tahap">
-    <Segmen label="Tahap pengerjaan" kolom={2} pilihan={tahap.map((t) => ({ id: t.id, teks: t.nama }))} terpilih={tahapnya(p, tahap).id} onpilih={pindah} />
+    <Segmen label={t('Tahap pengerjaan', 'Work stage')} kolom={2} pilihan={tahap.map((t) => ({ id: t.id, teks: t.nama }))} terpilih={tahapnya(p, tahap).id} onpilih={pindah} />
   </div>
 {/if}
 
@@ -58,7 +65,7 @@
     {const x = $derived(h.baris[i])}
     {#if x}
       <li>
-        <span><b>{x.nama}</b>{#if b.catatan}<span class="redup">“{b.catatan}”</span>{/if}<span class="redup">{jumlah(b.jumlah)} {x.satuan} × {rp(x.harga)}</span></span>
+        <span><b>{x.nama}</b>{#if b.catatan}<span class="redup">“{b.catatan}”</span>{/if}<span class="redup">{denganSatuan(b.jumlah, x.satuan)} × {rp(x.harga)}</span></span>
         <b>{rp(x.kotor - x.potongan)}</b>
       </li>
     {/if}
@@ -66,14 +73,14 @@
 </ul>
 <dl class="angka jumlah">
   <div><dt>Total</dt><dd>{rp(h.total)}</dd></div>
-  {#if p.dp > 0}<div><dt>Uang muka</dt><dd>{rp(-p.dp)}</dd></div>{/if}
-  <div class="sisa"><dt>{sisa ? 'Belum dibayar' : 'Pembayaran'}</dt><dd>{sisa ? rp(sisa) : 'Lunas'}</dd></div>
+  {#if p.dp > 0}<div><dt>{t('Uang muka', 'Deposit')}</dt><dd>{rp(-p.dp)}</dd></div>{/if}
+  <div class="sisa"><dt>{sisa ? t('Belum dibayar', 'Amount due') : t('Pembayaran', 'Payment')}</dt><dd>{sisa ? rp(sisa) : t('Lunas', 'Paid')}</dd></div>
 </dl>
 
 <dl class="angka">{#each rincian as [nama, isi] (nama)}<div><dt>{nama}</dt><dd>{isi}</dd></div>{/each}</dl>
 
 {#if uang.length}
-  <h3>Pembayaran</h3>
+  <h3>{t('Pembayaran', 'Payments')}</h3>
   <ul class="angka">
     {#each uang as u (u.id)}<li><span><b>{u.nama}</b><span class="redup">{u.ket}</span></span><b>{rp(u.nilai)}</b></li>{/each}
   </ul>

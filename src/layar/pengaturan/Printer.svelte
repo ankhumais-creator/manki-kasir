@@ -2,6 +2,7 @@
   import { PRINTER } from '../../aplikasi/aksi.ts'
   import { pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Printer } from '../../inti/jenis.ts'
   import type { BarisCetak } from '../../inti/struk.ts'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -25,11 +26,17 @@
   } = $props()
 
   const JALUR: Record<Jalur, { nama: string; ket: string }> = $derived({
-    browser: { nama: 'Jendela cetak', ket: `Printer apa aja yang sudah terpasang di perangkat ini. Tiap ${tiket ? 'tiket' : 'struk'} lewat jendela cetak dulu.` },
-    usb: { nama: 'Kabel USB', ket: 'Printer struk dicolok ke perangkat ini. Langsung cetak tanpa tanya.' },
-    bluetooth: { nama: 'Bluetooth', ket: 'Printer struk kecil tanpa kabel. Nyalakan printernya, lalu pilih dari daftar.' },
-    serial: { nama: 'Bluetooth berpasangan atau kabel serial', ket: 'Kalau printernya nggak muncul di pilihan Bluetooth: pasangkan dulu di setelan Bluetooth perangkat, lalu pilih di sini.' },
-    lan: { nama: 'Jaringan Wi-Fi atau LAN', ket: 'Printer yang tersambung ke jaringan toko.' },
+    browser: {
+      nama: t('Jendela cetak', 'Print dialog'),
+      ket: t(`Printer apa aja yang sudah terpasang di perangkat ini. Tiap ${tiket ? 'tiket' : 'struk'} lewat jendela cetak dulu.`, `Any printer already set up on this device. Each ${tiket ? 'ticket' : 'receipt'} goes through the print dialog first.`),
+    },
+    usb: { nama: t('Kabel USB', 'USB cable'), ket: t('Printer struk dicolok ke perangkat ini. Langsung cetak tanpa tanya.', 'A receipt printer plugged into this device. Prints right away, no prompts.') },
+    bluetooth: { nama: 'Bluetooth', ket: t('Printer struk kecil tanpa kabel. Nyalakan printernya, lalu pilih dari daftar.', 'A small wireless receipt printer. Turn it on, then pick it from the list.') },
+    serial: {
+      nama: t('Bluetooth yang sudah dipasangkan atau kabel serial', 'Paired Bluetooth or serial cable'),
+      ket: t('Kalau printernya nggak muncul di pilihan Bluetooth: pasangkan dulu di setelan Bluetooth perangkat, lalu pilih di sini.', "If it doesn't show up under Bluetooth: pair it in your device's Bluetooth settings, then pick it here."),
+    },
+    lan: { nama: t('Jaringan Wi-Fi atau LAN', 'Wi-Fi or LAN'), ket: t('Printer yang tersambung ke jaringan toko.', "A printer on your shop's network.") },
   })
   /** Aplikasi Android: daftarnya ditampilkan di sini, bukan di jendela milik browser. */
   let cari = $state.raw<{ jalur: Jalur; ada: { nama: string; alamat: string }[] | null } | null>(null)
@@ -66,7 +73,7 @@
     mencetak = true
     try {
       await cetak(p, baris, p.laci)
-      if (langsung) kasir.kabari('Percobaannya sudah dikirim ke printer')
+      if (langsung) kasir.kabari(t('Cetak percobaan sudah dikirim ke printer', 'Test print sent to the printer'))
     } catch (e) {
       salah = pesanSalah(e)
     } finally {
@@ -77,10 +84,10 @@
 
 <section>
   <h3>{judul}</h3>
-  <div class="jalur" role="group" aria-label="Sambungan printer">
+  <div class="jalur" role="group" aria-label={t('Sambungan printer', 'Printer connection')}>
     {#if tiket}
       <button type="button" aria-pressed={!printer} onclick={() => void atur(null)}>
-        <span><b>Tanpa printer</b><span class="redup">Pesanannya cukup dilihat di layar Dapur.</span></span>
+        <span><b>{t('Tanpa printer', 'No printer')}</b><span class="redup">{t('Pesanannya cukup dilihat di layar Dapur.', 'Orders just show on the Kitchen screen.')}</span></span>
         {#if !printer}<Ikon nama="check" />{/if}
       </button>
     {/if}
@@ -99,7 +106,17 @@
   {#if cari}
     {const { jalur, ada } = $derived(cari)}
     <div class="temuan">
-      <p>{!ada ? 'Mencari printer' : ada.length ? 'Pilih printernya' : jalur === 'bluetooth' ? 'Belum ada yang dipasangkan. Pasangkan printernya dulu di setelan Bluetooth, lalu kembali ke sini.' : jalur === 'usb' ? 'Belum ada printer yang tercolok.' : 'Nggak ada yang jawab. Tulis alamatnya sendiri di bawah.'}</p>
+      <p>
+        {!ada
+          ? t('Mencari printer', 'Looking for printers')
+          : ada.length
+            ? t('Pilih printernya', 'Pick your printer')
+            : jalur === 'bluetooth'
+              ? t('Belum ada yang dipasangkan. Pasangkan printernya dulu di setelan Bluetooth, lalu kembali ke sini.', 'Nothing paired yet. Pair the printer in Bluetooth settings, then come back.')
+              : jalur === 'usb'
+                ? t('Belum ada printer yang dicolok.', 'No printer plugged in yet.')
+                : t('Nggak ada printer yang ketemu. Tulis alamatnya sendiri di bawah.', 'No printer found. Type the address below.')}
+      </p>
       {#if ada?.length}
         <div class="jalur">
           {#each ada as x (x.alamat)}
@@ -108,12 +125,12 @@
         </div>
       {/if}
       {#if jalur === 'lan'}
-        <Isian label="Alamat printer" bind:nilai={alamat} contoh="192.168.1.50" maks={40} ket="Tercetak di kertas tes printernya." />
-        <Tombol nonaktif={!alamat.trim()} onklik={() => void pakai('lan', { nama: `Printer ${alamat.trim()}`, alamat: alamat.trim() })}>Pakai alamat ini</Tombol>
+        <Isian label={t('Alamat printer', 'Printer address')} bind:nilai={alamat} contoh="192.168.1.50" maks={40} ket={t('Tercetak di kertas tes printernya.', "Printed on the printer's test page.")} />
+        <Tombol nonaktif={!alamat.trim()} onklik={() => void pakai('lan', { nama: `Printer ${alamat.trim()}`, alamat: alamat.trim() })}>{t('Pakai alamat ini', 'Use this address')}</Tombol>
       {:else if ada}
         <span class="baris">
-          {#if jalur === 'bluetooth'}<Tombol onklik={() => void setelanBluetooth()}>Setelan Bluetooth</Tombol>{/if}
-          <Tombol onklik={() => void pilih(jalur)}>Cari lagi</Tombol>
+          {#if jalur === 'bluetooth'}<Tombol onklik={() => void setelanBluetooth()}>{t('Setelan Bluetooth', 'Bluetooth settings')}</Tombol>{/if}
+          <Tombol onklik={() => void pilih(jalur)}>{t('Cari lagi', 'Search again')}</Tombol>
         </span>
       {/if}
     </div>
@@ -122,17 +139,17 @@
 
   {#if printer}
     <div class="lebar">
-      <p>Lebar kertas</p>
-      <Segmen label="Lebar kertas" pilihan={[{ id: 58 as const, teks: '58 mm' }, { id: 80 as const, teks: '80 mm' }]} terpilih={p.lebar} onpilih={(lebar) => ubah({ lebar })} />
+      <p>{t('Lebar kertas', 'Paper width')}</p>
+      <Segmen label={t('Lebar kertas', 'Paper width')} pilihan={[{ id: 58 as const, teks: '58 mm' }, { id: 80 as const, teks: '80 mm' }]} terpilih={p.lebar} onpilih={(lebar) => ubah({ lebar })} />
     </div>
     <div class="sakelar">
-      {#if !tiket}<Sakelar nama="Cetak otomatis" ket="Struk dicetak begitu pembayaran diterima" nyala={p.otomatis} onubah={(otomatis) => ubah({ otomatis })} />{/if}
+      {#if !tiket}<Sakelar nama={t('Cetak otomatis', 'Auto print')} ket={t('Struk dicetak begitu pembayaran diterima', 'Prints the receipt as soon as payment is taken')} nyala={p.otomatis} onubah={(otomatis) => ubah({ otomatis })} />{/if}
       {#if langsung}
-        <Sakelar nama="Potong kertas" ket="Buat printer yang punya pisau potong" nyala={p.potong} onubah={(potong) => ubah({ potong })} />
-        {#if !tiket}<Sakelar nama="Buka laci uang" ket="Waktu pembeli bayar tunai, kalau lacinya nyambung ke printer" nyala={p.laci} onubah={(laci) => ubah({ laci })} />{/if}
+        <Sakelar nama={t('Potong kertas', 'Cut paper')} ket={t('Buat printer yang punya pisau potong', 'For printers with a cutter')} nyala={p.potong} onubah={(potong) => ubah({ potong })} />
+        {#if !tiket}<Sakelar nama={t('Buka laci uang', 'Open cash drawer')} ket={t('Waktu pembeli bayar tunai, kalau lacinya nyambung ke printer', 'On cash payments, if the drawer is wired to the printer')} nyala={p.laci} onubah={(laci) => ubah({ laci })} />{/if}
       {/if}
     </div>
-    <Tombol ikon="printer" nonaktif={mencetak} onklik={coba}>{mencetak ? 'Mencetak' : 'Cetak percobaan'}</Tombol>
+    <Tombol ikon="printer" nonaktif={mencetak} onklik={coba}>{mencetak ? t('Mencetak', 'Printing') : t('Cetak percobaan', 'Test print')}</Tombol>
   {/if}
 </section>
 

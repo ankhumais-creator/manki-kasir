@@ -1,10 +1,11 @@
+import { t } from '../inti/bahasa.ts'
 import type { Barang, IsiDokumen, Kategori, SatuanLain, Seribu, Ubahan, Varian } from '../inti/jenis.ts'
 import { barisBerkas, tulisCsv, type BarisImpor } from '../inti/csv.ts'
 import { kunciStok } from '../inti/hitung.ts'
 import { boleh } from '../inti/izin.ts'
 import { acak, idBaru, tanggal } from '../inti/jam.ts'
 import { jenisToko } from '../inti/jenis-toko.ts'
-import { angka, jumlah } from '../inti/uang.ts'
+import { angka, jumlah, denganSatuan } from '../inti/uang.ts'
 import { warnaOtomatis } from '../inti/warna.ts'
 import { data, type Kejadian, type Opsi } from './data.svelte.ts'
 import { aturSetelan } from './aksi.ts'
@@ -106,9 +107,9 @@ export function rencanakan(isi: BarisImpor[], salahBerkas: Rencana['salah'], ada
     const milik = x.barcode.flatMap((k) => kode.get(k) ?? [])
     if (!milik.length) return true
     const [s] = milik
-    if (new Set(milik.map((m) => m.b.id + (m.v?.id ?? '') + (m.s?.id ?? ''))).size > 1) tolak(x, `Barcode-nya milik ${milik[0].b.nama} dan ${milik[1].b.nama}`)
-    else if (s.s) tolak(x, `Barcode ini milik satuan ${s.s.nama} dari ${s.b.nama}. Ubah dari isian barangnya`)
-    else if (terpakai.has(skunya(s))) tolak(x, `Barangnya sama dengan baris ${terpakai.get(skunya(s))}`)
+    if (new Set(milik.map((m) => m.b.id + (m.v?.id ?? '') + (m.s?.id ?? ''))).size > 1) tolak(x, t(`Barcode-nya milik ${milik[0].b.nama} dan ${milik[1].b.nama}`, `The barcodes belong to ${milik[0].b.nama} and ${milik[1].b.nama}`))
+    else if (s.s) tolak(x, t(`Barcode ini milik satuan ${s.s.nama} dari ${s.b.nama}. Ubah di form barangnya`, `This barcode belongs to the ${s.s.nama} unit of ${s.b.nama}. Edit it in the item form`))
+    else if (terpakai.has(skunya(s))) tolak(x, t(`Barangnya sama dengan baris ${terpakai.get(skunya(s))}`, `Same item as row ${terpakai.get(skunya(s))}`))
     else ambil(x, s)
     return false
   })
@@ -126,13 +127,13 @@ export function rencanakan(isi: BarisImpor[], salahBerkas: Rencana['salah'], ada
       continue
     }
     if (mirip.length) {
-      tolak(x, `Ada ${mirip.length} barang bernama ${x.nama}. Isi kolom kemasan atau barcode biar jelas yang mana`)
+      tolak(x, t(`Ada ${mirip.length} barang bernama ${x.nama}. Lengkapi kolom Isi atau Barcode biar jelas yang mana`, `${mirip.length} items are named ${x.nama}. Fill in Size or Barcode to match the right one`))
       continue
     }
     const kembar = barunya.get(kunciNama(x.nama, x.isi))
     const lama = nama.get(kunciNama(x.nama, x.isi))?.[0]
-    if (kembar && !(x.barcode.length && kembar.berkode)) tolak(x, `Barangnya sama dengan baris ${kembar.baris}`)
-    else if (lama && !x.barcode.length) tolak(x, `Barangnya sama dengan baris ${terpakai.get(skunya(lama))}`)
+    if (kembar && !(x.barcode.length && kembar.berkode)) tolak(x, t(`Barangnya sama dengan baris ${kembar.baris}`, `Same item as row ${kembar.baris}`))
+    else if (lama && !x.barcode.length) tolak(x, t(`Barangnya sama dengan baris ${terpakai.get(skunya(lama))}`, `Same item as row ${terpakai.get(skunya(lama))}`))
     else barunya.set(kunciNama(x.nama, x.isi), { baris: nomor(x), berkode: !!x.barcode.length })
     if (r.salah.at(-1)?.baris === nomor(x)) continue
 
@@ -154,13 +155,13 @@ export function rencanakan(isi: BarisImpor[], salahBerkas: Rencana['salah'], ada
     })
     r.baru.push({
       id, nama: x.nama, baris: nomor(x),
-      ket: [x.harga ? `Rp${angka(x.harga)}` : 'tanpa harga', x.stok !== undefined && `stok ${jumlah(x.stok)} ${satuan}`, x.kategori].filter(Boolean).join(', '),
+      ket: [x.harga ? `Rp${angka(x.harga)}` : t('tanpa harga', 'no price'), x.stok !== undefined && t(`stok ${denganSatuan(x.stok, satuan)}`, `stock ${denganSatuan(x.stok, satuan)}`), x.kategori].filter(Boolean).join(', '),
     })
   }
 
   for (const [x, { b, v }] of kena) {
     if (b.varian?.length && !v && x.stok !== undefined) {
-      tolak(x, `Stok ${b.nama} dihitung per varian. Tulis satu baris tiap varian, misalnya "${b.nama} ${b.varian[0].nama}"`)
+      tolak(x, t(`Stok ${b.nama} dihitung per varian. Tulis satu baris tiap varian, misalnya "${b.nama} ${b.varian[0].nama}"`, `${b.nama} tracks stock by variant. Use one row per variant, like "${b.nama} ${b.varian[0].nama}"`))
       continue
     }
     const ada = r.tulis.get(b.id)
@@ -172,8 +173,8 @@ export function rencanakan(isi: BarisImpor[], salahBerkas: Rencana['salah'], ada
     const hargaBaru = x.harga && x.harga !== harga ? x.harga : undefined
     const barcodeLama = (v ? kini?.barcode : b.barcode) ?? []
     const barcodeBaru = x.barcode.filter((k) => !barcodeLama.includes(k))
-    if (hargaBaru) beda.push(`harga Rp${angka(harga)} jadi Rp${angka(hargaBaru)}`)
-    if (barcodeBaru.length) beda.push('barcode baru')
+    if (hargaBaru) beda.push(t(`harga Rp${angka(harga)} jadi Rp${angka(hargaBaru)}`, `price Rp${angka(harga)} to Rp${angka(hargaBaru)}`))
+    if (barcodeBaru.length) beda.push(t('barcode baru', 'new barcode'))
     if (v) {
       if (hargaBaru || barcodeBaru.length)
         ubah.varian = (ubah.varian ?? b.varian!).map((n) =>
@@ -182,21 +183,21 @@ export function rencanakan(isi: BarisImpor[], salahBerkas: Rencana['salah'], ada
     } else {
       if (hargaBaru) ubah.harga = hargaBaru
       if (barcodeBaru.length) ubah.barcode = [...barcodeLama, ...barcodeBaru]
-      if (rapi(x.nama) !== rapi(b.nama)) (ubah.nama = x.nama), beda.push(`dulu ${b.nama}`)
-      if (x.satuan && rapi(x.satuan) !== rapi(b.satuan)) (ubah.satuan = x.satuan), beda.push(`satuan ${x.satuan}`)
-      if (x.isi && rapi(x.isi) !== rapi(b.isi)) (ubah.isi = x.isi), beda.push(`isi ${x.isi}`)
-      if (x.kategori && rapi(x.kategori) !== rapi(data.kategorinya(b.kategori))) (ubah.kategori = idKategori(x.kategori)), beda.push(`kategori ${x.kategori}`)
-      if (x.batasStok !== undefined && x.batasStok !== b.batasStok) (ubah.batasStok = x.batasStok), beda.push(`batas stok ${jumlah(x.batasStok)}`)
+      if (rapi(x.nama) !== rapi(b.nama)) (ubah.nama = x.nama), beda.push(t(`dulu ${b.nama}`, `was ${b.nama}`))
+      if (x.satuan && rapi(x.satuan) !== rapi(b.satuan)) (ubah.satuan = x.satuan), beda.push(t(`satuan ${x.satuan}`, `unit ${x.satuan}`))
+      if (x.isi && rapi(x.isi) !== rapi(b.isi)) (ubah.isi = x.isi), beda.push(t(`isi ${x.isi}`, `size ${x.isi}`))
+      if (x.kategori && rapi(x.kategori) !== rapi(data.kategorinya(b.kategori))) (ubah.kategori = idKategori(x.kategori)), beda.push(t(`kategori ${x.kategori}`, `category ${x.kategori}`))
+      if (x.batasStok !== undefined && x.batasStok !== b.batasStok) (ubah.batasStok = x.batasStok), beda.push(t(`batas stok ${jumlah(x.batasStok)}`, `low stock ${jumlah(x.batasStok)}`))
     }
-    if (b.nonaktif) (ubah.nonaktif = null), beda.push('diaktifkan lagi')
+    if (b.nonaktif) (ubah.nonaktif = null), beda.push(t('diaktifkan lagi', 'active again'))
 
     const sku = kunciStok(b.id, v?.id)
     const s = data.stok.get(sku)
     const geser = x.stok === undefined ? 0 : x.stok - (s?.jumlah ?? 0)
     const modal = x.modal && x.modal !== Math.round((s?.modal ?? 0) / 1000) ? x.modal : undefined
     if (x.stok !== undefined && !b.lacak) ubah.lacak = true
-    if (geser || ubah.lacak) beda.push(`stok ${b.lacak ? `${jumlah(s?.jumlah ?? 0)} jadi ` : ''}${jumlah(x.stok!)}`)
-    if (modal) beda.push(`modal Rp${angka(modal)}`)
+    if (geser || ubah.lacak) beda.push(`${t('stok', 'stock')} ${b.lacak ? `${jumlah(s?.jumlah ?? 0)} ${t('jadi', 'to')} ` : ''}${jumlah(x.stok!)}`)
+    if (modal) beda.push(`${t('modal', 'cost')} Rp${angka(modal)}`)
     if (!beda.length) {
       r.sama++
       continue
@@ -228,7 +229,7 @@ export async function jalankanImpor(r: Rencana, kemajuan: (bagian: number) => vo
     const awal = isi.flatMap(([, x]) => (x.baru ? x.stok : []))
     const lama = isi.flatMap(([, x]) => (x.baru ? [] : x.stok))
     const stok = (alasan: IsiDokumen['stok']['alasan'], baris: BarisStok[]): Kejadian[] =>
-      baris.length ? [['stok', { alasan, catatan: 'Impor', baris }]] : []
+      baris.length ? [['stok', { alasan, catatan: t('Impor', 'Import'), baris }]] : []
     return [
       ...(barang.length ? [['barang', { barang }] satisfies Kejadian] : []),
       ...stok('awal', awal),
@@ -271,7 +272,10 @@ export function berkasBarang(): File {
       ]
     }),
   )
-  const judul = ['Nama', 'Isi', 'Kategori', 'Satuan', 'Harga', ...(lihatModal ? ['Modal'] : []), 'Stok', 'Batas stok', 'Barcode']
+  const judul = [
+    t('Nama', 'Name'), t('Isi', 'Size'), t('Kategori', 'Category'), t('Satuan', 'Unit'), t('Harga', 'Price'), ...(lihatModal ? [t('Modal', 'Cost')] : []),
+    t('Stok', 'Stock'), t('Batas stok', 'Low stock'), 'Barcode',
+  ]
   const nama = rapi(data.setelan.nama).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'toko'
   return new File([tulisCsv([judul, ...baris])], `barang-${nama}-${tanggal(data.kini())}.csv`, { type: 'text/csv' })
 }

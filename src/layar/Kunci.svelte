@@ -3,6 +3,7 @@
   import { masuk } from '../aplikasi/aksi.ts'
   import { data, pesanSalah } from '../aplikasi/data.svelte.ts'
   import { kasir } from '../aplikasi/kasir.svelte.ts'
+  import { t } from '../inti/bahasa.ts'
   import { NAMA_PERAN } from '../inti/izin.ts'
   import { namaHari, pukul, tanggal, tulisTanggal } from '../inti/jam.ts'
   import type { Pengguna } from '../inti/jenis.ts'
@@ -47,7 +48,7 @@
     sibuk = true
     try {
       if (!(await masuk(siapa.id, pin.teks)))
-        salah = ++kali < 2 ? 'PIN salah. Coba lagi.' : 'PIN salah. Kalau lupa, minta pemilik menggantinya di Pengaturan.'
+        salah = ++kali < 2 ? t('PIN salah. Coba lagi.', 'Wrong PIN. Try again.') : t('PIN salah. Kalau lupa, minta pemilik ganti di Pengaturan.', 'Wrong PIN. Forgot it? Ask the owner to change it in Settings.')
     } catch (e) {
       salah = pesanSalah(e)
     }
@@ -72,8 +73,8 @@
 
   <div class="lempeng">
     <div class="isi gulir">
-      <h2>Siapa yang jaga?</h2>
-      <div class="orang" role="group" aria-label="Pengguna" style:--kolom={Math.min(3, Math.max(2, orang.length))}>
+      <h2>{t('Siapa yang jaga?', "Who's on duty?")}</h2>
+      <div class="orang" role="group" aria-label={t('Pengguna', 'Users')} style:--kolom={Math.min(3, Math.max(2, orang.length))}>
         {#each orang as p (p.id)}
           <button type="button" class="k-{warnaOtomatis(p.nama)}" aria-pressed={p === siapa} onclick={() => pilih(p)}>
             <b class="potong">{p.nama}</b>
@@ -81,10 +82,10 @@
           </button>
         {/each}
       </div>
-      {#if siapa?.pin}<div class="pin"><Pin teks={pin.teks} {ketik} {salah} ket="PIN {siapa.nama}" /></div>{/if}
+      {#if siapa?.pin}<div class="pin"><Pin teks={pin.teks} {ketik} {salah} ket={t(`PIN ${siapa.nama}`, `${siapa.nama}'s PIN`)} /></div>{/if}
     </div>
     <div class="utama">
-      <Tombol ragam="aksi" besar pintas="Enter" nonaktif={sibuk || (!!siapa?.pin && pin.teks.length < 4)} onklik={() => void buka()}>Masuk</Tombol>
+      <Tombol ragam="aksi" besar pintas="Enter" nonaktif={sibuk || (!!siapa?.pin && pin.teks.length < 4)} onklik={() => void buka()}>{t('Masuk', 'Sign in')}</Tombol>
     </div>
   </div>
 </div>

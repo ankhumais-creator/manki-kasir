@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { IsiLayar } from '../aplikasi/pelanggan-lihat.svelte.ts'
+  import { t } from '../inti/bahasa.ts'
   import { qrisBernominal } from '../inti/qris.ts'
   import { rp } from '../inti/uang.ts'
   import Etiket from '../komponen/Etiket.svelte'
@@ -26,13 +27,13 @@
   {#if !isi || isi.tahap === 'kosong'}
     <div class="sambut k-{isi?.warna ?? 'batu'}">
       <div class="nama"><Etiket nama={isi?.toko ?? 'Manki'} rasio={0.5} maks={0.24} /></div>
-      <p>{isi ? 'Selamat datang' : 'Menunggu kasir dibuka'}</p>
+      <p>{isi ? t('Selamat datang', 'Welcome') : t('Menunggu kasir dibuka', 'Waiting for checkout to open')}</p>
     </div>
   {:else if isi.tahap === 'selesai'}
     <div class="lunas">
-      <p>{isi.kembali ? 'Kembalian' : 'Terima kasih'}</p>
-      <Pas teks={isi.kembali ? rp(isi.kembali) : 'Lunas'} maks={0.24} />
-      {#if isi.antrean}<p>Antreanmu <b class="angka">{isi.antrean}</b></p>{:else if isi.kembali}<p>Terima kasih sudah belanja di {isi.toko}</p>{/if}
+      <p>{isi.kembali ? t('Kembalian', 'Change') : t('Terima kasih', 'Thank you')}</p>
+      <Pas teks={isi.kembali ? rp(isi.kembali) : t('Lunas', 'Paid')} maks={0.24} />
+      {#if isi.antrean}<p>{t('Nomor antreanmu', 'Your queue number')} <b class="angka">{isi.antrean}</b></p>{:else if isi.kembali}<p>{t(`Terima kasih sudah belanja di ${isi.toko}`, `Thanks for shopping at ${isi.toko}`)}</p>{/if}
     </div>
   {:else}
     <div class="belanja">
@@ -44,10 +45,10 @@
     <div class="total">
       {#if isi.qris}
         <div class="qr"><Qris isi={qrisBernominal(isi.qris, isi.total)} /></div>
-        <p>Pindai buat bayar</p>
-      {:else}<p>{isi.cara ? `Bayar ${isi.cara === 'QRIS' ? 'QRIS' : isi.cara.toLowerCase()}` : 'Total'}</p>{/if}
+        <p>{t('Pindai buat bayar', 'Scan to pay')}</p>
+      {:else}<p>{isi.cara ? t(`Bayar ${isi.cara === 'QRIS' ? 'QRIS' : isi.cara.toLowerCase()}`, `Payment: ${isi.cara}`) : 'Total'}</p>{/if}
       <Pas teks={rp(isi.total)} maks={0.2} />
-      {#if isi.diterima}<p class="angka">Diterima {rp(isi.diterima)}{isi.kembali ? `, kembali ${rp(isi.kembali)}` : ''}</p>{/if}
+      {#if isi.diterima}<p class="angka">{t(`Diterima ${rp(isi.diterima)}${isi.kembali ? `, kembali ${rp(isi.kembali)}` : ''}`, `Received ${rp(isi.diterima)}${isi.kembali ? `, change ${rp(isi.kembali)}` : ''}`)}</p>{/if}
     </div>
   {/if}
 </div>

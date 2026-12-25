@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir, sisaStok } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Varian } from '../../inti/jenis.ts'
   import { angka, jumlah, rp } from '../../inti/uang.ts'
   import Etiket from '../../komponen/Etiket.svelte'
@@ -36,7 +37,7 @@
 
 {#snippet ket(v: Varian)}
   {const stok = $derived(sisaStok(barang, v.id))}
-  {#if stok !== null}<span class="angka">{stok > 0 ? `sisa ${jumlah(stok)}` : 'habis'}</span>{/if}
+  {#if stok !== null}<span class="angka">{stok > 0 ? t(`sisa ${jumlah(stok)}`, `${jumlah(stok)} left`) : t('habis', 'out')}</span>{/if}
   {#if !samaHarga}<span class="angka">{angka(harga(v))}</span>{/if}
 {/snippet}
 
@@ -52,7 +53,7 @@
           {#if v}
             <button type="button" class={{ habis: sisaStok(barang, v.id) === 0 }} aria-label="{b.nama} {tabel.kolom[i]}" onclick={() => pilih(v)}>
               {@render ket(v)}
-              {#if !barang.lacak && samaHarga}<span>Pilih</span>{/if}
+              {#if !barang.lacak && samaHarga}<span>{t('Pilih', 'Pick')}</span>{/if}
             </button>
           {:else}<span class="tiada"></span>{/if}
         {/each}

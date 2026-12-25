@@ -1,5 +1,6 @@
 /** Baris struk menjadi perintah printer termal (ESC/POS) atau halaman untuk dialog cetak. */
 import { renderSVG } from 'uqr'
+import { bahasa, t } from './bahasa.ts'
 import { keTeks, kolomCetak, type BarisCetak } from './struk.ts'
 
 /** Printer termal hanya dipercaya untuk ASCII; huruf kendali juga dibuang supaya nama barang tidak jadi perintah. */
@@ -66,7 +67,7 @@ export function keHtml(baris: BarisCetak[], lebar: 58 | 80): string {
       .join('\n')
   })
   return `<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Struk</title><style>
+<html lang="${bahasa}"><head><meta charset="utf-8"><title>${t('Struk', 'Receipt')}</title><style>
 @page { size: ${lebar}mm auto; margin: 0 }
 body { margin: 0 auto; padding: 2mm 0 6mm; width: ${lebar === 80 ? 72 : 48}mm; background: #fff; color: #000 }
 pre { margin: 0; font: 2.45mm/1.25 'Courier New', Consolas, monospace; white-space: pre }

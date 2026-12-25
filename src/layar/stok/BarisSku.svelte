@@ -1,7 +1,8 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import Cip from '../../komponen/Cip.svelte'
-  import { jumlah } from '../../inti/uang.ts'
+  import { t } from '../../inti/bahasa.ts'
+  import { denganSatuan } from '../../inti/uang.ts'
   import { stokSku, type Sku } from './sku.ts'
 
   /** Satu barang atau varian di daftar pilihan, dengan stoknya sekarang. */
@@ -15,7 +16,7 @@
     <b class="potong">{s.nama}</b>
     <span class="redup potong">{ket ?? [s.barang.isi, data.kategorinya(s.barang.kategori)].filter(Boolean).join(', ')}</span>
   </span>
-  <span class={['angka kanan', { habis: kini <= 0 }]}>{kini ? `${jumlah(kini)} ${s.barang.satuan}` : 'habis'}</span>
+  <span class={['angka kanan', { habis: kini <= 0 }]}>{kini ? denganSatuan(kini, s.barang.satuan) : t('habis', 'out')}</span>
 </button>
 
 <style>

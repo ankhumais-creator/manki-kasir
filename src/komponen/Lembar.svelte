@@ -15,6 +15,7 @@
 
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte'
+  import { t } from '../inti/bahasa.ts'
   import { geser } from '../rupa/gerak.ts'
   import Ikon from './Ikon.svelte'
   import Pesan from './Pesan.svelte'
@@ -89,7 +90,7 @@
   <div class="dalam">
     <header>
       <h2>{judul}</h2>
-      <button type="button" onclick={tutup} aria-label="Tutup"><Ikon nama="x" /></button>
+      <button type="button" onclick={tutup} aria-label={t('Tutup', 'Close')}><Ikon nama="x" /></button>
     </header>
     <div class="badan gulir" bind:this={badan}>{@render children()}</div>
     <div class="bawah">

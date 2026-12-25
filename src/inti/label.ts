@@ -1,4 +1,5 @@
 /** Label harga untuk dicetak: Code 128 dan susunan halamannya. */
+import { bahasa, t } from './bahasa.ts'
 import { rp } from './uang.ts'
 
 // Lebar batang dan spasi bergantian untuk nilai 0..106; 106 = stop.
@@ -23,7 +24,7 @@ function nilaiKode(teks: string): number[] {
 }
 
 export function code128(teks: string): string {
-  if (!bisaDikode(teks)) throw new Error('Barcode cuma boleh isi huruf, angka, dan tanda baca biasa.')
+  if (!bisaDikode(teks)) throw new Error(t('Barcode cuma boleh pakai huruf, angka, dan tanda baca biasa.', 'Barcodes can only use letters, numbers, and basic punctuation.'))
   const nilai = nilaiKode(teks)
   const cek = nilai.reduce((t, n, i) => t + n * Math.max(1, i), 0) % 103
   let x = 0
@@ -67,7 +68,7 @@ export function labelHtml(label: Label[], ukuran: 'a4' | '58' | '80'): string {
     : `@page { size: ${ukuran}mm auto; margin: 0 }
 .label { width: ${ukuran === '80' ? 72 : 48}mm; margin: 0 auto; padding-block: 3mm; break-after: page }`
   return `<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Label harga</title><style>
+<html lang="${bahasa}"><head><meta charset="utf-8"><title>${t('Label harga', 'Price labels')}</title><style>
 ${susunan}
 body { margin: 0; background: #fff; color: #000; font-family: Arial, sans-serif; text-align: center }
 .label { box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center }

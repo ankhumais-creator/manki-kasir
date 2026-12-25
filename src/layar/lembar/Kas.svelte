@@ -2,6 +2,7 @@
   import { catatKas } from '../../aplikasi/aksi.ts'
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { boleh } from '../../inti/izin.ts'
   import type { IdKas } from '../../inti/modul.ts'
   import { rp } from '../../inti/uang.ts'
@@ -20,12 +21,12 @@
    * dan mana yang hanya berpindah tempat (diambil pemilik, tambah modal) tanpa menyentuh laba.
    * Namanya dipendekkan dari KATEGORI_KAS supaya semua terlihat sekaligus di HP; yang tersering lebih dulu.
    */
-  const MASUK = { receh: 'Uang kembalian', modal: 'Tambah modal', pendapatan: 'Pendapatan lain' } satisfies Partial<Record<IdKas, string>>
+  const MASUK = { receh: t('Uang kembalian', 'Change float'), modal: t('Tambah modal', 'Add capital'), pendapatan: t('Pendapatan lain', 'Other income') } satisfies Partial<Record<IdKas, string>>
   const KELUAR: Record<Exclude<IdKas, keyof typeof MASUK>, string> = {
-    belanja: 'Belanja barang', keperluan: 'Keperluan toko', kirim: 'Bensin, kirim',
-    prive: 'Diambil pemilik', setor: 'Setor ke bank', sewa: 'Sewa tempat',
-    listrik: 'Listrik, air', gaji: 'Gaji', perbaikan: 'Perbaikan',
-    lain: 'Lainnya',
+    belanja: t('Belanja barang', 'Buy stock'), keperluan: t('Keperluan toko', 'Shop supplies'), kirim: t('Bensin, ongkir', 'Fuel, delivery'),
+    prive: t('Diambil pemilik', 'Owner draw'), setor: t('Setor ke bank', 'Bank deposit'), sewa: t('Sewa tempat', 'Rent'),
+    listrik: t('Listrik, air', 'Power, water'), gaji: t('Gaji', 'Wages'), perbaikan: t('Perbaikan', 'Repairs'),
+    lain: t('Lainnya', 'Other'),
   }
   let arah = $state<'keluar' | 'masuk'>('keluar')
   let untuk = $state<IdKas | null>(null)
@@ -48,39 +49,41 @@
     void kerja.jalankan(async () => {
       await catatKas(arah === 'keluar' ? -isian.nilai : isian.nilai, tulisan, untuk!, lewatRekening ? 'transfer' : undefined)
       tutup()
-      kasir.kabari(`Kas ${arah} ${rp(isian.nilai)}${lewatRekening ? ' lewat rekening' : ''} dicatat`)
+      kasir.kabari(t(`Kas ${arah} ${rp(isian.nilai)}${lewatRekening ? ' lewat rekening' : ''} dicatat`, `Cash ${arah === 'keluar' ? 'out' : 'in'} ${rp(isian.nilai)}${lewatRekening ? ' via bank' : ''} logged`))
     })
   }
 </script>
 
-<Lembar judul={lewatRekening ? 'Uang rekening' : 'Uang laci'} {tutup} tekan={papanKetik(isian.ketik, simpan)}>
+<Lembar judul={lewatRekening ? t('Uang rekening', 'Bank account') : t('Uang laci', 'Cash drawer')} {tutup} tekan={papanKetik(isian.ketik, simpan)}>
   <div class="arah">
     <Kata
       pilihan={[
-        { id: 'keluar', teks: 'Keluar' },
-        { id: 'masuk', teks: 'Masuk' },
+        { id: 'keluar', teks: t('Keluar', 'Out') },
+        { id: 'masuk', teks: t('Masuk', 'In') },
       ]}
       nilai={arah}
       onpilih={(a) => ((arah = a), (untuk = null))}
-      label="Arah uang"
+      label={t('Arah uang', 'Direction')}
       peran="pilihan"
     />
     {#if punyaRekening}
-      <button type="button" aria-pressed={lewatRekening} disabled={pastiLaci} onclick={() => (rekening = !rekening)}>Lewat rekening</button>
+      <button type="button" aria-pressed={lewatRekening} disabled={pastiLaci} onclick={() => (rekening = !rekening)}>{t('Lewat rekening', 'Via bank')}</button>
     {/if}
   </div>
   <Hasil teks={rp(isian.nilai)} samar={!isian.nilai} />
   <div class="cepat">
     <!-- Isian "Lainnya" menempati tempat tombolnya, supaya papan angka tidak terdorong keluar layar. -->
-    <Segmen label="Buat apa" kolom={3} pilihan={untuk === 'lain' ? pilihan.slice(0, -1) : pilihan} terpilih={untuk} onpilih={(u) => (untuk = u)} />
+    <Segmen label={t('Buat apa', 'What for')} kolom={3} pilihan={untuk === 'lain' ? pilihan.slice(0, -1) : pilihan} terpilih={untuk} onpilih={(u) => (untuk = u)} />
     {#if bebas}
-      <Isian label="Buat apa" tanpaLabel bind:nilai={lain} contoh="Tulis keperluannya" maks={60} fokus onenter={simpan} />
+      <Isian label={t('Buat apa', 'What for')} tanpaLabel bind:nilai={lain} contoh={t('Tulis keperluannya', 'Enter what it’s for')} maks={60} fokus onenter={simpan} />
     {/if}
     <PapanAngka onketik={isian.ketik} />
   </div>
   {#snippet kaki()}
     <Tombol ragam="aksi" besar pintas="Enter" nonaktif={!isian.nilai || !tulisan || kerja.sibuk} onklik={simpan}>
-      {isian.nilai && !tulisan ? `${bebas ? 'Tulis' : 'Pilih'} keperluannya` : `Catat uang ${arah}`}
+      {isian.nilai && !tulisan
+        ? bebas ? t('Tulis keperluannya', 'Enter what it’s for') : t('Pilih keperluannya', 'Pick what it’s for')
+        : t(`Catat uang ${arah}`, `Log cash ${arah === 'keluar' ? 'out' : 'in'}`)}
     </Tombol>
   {/snippet}
 </Lembar>

@@ -7,7 +7,7 @@ const server = await createServer({ server: { port: 0 }, logLevel: 'error' })
 await server.listen()
 const alamat = server.resolvedUrls.local[0] + 'tes/kosong.html'
 const chrome = await chromium.launch({ channel: 'chrome' })
-const konteks = await chrome.newContext()
+const konteks = await chrome.newContext({ locale: 'id-ID', timezoneId: 'Asia/Jakarta' })
 // Uji yang macet dianggap gagal, bukan ditunggu.
 setTimeout(() => (console.error('Macet lebih dari 50 detik.'), process.exit(1)), 50_000).unref()
 
@@ -134,7 +134,7 @@ try {
     return { salah, pinSalah, pinBenar, kecil, ditanya, pinAtasanSalah, hasil, disetujui: kasir.terakhir.disetujui === sri.id, oleh: kasir.terakhir.pengguna === rina.id, total: kasir.terakhir.isi.total }
   })
   assert.deepEqual(r, {
-    salah: 'Buat PIN untuk Bu Sri dulu.', pinSalah: false, pinBenar: true, kecil: true, ditanya: 'potongan', pinAtasanSalah: false,
+    salah: 'Bikin PIN buat Bu Sri dulu.', pinSalah: false, pinBenar: true, kecil: true, ditanya: 'potongan', pinAtasanSalah: false,
     hasil: true, disetujui: true, oleh: true, total: 38800,
   })
   lulus('PIN, peran, dan persetujuan atasan')

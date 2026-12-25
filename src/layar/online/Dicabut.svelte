@@ -2,6 +2,7 @@
   import { data } from '../../aplikasi/data.svelte.ts'
   import { online } from '../../aplikasi/online.svelte.ts'
   import * as db from '../../data/db.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { angka } from '../../inti/uang.ts'
   import Tombol from '../../komponen/Tombol.svelte'
   import Gabung from './Gabung.svelte'
@@ -15,23 +16,28 @@
 </script>
 
 <main>
-  <h1>Perangkat ini sudah dikeluarkan dari toko</h1>
-  <p>Pemilik {nama} mencabut perangkat ini, jadi tokonya nggak bisa dibuka dari sini. Kalau ini keliru, minta kode baru ke pemiliknya.</p>
+  <h1>{t('Perangkat ini sudah dikeluarkan dari toko', 'This device was removed from the shop')}</h1>
+  <p>{t(`Pemilik ${nama} mengeluarkan perangkat ini, jadi tokonya nggak bisa dibuka dari sini. Kalau ini keliru, minta kode baru ke pemiliknya.`, `The owner of ${nama} removed this device, so you can't open the shop here. If that's a mistake, ask the owner for a new code.`)}</p>
   {#if menunggu}
-    <p class="tunggu">{angka(menunggu)} catatan di sini belum sempat terkirim. Kalau disambungkan lagi, catatannya menyusul.</p>
+    <p class="tunggu">
+      {t(
+        `${angka(menunggu)} catatan di sini belum sempat dikirim. Kalau disambungkan lagi, catatannya menyusul.`,
+        `${angka(menunggu)} ${menunggu === 1 ? "record here hasn't been" : "records here haven't been"} sent yet. Reconnect and ${menunggu === 1 ? "it'll" : "they'll"} catch up.`,
+      )}
+    </p>
   {/if}
   <div class="tombol">
-    <Tombol ragam="aksi" besar onklik={() => (buka = 'gabung')}>Sambungkan lagi</Tombol>
-    <Tombol ragam="bahaya" onklik={() => (buka = 'buang')}>Hapus isi toko dari perangkat ini</Tombol>
+    <Tombol ragam="aksi" besar onklik={() => (buka = 'gabung')}>{t('Sambungkan lagi', 'Reconnect')}</Tombol>
+    <Tombol ragam="bahaya" onklik={() => (buka = 'buang')}>{t('Hapus isi toko dari perangkat ini', 'Delete shop from this device')}</Tombol>
   </div>
 </main>
 
 {#if buka === 'gabung'}<Gabung tutup={() => (buka = null)} />{/if}
 {#if buka === 'buang'}
-  <Yakin judul="Hapus isi toko dari sini?" tombol="Hapus dari perangkat ini" jalankan={() => online.buangIsi()} tutup={() => (buka = null)}>
+  <Yakin judul={t('Hapus isi toko dari sini?', 'Delete the shop from here?')} tombol={t('Hapus dari perangkat ini', 'Delete from this device')} jalankan={() => online.buangIsi()} tutup={() => (buka = null)}>
     <p>
-      Semua catatan {nama} dihapus dari perangkat ini. Toko di perangkat lain nggak berubah.{menunggu
-        ? ` ${angka(menunggu)} catatan yang belum terkirim ikut hilang.`
+      {t(`Semua catatan ${nama} dihapus dari perangkat ini. Toko di perangkat lain nggak berubah.`, `All records for ${nama} will be deleted from this device. The shop on other devices won't change.`)}{menunggu
+        ? t(` ${angka(menunggu)} catatan yang belum dikirim ikut hilang.`, ` ${angka(menunggu)} unsent ${menunggu === 1 ? 'record' : 'records'} will be lost too.`)
         : ''}
     </p>
   </Yakin>

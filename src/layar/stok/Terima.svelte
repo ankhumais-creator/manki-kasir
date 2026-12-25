@@ -11,9 +11,10 @@
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
   import * as db from '../../data/db.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { boleh } from '../../inti/izin.ts'
   import { geserTanggal } from '../../inti/jam.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { rp, denganSatuan } from '../../inti/uang.ts'
   import { bunyi } from '../../perangkat/pindai.ts'
   import BidangKerja from '../barang/BidangKerja.svelte'
   import KakiKerja from '../barang/KakiKerja.svelte'
@@ -106,19 +107,19 @@
     bunyi(!!barang?.lacak)
     if (!kena || !barang) {
       takDikenal = kode
-      return `Barcode ${kode} belum ada di daftar barang.`
+      return t(`Barcode ${kode} belum ada di daftar barang.`, `Barcode ${kode} isn't in your items.`)
     }
     if (!barang.lacak) {
-      kasir.kabari(`Stok ${barang.nama} nggak dihitung`)
-      return `Stok ${barang.nama} nggak dihitung.`
+      kasir.kabari(t(`Stok ${barang.nama} nggak dihitung`, `Stock isn't tracked for ${barang.nama}`))
+      return t(`Stok ${barang.nama} nggak dihitung.`, `Stock isn't tracked for ${barang.nama}.`)
     }
     if (kena.pilihan.length > 1) {
       cari = barang.nama
-      return `${barang.nama} punya beberapa varian. Tutup kamera, lalu pilih variannya.`
+      return t(`${barang.nama} punya beberapa varian. Tutup kamera, lalu pilih variannya.`, `${barang.nama} has several variants. Close the camera, then pick one.`)
     }
     const b = tambah(kena.pilihan[0], kena.satuan?.id ?? '', true)
-    if (bernomor(barang)) return `${kena.pilihan[0].nama}. Sekarang scan nomor serinya.`
-    return `${kena.pilihan[0].nama}, ${jumlah(b.jumlah!)} ${kena.satuan?.nama ?? barang.satuan}`
+    if (bernomor(barang)) return t(`${kena.pilihan[0].nama}. Sekarang scan nomor serinya.`, `${kena.pilihan[0].nama}. Now scan its serial numbers.`)
+    return `${kena.pilihan[0].nama}, ${denganSatuan(b.jumlah!, kena.satuan?.nama ?? barang.satuan)}`
   }
 
   pasang(() => {
@@ -130,12 +131,12 @@
 
   function hapus(i: number) {
     const [b] = $state.snapshot(isi.baris.splice(i, 1)) as BarisDraf[]
-    kasir.kabari('Dihapus dari isian', () => isi.baris.splice(i, 0, b))
+    kasir.kabari(t('Dihapus dari daftar', 'Removed from the list'), () => isi.baris.splice(i, 0, b))
   }
   function kosongkan() {
     const lama = $state.snapshot(isi) as typeof isi
     isi = kosong()
-    kasir.kabari('Isian dikosongkan', () => (isi = lama))
+    kasir.kabari(t('Daftar dikosongkan', 'List cleared'), () => (isi = lama))
   }
 
   async function simpan() {
@@ -143,15 +144,21 @@
     const kurang = baris.find((x) => !x.u.masuk || (x.u.exp && !x.b.exp))
     if (kurang) {
       const { masuk, seri, s } = kurang.u
-      kasir.kabari(`Isi ${masuk ? 'tanggal kedaluwarsa' : seri ? 'nomor seri' : 'jumlah'} ${s.nama} dulu`)
+      kasir.kabari(
+        masuk
+          ? t(`Isi tanggal kedaluwarsa ${s.nama} dulu`, `Enter the expiry date for ${s.nama} first`)
+          : seri
+            ? t(`Isi nomor seri ${s.nama} dulu`, `Enter serial numbers for ${s.nama} first`)
+            : t(`Isi jumlah ${s.nama} dulu`, `Enter a quantity for ${s.nama} first`),
+      )
       return buka(kurang.b, true, masuk ? 'input[type=date]' : 'input')
     }
     const utang = total - dibayar
-    if (utang && !isi.idPemasok) return kasir.kabari('Pilih pemasoknya dulu, supaya utangnya tercatat atas namanya')
-    if (isi.bayar === 'sebagian' && !dibayar) return kasir.kabari('Isi berapa yang sudah dibayar')
+    if (utang && !isi.idPemasok) return kasir.kabari(t('Pilih pemasoknya dulu, supaya utangnya tercatat atas namanya', 'Pick a supplier first so the balance is saved under their name'))
+    if (isi.bayar === 'sebagian' && !dibayar) return kasir.kabari(t('Isi berapa yang sudah dibayar', 'Enter how much you paid'))
     sibuk = true
     try {
-      const izin = await kasir.minta('stok', `Menerima ${baris.length} barang`)
+      const izin = await kasir.minta('stok', t(`Menerima ${baris.length} barang`, `Receive ${baris.length} ${baris.length === 1 ? 'item' : 'items'}`))
       if (!izin) return
       batalDraf()
       await terimaBarang(
@@ -167,7 +174,7 @@
         hargaBaru($state.snapshot(isi.baris) as BarisDraf[]),
         { disetujui: izin.oleh, lokal: { draf: { ...data.lokal.draf, terima: undefined } } },
       )
-      kasir.kabari(`${baris.length} barang masuk ke stok`)
+      kasir.kabari(t(`${baris.length} barang masuk ke stok`, `${baris.length} ${baris.length === 1 ? 'item' : 'items'} added to stock`))
       isi = kosong()
       terbuka = null
     } catch (e) {
@@ -180,12 +187,12 @@
 
 {#snippet kepala()}
   {@render atas()}
-  <CariScan bind:nilai={cari} label="Cari barang yang datang" onenter={() => hasil[0] && tambah(hasil[0], '', false)} {scan} />
+  <CariScan bind:nilai={cari} label={t('Cari barang yang datang', 'Search items to receive')} onenter={() => hasil[0] && tambah(hasil[0], '', false)} {scan} />
   {#if takDikenal}
     <div class="tak" role="status">
-      <p>Barcode <b class="angka">{takDikenal}</b> belum ada di daftar barang.</p>
-      <Tombol ikon="plus" onklik={() => kasir.bukaBarang({ barcode: takDikenal })}>Tambah barang</Tombol>
-      <button type="button" aria-label="Abaikan barcode ini" onclick={() => (takDikenal = '')}><Ikon nama="x" ukuran={18} /></button>
+      <p>Barcode <b class="angka">{takDikenal}</b> {t('belum ada di daftar barang.', "isn't in your items.")}</p>
+      <Tombol ikon="plus" onklik={() => kasir.bukaBarang({ barcode: takDikenal })}>{t('Tambah barang', 'Add item')}</Tombol>
+      <button type="button" aria-label={t('Abaikan barcode ini', 'Ignore this barcode')} onclick={() => (takDikenal = '')}><Ikon nama="x" ukuran={18} /></button>
     </div>
   {/if}
 {/snippet}
@@ -195,13 +202,15 @@
     {#each hasil as s (s.sku)}
       <BarisSku {s} onpilih={() => tambah(s, '', false)} />
     {:else}
-      <Kosong judul="Nggak ada “{cari.trim()}”">
-        <Tombol ikon="plus" onklik={() => kasir.bukaBarang(/^\d{6,}$/.test(cari.trim()) ? { barcode: cari.trim() } : { nama: cari.trim() })}>Tambah barang ini</Tombol>
+      <Kosong judul={t(`Nggak ada “${cari.trim()}”`, `No match for “${cari.trim()}”`)}>
+        <Tombol ikon="plus" onklik={() => kasir.bukaBarang(/^\d{6,}$/.test(cari.trim()) ? { barcode: cari.trim() } : { nama: cari.trim() })}>{t('Tambah barang ini', 'Add this item')}</Tombol>
       </Kosong>
     {/each}
   {:else if baris.length}
     {#if sebaris.current}
-      <div class="judul redup" aria-hidden="true"><span>Barang</span><span>Jumlah</span><span>Satuan</span>{#if lihatModal}<span>Harga per satuan</span><span>atau total</span>{/if}</div>
+      <div class="judul redup" aria-hidden="true">
+        <span>{t('Barang', 'Item')}</span><span>{t('Jumlah', 'Qty')}</span><span>{t('Satuan', 'Unit')}</span>{#if lihatModal}<span>{t('Harga per satuan', 'Price per unit')}</span><span>{t('atau total', 'or total')}</span>{/if}
+      </div>
     {/if}
     <ul>
       {#each baris as { b, i, u } (b)}
@@ -221,7 +230,7 @@
       {/each}
     </ul>
   {:else}
-    <Kosong judul="Barang apa yang datang?" ket="Cari namanya, atau langsung scan barcode-nya. Isiannya tersimpan sendiri, jadi boleh ditinggal dulu." />
+    <Kosong judul={t('Barang apa yang datang?', 'What arrived?')} ket={t('Cari namanya, atau langsung scan barcode-nya. Daftarnya tersimpan sendiri, jadi boleh ditinggal dulu.', 'Search by name or scan the barcode. Your list saves automatically, so you can come back later.')} />
   {/if}
 {/snippet}
 
@@ -231,37 +240,38 @@
       {#if berpemasok}
         <PilihPemasok bind:id={isi.idPemasok} />
       {:else}
-        <Isian label="Pemasok" bind:nilai={isi.pemasok} contoh="boleh kosong" maks={60} saran={pemasokLama} />
+        <Isian label={t('Pemasok', 'Supplier')} bind:nilai={isi.pemasok} contoh={t('boleh kosong', 'optional')} maks={60} saran={pemasokLama} />
       {/if}
       {#if bisaUtang && total}
         <Segmen
-          label="Pembayaran"
-          pilihan={[{ id: 'lunas', teks: 'Lunas' }, { id: 'sebagian', teks: 'Sebagian' }, { id: 'tempo', teks: 'Tempo' }]}
+          label={t('Pembayaran', 'Payment')}
+          pilihan={[{ id: 'lunas', teks: t('Lunas', 'Paid') }, { id: 'sebagian', teks: t('Sebagian', 'Partial') }, { id: 'tempo', teks: t('Tempo', 'Later') }]}
           terpilih={isi.bayar ?? 'lunas'}
           onpilih={(c) => aturBayar(c as 'lunas' | 'sebagian' | 'tempo')}
         />
         {#if isi.bayar === 'sebagian'}
-          <Isian label="Dibayar sekarang" jenis="uang" bind:nilai={isi.dibayar} contoh="0" ket={isi.dibayar ? `Sisanya jadi utang, ${rp(total - dibayar)}` : undefined} />
+          <Isian label={t('Dibayar sekarang', 'Paid now')} jenis="uang" bind:nilai={isi.dibayar} contoh="0" ket={isi.dibayar ? t(`Sisanya jadi utang, ${rp(total - dibayar)}`, `Balance due ${rp(total - dibayar)}`) : undefined} />
         {/if}
-        {#if isi.bayar}<Jangka label="Jatuh tempo" bind:nilai={isi.tempo} hari={[7, 14, 30]} />{/if}
+        {#if isi.bayar}<Jangka label={t('Jatuh tempo', 'Due date')} bind:nilai={isi.tempo} hari={[7, 14, 30]} />{/if}
       {/if}
       {#if bisaLaci}
-        <Sakelar nama="Uangnya dari laci" ket="{rp(dibayar)} dicatat sebagai uang keluar buat belanja" nyala={!!isi.laci} onubah={(n) => (isi.laci = n || undefined)} />
+        <Sakelar nama={t('Uangnya dari laci', 'Paid from the drawer')} ket={t(`${rp(dibayar)} dicatat sebagai uang keluar buat belanja`, `${rp(dibayar)} is recorded as cash out for stock`)} nyala={!!isi.laci} onubah={(n) => (isi.laci = n || undefined)} />
       {/if}
-      <Isian label="Catatan" bind:nilai={isi.catatan} contoh="misalnya nomor nota" maks={120} />
-      {#if naik}<p>{naik} barang harga belinya naik. Harga jual barunya bisa diisi di barisnya.</p>{/if}
-      <div><Tombol ragam="bahaya" ikon="trash" onklik={kosongkan}>Kosongkan isian</Tombol></div>
+      <Isian label={t('Catatan', 'Note')} bind:nilai={isi.catatan} contoh={t('misalnya nomor nota', 'e.g. invoice number')} maks={120} />
+      {#if naik}<p>{t(`${naik} barang harga belinya naik. Harga jual barunya bisa diisi di barisnya.`, naik === 1 ? 'Buy price went up for 1 item. You can set a new sell price on that row.' : `Buy price went up for ${naik} items. You can set new sell prices on those rows.`)}</p>{/if}
+      <div><Tombol ragam="bahaya" ikon="trash" onklik={kosongkan}>{t('Kosongkan daftar', 'Clear list')}</Tombol></div>
     </div>
   {/if}
 {/snippet}
 
 {#snippet kaki()}
-  <KakiKerja label={lihatModal ? `Total ${baris.length} barang` : 'Barang datang'} nilai={lihatModal ? rp(total) : `${baris.length} barang`} nonaktif={!baris.length || sibuk} onklik={simpan}>
-    Masukkan ke stok
+  {const banyaknya = $derived(t(`${baris.length} barang`, `${baris.length} ${baris.length === 1 ? 'item' : 'items'}`))}
+  <KakiKerja label={lihatModal ? t(`Total ${baris.length} barang`, `Total (${banyaknya})`) : t('Barang datang', 'Arrived')} nilai={lihatModal ? rp(total) : banyaknya} nonaktif={!baris.length || sibuk} onklik={simpan}>
+    {t('Masukkan ke stok', 'Add to stock')}
   </KakiKerja>
 {/snippet}
 
-<BidangKerja judul="Barang datang" atas={kepala} isi={isian} bind:wadah {rincian} {kaki} />
+<BidangKerja judul={t('Barang datang', 'Incoming items')} atas={kepala} isi={isian} bind:wadah {rincian} {kaki} />
 
 <style>
   .tak {

@@ -2,6 +2,8 @@
  * Waktu dan nomor pengenal. `cap` menentukan urutan perubahan di semua perangkat:
  * milidetik (9 huruf) + pencacah (3) + perangkat (4), semuanya basis 36, jadi cukup dibandingkan sebagai teks.
  */
+import { t } from './bahasa.ts'
+
 const b36 = (n: number, panjang: number) => n.toString(36).padStart(panjang, '0')
 const HURUF = '0123456789abcdefghijklmnopqrstuvwxyz'
 
@@ -37,8 +39,8 @@ export function tanggal(waktu: number, hariMulai = 0): string {
 export const zonaSini = (waktu: number) => -new Date(waktu).getTimezoneOffset()
 /** Jam 0-23 di tempat kejadiannya, jadi sama di perangkat mana pun dihitung. */
 export const jamKe = (waktu: number, zona: number) => new Date(waktu + zona * 60_000).getUTCHours()
-/** "14.05" */
-export const pukul = (waktu: number) => `${dua(new Date(waktu).getHours())}.${dua(new Date(waktu).getMinutes())}`
+/** "14.05", atau "14:05" dalam bahasa Inggris. */
+export const pukul = (waktu: number) => `${dua(new Date(waktu).getHours())}${t('.', ':')}${dua(new Date(waktu).getMinutes())}`
 
 export function geserTanggal(tgl: string, hari: number): string {
   const [t, b, h] = tgl.split('-').map(Number)
@@ -52,8 +54,11 @@ export function daftarTanggal(awal: string, akhir: string): string[] {
   return hasil
 }
 
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
-const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+const BULAN = t(
+  'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember',
+  'January February March April May June July August September October November December',
+).split(' ')
+const HARI = t('Minggu Senin Selasa Rabu Kamis Jumat Sabtu', 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday').split(' ')
 
 export const namaHari = (tgl: string) => HARI[new Date(tgl + 'T00:00:00Z').getUTCDay()]
 /** "22 Des 2026", atau "22 Desember 2026" kalau panjang. */
@@ -68,5 +73,7 @@ export const selisihHari = (awal: string, akhir: string) => Math.round((Date.par
 /** "hari ini", "kemarin", "5 hari lalu"; lebih dari sebulan ditulis tanggalnya. */
 export function kapan(tgl: string, kini: string): string {
   const hari = selisihHari(tgl, kini)
-  return hari <= 0 ? 'hari ini' : hari === 1 ? 'kemarin' : hari <= 30 ? `${hari} hari lalu` : tulisTanggal(tgl)
+  if (hari <= 0) return t('hari ini', 'today')
+  if (hari === 1) return t('kemarin', 'yesterday')
+  return hari <= 30 ? t(`${hari} hari lalu`, `${hari} days ago`) : tulisTanggal(tgl)
 }

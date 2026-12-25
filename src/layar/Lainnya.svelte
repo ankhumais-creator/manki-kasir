@@ -3,6 +3,7 @@
   import { kunciLayar } from '../aplikasi/aksi.ts'
   import { data, pesanSalah } from '../aplikasi/data.svelte.ts'
   import { kasir, type Layar } from '../aplikasi/kasir.svelte.ts'
+  import { t } from '../inti/bahasa.ts'
   import { pukul } from '../inti/jam.ts'
   import { boleh, NAMA_PERAN, type Izin } from '../inti/izin.ts'
   import { angka, rp } from '../inti/uang.ts'
@@ -30,31 +31,34 @@
   const stok = () => {
     const dihitung = data.barang.filter((b) => !b.nonaktif && b.lacak)
     const tipis = dihitung.filter(data.menipis).length
-    return !dihitung.length ? 'Belum ada barang yang dihitung' : tipis ? `${angka(tipis)} barang menipis` : 'Semua cukup sampai besok'
+    return !dihitung.length
+      ? t('Belum ada barang yang dilacak stoknya', 'No tracked items yet')
+      : tipis ? t(`${angka(tipis)} barang menipis`, `${angka(tipis)} ${tipis === 1 ? 'item' : 'items'} low`) : t('Semua cukup sampai besok', 'Enough to last past today')
   }
   const berutang = $derived([...data.saldo.values()].filter((s) => s.utang > 0))
   const pelanggan = () => {
-    if (berutang.length) return `Kasbon ${rp(berutang.reduce((t, s) => t + s.utang, 0))} dari ${angka(berutang.length)} orang`
+    const total = rp(berutang.reduce((n, s) => n + s.utang, 0))
+    if (berutang.length) return t(`Kasbon ${total} dari ${angka(berutang.length)} orang`, `${total} on tab, ${angka(berutang.length)} ${berutang.length === 1 ? 'person' : 'people'}`)
     const n = data.pelanggan.filter((p) => !p.nonaktif).length
-    return n ? `${angka(n)} orang, nggak ada kasbon` : 'Belum ada yang dicatat'
+    return n ? t(`${angka(n)} orang, nggak ada kasbon`, `${angka(n)} ${n === 1 ? 'customer' : 'customers'}, no tabs`) : t('Belum ada yang dicatat', 'None added yet')
   }
 
   const pemasok = () => {
     const utang = data.pemasok.reduce((t, p) => t + Math.max(0, data.saldo.get(p.id)?.utang ?? 0), 0)
     const n = data.pemasok.filter((p) => !p.nonaktif).length
-    return utang ? `Utang ${rp(utang)}` : n ? `${angka(n)} pemasok, nggak ada utang` : 'Belum ada yang dicatat'
+    return utang ? t(`Utang ${rp(utang)}`, `You owe ${rp(utang)}`) : n ? t(`${angka(n)} pemasok, nggak ada utang`, `${angka(n)} ${n === 1 ? 'supplier' : 'suppliers'}, nothing owed`) : t('Belum ada yang dicatat', 'None added yet')
   }
 
   /** Tujuan yang dipakai toko ini dan boleh dibuka orang ini, masing-masing dengan keadaannya sekarang. */
   const tujuan = $derived(
     ([
       ...menuSisa().map((m) => [m.id, m.teks, m.ket] as [Layar, string, string]),
-      !bisa('laporan') && ['hariini', 'Penjualanku', saya ? `${angka(saya.jual - saya.batal)} transaksi hari ini` : 'Belum ada hari ini'],
-      data.punya('stok') && bisa('stok') && ['stok', 'Stok', stok()],
-      (data.punya('pelanggan') || data.punya('kasbon') || data.punya('member') || berutang.length) && bisa('pelanggan') && ['pelanggan', 'Pelanggan', pelanggan()],
-      data.punya('pemasok') && bisa('stok') && ['pemasok', 'Pemasok', pemasok()],
-      data.punya('shift') && ['shift', 'Shift', data.shift ? `Buka sejak ${pukul(data.shift.buka)}` : 'Belum dibuka'],
-      ['pengaturan', 'Pengaturan', pasang.versiBaru ? 'Versi baru siap dipakai' : perangkat.printer.jalur === 'browser' ? 'Printer struk belum dipilih' : `Printer ${perangkat.printer.nama}`],
+      !bisa('laporan') && ['hariini', t('Penjualanku', 'My sales'), saya ? t(`${angka(saya.jual - saya.batal)} transaksi hari ini`, `${angka(saya.jual - saya.batal)} ${saya.jual - saya.batal === 1 ? 'transaction' : 'transactions'} today`) : t('Belum ada hari ini', 'None today')],
+      data.punya('stok') && bisa('stok') && ['stok', t('Stok', 'Stock'), stok()],
+      (data.punya('pelanggan') || data.punya('kasbon') || data.punya('member') || berutang.length) && bisa('pelanggan') && ['pelanggan', t('Pelanggan', 'Customers'), pelanggan()],
+      data.punya('pemasok') && bisa('stok') && ['pemasok', t('Pemasok', 'Suppliers'), pemasok()],
+      data.punya('shift') && ['shift', 'Shift', data.shift ? t(`Buka sejak ${pukul(data.shift.buka)}`, `Open since ${pukul(data.shift.buka)}`) : t('Belum dibuka', 'Not open')],
+      ['pengaturan', t('Pengaturan', 'Settings'), pasang.versiBaru ? t('Versi baru siap dipakai', 'New version ready') : perangkat.printer.jalur === 'browser' ? t('Printer struk belum dipilih', 'No receipt printer set') : `Printer ${perangkat.printer.nama}`],
     ] as (false | [Layar, string, string])[]).filter((t): t is [Layar, string, string] => !!t),
   )
 </script>
@@ -62,7 +66,7 @@
 <div class="lainnya gulir">
   <Kepala />
   <div class="isi">
-    <nav aria-label="Lainnya">
+    <nav aria-label={t('Lainnya', 'More')}>
       {#each tujuan as [id, nama, ket] (id)}
         <button type="button" onclick={() => kasir.pindah(id)}>
           <b>{nama}</b>
@@ -70,19 +74,19 @@
         </button>
       {/each}
       {#if !data.punya('shift')}
-        <button type="button" onclick={() => (kasir.lembar = { jenis: 'kas' })}><b>Catat pengeluaran</b><span class="redup">Listrik, plastik, gaji harian</span></button>
+        <button type="button" onclick={() => (kasir.lembar = { jenis: 'kas' })}><b>{t('Catat pengeluaran', 'Log an expense')}</b><span class="redup">{t('Listrik, plastik, gaji harian', 'Electricity, bags, daily wages')}</span></button>
       {/if}
       {#if data.punya('seri')}
-        <button type="button" onclick={() => (kasir.lembar = { jenis: 'garansi', kode: '' })}><b>Cek nomor seri</b><span class="redup">Garansi dan riwayat satu unit</span></button>
+        <button type="button" onclick={() => (kasir.lembar = { jenis: 'garansi', kode: '' })}><b>{t('Cek nomor seri', 'Check serial number')}</b><span class="redup">{t('Garansi dan riwayat satu unit', "Warranty and history for a unit")}</span></button>
       {/if}
     </nav>
 
     <div class="samping">
       {#if sinkron || bisa('pengaturan')}
         <section>
-          <h2>{sinkron?.judul ?? 'Cuma di perangkat ini'}</h2>
-          <p>{sinkron?.ket ?? 'Jadikan online biar jualannya bisa dipantau dari HP lain, dan tetap aman kalau perangkat ini hilang.'}</p>
-          {#if bisa('pengaturan')}<Tombol ikon="cloud-check" onklik={() => bukaPengaturan('online')}>{sinkron ? 'Atur perangkat' : 'Jadikan online'}</Tombol>{/if}
+          <h2>{sinkron?.judul ?? t('Cuma di perangkat ini', 'Only on this device')}</h2>
+          <p>{sinkron?.ket ?? t('Jadikan online biar jualan bisa dipantau dari HP lain. Data toko tetap aman kalau perangkat ini hilang.', 'Go online to check sales from another phone. Your data stays safe if this device is lost.')}</p>
+          {#if bisa('pengaturan')}<Tombol ikon="cloud-check" onklik={() => bukaPengaturan('online')}>{sinkron ? t('Atur perangkat', 'Manage devices') : t('Jadikan online', 'Go online')}</Tombol>{/if}
         </section>
       {/if}
       <section class={['cadangan', { rawan: perangkat.rawan }]}>
@@ -90,14 +94,14 @@
         {#if bisa('cadangan')}
           <p>
             {perangkat.rawan
-              ? `Kalau perangkat ini hilang atau rusak, catatan ${angka(perangkat.transaksi)} transaksi ikut hilang.`
-              : 'Berkas cadangan menyelamatkan data toko kalau perangkat ini hilang.'}
+              ? t(`Kalau perangkat ini hilang atau rusak, catatan ${angka(perangkat.transaksi)} transaksi ikut hilang.`, `If this device is lost or breaks, ${angka(perangkat.transaksi)} ${perangkat.transaksi === 1 ? 'transaction goes' : 'transactions go'} with it.`)
+              : t('Berkas cadangan bisa balikin data toko kalau perangkat ini hilang.', 'A backup file saves your shop data if this device is lost.')}
           </p>
           <Tombol ragam={perangkat.rawan ? 'aksi' : 'biasa'} ikon="cloud-arrow-up" nonaktif={perangkat.kemajuan !== null} onklik={perangkat.cadangkan}>
-            {perangkat.kemajuan === null ? 'Cadangkan sekarang' : `Menyusun berkas, ${Math.round(perangkat.kemajuan * 100)}%`}
+            {perangkat.kemajuan === null ? t('Cadangkan sekarang', 'Back up now') : t(`Menyusun berkas, ${Math.round(perangkat.kemajuan * 100)}%`, `Building file, ${Math.round(perangkat.kemajuan * 100)}%`)}
           </Tombol>
         {:else if perangkat.rawan}
-          <p>Beri tahu pemilik toko biar datanya dicadangkan.</p>
+          <p>{t('Minta pemilik toko cadangkan datanya.', 'Ask the shop owner to back up the data.')}</p>
         {/if}
       </section>
 
@@ -106,17 +110,17 @@
           <h2>{data.saya.nama}</h2>
           <p>{NAMA_PERAN[data.saya.peran].nama}</p>
           {#if data.saya.pin}
-            <Tombol ikon="lock" onklik={kunciLayar}>{pemakai > 1 ? 'Ganti pengguna' : 'Kunci layar'}</Tombol>
+            <Tombol ikon="lock" onklik={kunciLayar}>{pemakai > 1 ? t('Ganti pengguna', 'Switch user') : t('Kunci layar', 'Lock screen')}</Tombol>
           {:else if bisa('pengguna')}
-            <Tombol ikon="user-plus" onklik={() => bukaPengaturan('pengguna')}>Tambah kasir atau PIN</Tombol>
+            <Tombol ikon="user-plus" onklik={() => bukaPengaturan('pengguna')}>{t('Tambah kasir atau PIN', 'Add cashier or PIN')}</Tombol>
           {/if}
         </section>
       {/if}
 
       <section>
-        <h2>Layar pelanggan</h2>
-        <p>Pembeli melihat belanjaannya, totalnya, dan kode QRIS di layar kedua.</p>
-        <Tombol ikon="monitor" onklik={layarPelanggan}>Buka layar pelanggan</Tombol>
+        <h2>{t('Layar pelanggan', 'Customer display')}</h2>
+        <p>{t('Pembeli bisa lihat belanjaan, total, dan kode QRIS di layar kedua.', 'Buyers see their items, total, and QRIS code on a second screen.')}</p>
+        <Tombol ikon="monitor" onklik={layarPelanggan}>{t('Buka layar pelanggan', 'Open customer display')}</Tombol>
       </section>
       <section><PasangAplikasi /></section>
     </div>

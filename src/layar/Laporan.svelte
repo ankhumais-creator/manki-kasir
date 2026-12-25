@@ -10,13 +10,14 @@
   import { data, pesanSalah } from '../aplikasi/data.svelte.ts'
   import { kasir } from '../aplikasi/kasir.svelte.ts'
   import { tahanMundur } from '../aplikasi/kembali.ts'
+  import { t } from '../inti/bahasa.ts'
   import { boleh, type Izin } from '../inti/izin.ts'
   import { pukul, selisihHari, tanggal, tulisTanggal } from '../inti/jam.ts'
   import type { Janggal } from '../inti/janggal.ts'
   import type { PerMetode } from '../inti/jenis.ts'
   import { omzet } from '../inti/laporan.ts'
   import { perkiraanHabis } from '../inti/stok.ts'
-  import { angka, jumlah, rp } from '../inti/uang.ts'
+  import { angka, rp, denganSatuan } from '../inti/uang.ts'
   import Batang from '../komponen/Batang.svelte'
   import Cip from '../komponen/Cip.svelte'
   import Ikon from '../komponen/Ikon.svelte'
@@ -26,7 +27,7 @@
   import Tombol from '../komponen/Tombol.svelte'
   import Ekspor from './laporan/Ekspor.svelte'
   import Lempeng from './laporan/Lempeng.svelte'
-  import { barisLaku, muatIsi, namaBiasa, perJam, perKategori, susunKabar, susunRentang, tulisRentang, type Isi } from './laporan/olah.ts'
+  import { barisLaku, besar, muatIsi, namaBiasa, perJam, perKategori, susunKabar, susunRentang, tulisRentang, type Isi } from './laporan/olah.ts'
   import OmzetHarian from './laporan/OmzetHarian.svelte'
   import Rentang from './laporan/Rentang.svelte'
   import Rincian from './laporan/Rincian.svelte'
@@ -89,8 +90,8 @@
   )
   const kabar = $derived.by(() => {
     if (!isi) return ''
-    if (!seluruh) return isi.total.jual ? 'Ini penjualanmu sendiri hari ini.' : 'Kamu belum jual apa pun hari ini.'
-    const stok = !hariIni || !data.punya('stok') ? '' : tipis.length ? ` ${tipis.length} barang perlu dibeli lagi.` : ' Semua stok aman.'
+    if (!seluruh) return isi.total.jual ? t('Ini penjualanmu sendiri hari ini.', 'These are just your sales today.') : t('Kamu belum jual apa-apa hari ini.', "You haven't sold anything today.")
+    const stok = !hariIni || !data.punya('stok') ? '' : tipis.length ? t(` ${tipis.length} barang perlu dibeli lagi.`, ` ${tipis.length} ${tipis.length === 1 ? 'item needs' : 'items need'} restocking.`) : t(' Semua stok aman.', ' All stock looks good.')
     return susunKabar(isi, { tgl: data.tgl, jam: jamKini }) + stok
   })
 
@@ -111,11 +112,11 @@
     if (!isi) return []
     const h = isi.total
     const semua: [string, number, boolean][] = [
-      ['Kasbon diberikan', h.bayar.kasbon ?? 0, data.punya('kasbon')],
-      ['Kasbon dibayar', isiMetode(h.kasbonDibayar), data.punya('kasbon')],
-      ['Kas masuk', h.kasMasuk, false],
-      ['Kas keluar', h.kasKeluar, data.punya('shift')],
-      ['Belanja barang', h.belanja, data.punya('stok')],
+      [t('Kasbon diberikan', 'Added to tabs'), h.bayar.kasbon ?? 0, data.punya('kasbon')],
+      [t('Kasbon dibayar', 'Tab payments'), isiMetode(h.kasbonDibayar), data.punya('kasbon')],
+      [t('Kas masuk', 'Cash in'), h.kasMasuk, false],
+      [t('Kas keluar', 'Cash out'), h.kasKeluar, data.punya('shift')],
+      [t('Belanja barang', 'Stock purchases'), h.belanja, data.punya('stok')],
     ]
     return semua.filter(([, nilai, dipakai]) => nilai || dipakai)
   })
@@ -142,15 +143,15 @@
       {#if seluruh}
         <div class="saring">
           <Rentang pilihan={pilihan.id} awal={rentang.awal} akhir={rentang.akhir} kini={data.tgl} onpilih={pilih} />
-          <button type="button" class="simpan" aria-label="Simpan buat Excel" disabled={!isi} onclick={() => (ekspor = true)}>
-            <Ikon nama="download-simple" /><span>Simpan buat Excel</span>
+          <button type="button" class="simpan" aria-label={t('Simpan buat Excel', 'Save for Excel')} disabled={!isi} onclick={() => (ekspor = true)}>
+            <Ikon nama="download-simple" /><span>{t('Simpan buat Excel', 'Save for Excel')}</span>
           </button>
         </div>
       {/if}
 
       {#if bercabang}
         <div class="cabang">
-          <Kata pilihan={[{ id: '', teks: 'Semua' }, ...data.setelan.cabang.map((c) => ({ id: c.id, teks: c.nama }))]} nilai={cabang} onpilih={(c) => (cabang = c)} label="Cabang" peran="pilihan" rapat />
+          <Kata pilihan={[{ id: '', teks: t('Semua', 'All') }, ...data.setelan.cabang.map((c) => ({ id: c.id, teks: c.nama }))]} nilai={cabang} onpilih={(c) => (cabang = c)} label={t('Cabang', 'Branch')} peran="pilihan" rapat />
         </div>
       {/if}
       <div class="halaman gulir">
@@ -165,9 +166,9 @@
           {#if laku.length}
             <section>
               <header>
-                <h2 class="kelompok">Paling laku</h2>
-                <span class="redup">luas petak mengikuti omzetnya</span>
-                <button type="button" class="ganti" aria-label={tabel ? 'Tampilkan sebagai petak' : 'Tampilkan sebagai daftar'} onclick={() => (tabel = !tabel)}>
+                <h2 class="kelompok">{t('Paling laku', 'Best sellers')}</h2>
+                <span class="redup">{t('ukuran kotak sesuai omzetnya', 'tile size shows revenue')}</span>
+                <button type="button" class="ganti" aria-label={tabel ? t('Tampilkan sebagai kartu', 'Show as tiles') : t('Tampilkan sebagai daftar', 'Show as list')} onclick={() => (tabel = !tabel)}>
                   <Ikon nama={tabel ? 'grid-four' : 'rows'} ukuran={22} />
                 </button>
               </header>
@@ -177,7 +178,7 @@
                     <li>
                       <Cip barang={l} sisi={40} />
                       <span class="potong">{l.nama}</span>
-                      <span class="redup angka">{jumlah(l.jumlah)} {l.satuan}</span>
+                      <span class="redup angka">{denganSatuan(l.jumlah, l.satuan)}</span>
                       <b class="angka">{rp(l.omzet)}</b>
                       <i style:transform="scaleX({Math.max(0, l.omzet / (laku[0].omzet || 1))})"></i>
                     </li>
@@ -186,18 +187,18 @@
               {:else}
                 <PetaLaku {laku} onpilih={buka} />
               {/if}
-              <div class="lanjut"><Tombol onklik={() => (semua = true)}>Lihat semua {laku.length} barang</Tombol></div>
+              <div class="lanjut"><Tombol onklik={() => (semua = true)}>{t(`Lihat semua ${laku.length} barang`, `See all ${laku.length} ${laku.length === 1 ? 'item' : 'items'}`)}</Tombol></div>
             </section>
           {/if}
 
           {#if janggal.length}
             <section>
-              <header><h2 class="kelompok">Perlu diperiksa</h2></header>
+              <header><h2 class="kelompok">{t('Perlu diperiksa', 'Worth checking')}</h2></header>
               <ul class="nilai angka">
                 {#each janggal.slice(0, 6) as j (j.jenis + j.waktu + j.teks)}
                   <li>
                     <span>{j.teks}</span>
-                    {#if j.jual}<button type="button" class="lihat" onclick={() => kasir.bukaStruk(j.jual!)}>Lihat struk</button>{/if}
+                    {#if j.jual}<button type="button" class="lihat" onclick={() => kasir.bukaStruk(j.jual!)}>{t('Lihat struk', 'View receipt')}</button>{/if}
                     <span class="redup">{[j.pengguna && data.namaPengguna(j.pengguna), sehari ? pukul(j.waktu) : `${tulisTanggal(tanggal(j.waktu))}, ${pukul(j.waktu)}`].filter(Boolean).join(', ')}</span>
                   </li>
                 {/each}
@@ -207,13 +208,13 @@
 
           {#if isi.cabang}
             <section>
-              <header><h2 class="kelompok">Per cabang</h2></header>
+              <header><h2 class="kelompok">{t('Per cabang', 'By branch')}</h2></header>
               <ul class="nilai angka">
                 {#each isi.cabang as c (c.id)}
                   <li>
                     <b class="potong">{c.nama}</b>
                     <b>{rp(omzet(c.total))}</b>
-                    <span class="redup">{angka(c.total.jual - c.total.batal)} transaksi</span>
+                    <span class="redup">{t(`${angka(c.total.jual - c.total.batal)} transaksi`, `${angka(c.total.jual - c.total.batal)} ${c.total.jual - c.total.batal === 1 ? 'transaction' : 'transactions'}`)}</span>
                   </li>
                 {/each}
               </ul>
@@ -224,17 +225,17 @@
             <div class="lajur">
               {#if jam.length}
                 <section class="u1">
-                  <header><h2 class="kelompok">Jam ramai</h2></header>
+                  <header><h2 class="kelompok">{t('Jam ramai', 'Busy hours')}</h2></header>
                   <Batang
                     isi={jam}
-                    label="Penjualan per jam"
-                    legenda={isi.minggu.length ? { batang: hariIni ? 'Hari ini' : 'Hari itu', biasa: namaBiasa(isi) } : undefined}
+                    label={t('Penjualan per jam', 'Sales by hour')}
+                    legenda={isi.minggu.length ? { batang: hariIni ? t('Hari ini', 'Today') : t('Hari itu', 'That day'), biasa: besar(namaBiasa(isi)) } : undefined}
                   />
                 </section>
               {/if}
               {#if seluruh && pekerja.length && data.pengguna.length > 1}
                 <section class="u4">
-                  <header><h2 class="kelompok">Per kasir</h2></header>
+                  <header><h2 class="kelompok">{t('Per kasir', 'By cashier')}</h2></header>
                   <ul class="nilai angka">
                     {#each pekerja as [id, k] (id)}
                       <li>
@@ -242,10 +243,10 @@
                         <b>{rp(k.total)}</b>
                         <span class="redup">
                           {[
-                            `${angka(k.jual)} transaksi`,
-                            k.potongan ? `potongan ${rp(k.potongan)}` : '',
-                            k.retur ? `${k.retur} retur ${rp(k.nilaiRetur)}` : '',
-                            k.batal ? `${k.batal} dibatalkan ${rp(k.nilaiBatal)}` : '',
+                            t(`${angka(k.jual)} transaksi`, `${angka(k.jual)} ${k.jual === 1 ? 'transaction' : 'transactions'}`),
+                            k.potongan ? t(`diskon ${rp(k.potongan)}`, `discounts ${rp(k.potongan)}`) : '',
+                            k.retur ? t(`${k.retur} retur ${rp(k.nilaiRetur)}`, `${k.retur} ${k.retur === 1 ? 'return' : 'returns'} ${rp(k.nilaiRetur)}`) : '',
+                            k.batal ? t(`${k.batal} dibatalkan ${rp(k.nilaiBatal)}`, `${k.batal} voided ${rp(k.nilaiBatal)}`) : '',
                           ].filter(Boolean).join(', ')}
                         </span>
                       </li>
@@ -255,13 +256,13 @@
               {/if}
               {#if seluruh && petugas.length}
                 <section class="u4">
-                  <header><h2 class="kelompok">Per petugas</h2></header>
+                  <header><h2 class="kelompok">{t('Per petugas', 'By staff')}</h2></header>
                   <ul class="nilai angka">
                     {#each petugas as [id, [banyak, nilai, komisi]] (id)}
                       <li>
                         <b class="potong">{data.namaPengguna(id)}</b>
                         <b>{rp(komisi)}</b>
-                        <span class="redup">komisi dari {angka(banyak)} pekerjaan senilai {rp(nilai)}</span>
+                        <span class="redup">{t(`komisi dari ${angka(banyak)} jasa senilai ${rp(nilai)}`, `commission on ${angka(banyak)} ${banyak === 1 ? 'job' : 'jobs'} worth ${rp(nilai)}`)}</span>
                       </li>
                     {/each}
                   </ul>
@@ -269,7 +270,7 @@
               {/if}
               {#if isi.total.jual || isi.total.nilaiRetur}
                 <section class="u5">
-                  <header><h2 class="kelompok">{laba ? 'Dari harga sampai laba' : 'Rincian'}</h2></header>
+                  <header><h2 class="kelompok">{laba ? t('Dari harga sampai laba', 'From price to profit') : t('Rincian', 'Breakdown')}</h2></header>
                   <Rincian h={isi.total} {laba} />
                 </section>
               {/if}
@@ -277,7 +278,7 @@
             <div class="lajur">
               {#if hariIni && seluruh && data.punya('stok')}
                 <section class="u2">
-                  <header><h2 class="kelompok">Stok menipis</h2></header>
+                  <header><h2 class="kelompok">{t('Stok menipis', 'Low stock')}</h2></header>
                   {#if tipis.length}
                     <ul class="tipis">
                       {#each tipis.slice(0, 5) as { b, sisa, laku } (b.id)}
@@ -286,24 +287,24 @@
                             <Cip barang={b} sisi={44} />
                             <span>
                               <b class="potong">{b.nama}</b>
-                              <span class="redup potong">{perkiraanHabis(sisa, laku) || 'di bawah batasnya'}</span>
+                              <span class="redup potong">{perkiraanHabis(sisa, laku) || t('di bawah batas minimal', 'below minimum')}</span>
                             </span>
-                            <span class="sisa angka">{jumlah(sisa)} {b.satuan}</span>
+                            <span class="sisa angka">{denganSatuan(sisa, b.satuan)}</span>
                           </button>
                         </li>
                       {/each}
                     </ul>
                     {#if tipis.length > 5}
-                      <div class="lanjut"><Tombol onklik={() => kasir.pindah('stok')}>Lihat semua {tipis.length} barang</Tombol></div>
+                      <div class="lanjut"><Tombol onklik={() => kasir.pindah('stok')}>{t(`Lihat semua ${tipis.length} barang`, `See all ${tipis.length} items`)}</Tombol></div>
                     {/if}
                   {:else}
-                    <p class="redup">Semua stok cukup sampai besok.</p>
+                    <p class="redup">{t('Semua stok cukup sampai besok.', 'Enough stock through tomorrow.')}</p>
                   {/if}
                 </section>
               {/if}
               {#if kategori.length > 1}
                 <section class="u3">
-                  <header><h2 class="kelompok">Per kategori</h2></header>
+                  <header><h2 class="kelompok">{t('Per kategori', 'By category')}</h2></header>
                   <ul class="nilai angka">
                     {#each kategori as k (k.id)}
                       <li>
@@ -317,7 +318,7 @@
               {/if}
               {#if kas.length && seluruh}
                 <section class="u6">
-                  <header><h2 class="kelompok">Kasbon dan kas</h2></header>
+                  <header><h2 class="kelompok">{t('Kasbon dan kas', 'Tabs and cash')}</h2></header>
                   <ul class="nilai angka">
                     {#each kas as [nama, nilai] (nama)}<li><span>{nama}</span><b>{rp(nilai)}</b></li>{/each}
                   </ul>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="galat_umum">Something went wrong on this device. Try again.</string>
+    <string name="penuh">This device is out of storage. Delete photos or apps you don\'t use, then try again.</string>
+    <string name="izin_bluetooth">Allow Manki to access Bluetooth (Nearby devices), then try again.</string>
+    <string name="belum_bisa">This version of Manki can\'t do that yet. Update the app.</string>
+    <string name="izin_usb">Allow Manki to use the USB printer, then try again.</string>
+    <string name="izin_berkas">Allow Manki to save files, then try again.</string>
+    <string name="bluetooth_mati">Turn on Bluetooth, then try again.</string>
+    <string name="printer_diam">The printer isn\'t responding. Turn it on, then try again.</string>
+    <string name="printer_tak_dikenal">This device doesn\'t recognize the printer yet. Pick it again in Settings.</string>
+    <string name="usb_lepas">The USB printer isn\'t connected. Plug it in, turn it on, then try again.</string>
+    <string name="alamat_salah">The network printer address is wrong. Example: 192.168.1.50</string>
+    <string name="tanpa_bluetooth">This device has no Bluetooth. Use a USB or network printer.</string>
+    <string name="wifi_sama">Connect this device to the same Wi-Fi as the printer, then try again.</string>
+    <string name="printer_usb">USB printer</string>
+    <string name="printer_jaringan">Network printer</string>
+    <string name="tanpa_aplikasi">No app can open this. Install one first.</string>
+    <string name="perbarui_webview">Update Android System WebView, then open Manki again.</string>
+    <string name="buka_play">Open Play Store</string>
+</resources>

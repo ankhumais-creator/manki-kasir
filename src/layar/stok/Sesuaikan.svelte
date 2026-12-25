@@ -8,6 +8,7 @@
   import Kosong from '../../komponen/Kosong.svelte'
   import Maya from '../../komponen/Maya.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { bunyi } from '../../perangkat/pindai.ts'
   import BarisSku from './BarisSku.svelte'
   import CariScan from './CariScan.svelte'
@@ -33,19 +34,19 @@
     const u = await cekSeri(kode)
     const s = u?.keadaan === 'ada' && u.cabang === data.lokal.cabang ? skunya(u.sku) : undefined
     bunyi(!!s)
-    if (!u || !s) return kasir.kabari(u ? `Nomor ${u.kode} sudah nggak ada di stok` : `${kode} belum ada di daftar barang`)
+    if (!u || !s) return kasir.kabari(u ? t(`Nomor ${u.kode} sudah nggak ada di stok`, `Serial ${u.kode} is no longer in stock`) : t(`${kode} belum ada di daftar barang`, `${kode} isn't in your items`))
     pilih([s], terpilih?.length === 1 && terpilih[0].sku === s.sku ? [...new Set([...unit, u.kode])] : [u.kode])
   }
   function scan(kode: string): string {
     const kena = dariKode(kode)
-    if (!kena && data.punya('seri')) return keSeri(kode) ?? (void scanSeri(kode), `Mencari nomor ${kode}.`)
+    if (!kena && data.punya('seri')) return keSeri(kode) ?? (void scanSeri(kode), t(`Mencari nomor ${kode}.`, `Looking up ${kode}.`))
     const b = kena?.pilihan[0].barang
     bunyi(!!b?.lacak)
     if (kena && b?.lacak) {
       pilih(kena.pilihan)
-      return `${b.nama} dibuka. Tutup kamera buat mengisinya.`
+      return t(`${b.nama} dibuka. Tutup kamera buat mengisinya.`, `${b.nama} is open. Close the camera to fill it in.`)
     }
-    const teks = b ? `Stok ${b.nama} nggak dihitung` : `Barcode ${kode} belum ada di daftar barang`
+    const teks = b ? t(`Stok ${b.nama} nggak dihitung`, `Stock isn't tracked for ${b.nama}`) : t(`Barcode ${kode} belum ada di daftar barang`, `Barcode ${kode} isn't in your items`)
     kasir.kabari(teks)
     return teks
   }
@@ -59,18 +60,18 @@
 
 {#snippet kiri()}
   {@render atas()}
-  <CariScan bind:nilai={cari} label="Cari barangnya" onenter={() => daftar[0] && pilih([daftar[0]])} {scan} />
+  <CariScan bind:nilai={cari} label={t('Cari barangnya', 'Search items')} onenter={() => daftar[0] && pilih([daftar[0]])} {scan} />
   <div class="gulir" bind:this={wadah}>
     {#if daftar.length}
       <Maya isi={daftar} {wadah} tinggi={60} kunci={(s) => s.sku}>
         {#snippet satu(s)}<BarisSku {s} terpilih={terpilih?.[0].sku === s.sku} onpilih={() => pilih([s])} />{/snippet}
       </Maya>
     {:else if cari.trim()}
-      <div class="kosong"><Kosong judul="Nggak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Lihat semua barang</Tombol></Kosong></div>
+      <div class="kosong"><Kosong judul={t(`Nggak ada “${cari.trim()}”`, `No match for “${cari.trim()}”`)}><Tombol onklik={() => (cari = '')}>{t('Lihat semua barang', 'Show all items')}</Tombol></Kosong></div>
     {:else}
       <div class="kosong">
-        <Kosong judul="Belum ada stok yang dihitung" ket="Tambahkan barangnya dulu.">
-          <Tombol onklik={() => kasir.pindah('barang')}>Buka daftar barang</Tombol>
+        <Kosong judul={t('Belum ada stok yang dihitung', 'No tracked stock yet')} ket={t('Tambahkan barangnya dulu.', 'Add items first.')}>
+          <Tombol onklik={() => kasir.pindah('barang')}>{t('Buka daftar barang', 'Open Items')}</Tombol>
         </Kosong>
       </div>
     {/if}

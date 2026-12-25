@@ -3,6 +3,7 @@ import type {
   Barang, Dokumen, Harian, IsiDokumen, JenisDokumen, Pelanggan, Pemasok, Pengguna, Pesanan, Printer, Promo, Saldo, SembarangDokumen, Seribu,
   Setelan, Shift, Stok,
 } from '../inti/jenis.ts'
+import { t } from '../inti/bahasa.ts'
 import { buat } from '../inti/dokumen.ts'
 import { acak, geserTanggal, tanggal } from '../inti/jam.ts'
 import { Indeks } from '../inti/cari.ts'
@@ -209,7 +210,7 @@ class Data {
   promo = (member: boolean): Promo[] => (this.punya('promo') ? promoAktif(this.setelan.promo, this.waktu, member) : [])
   /** Tempat barang ini dibuat, kalau tokonya memakai dapur. */
   stasiun = (b?: Barang) => (b && this.punya('dapur') ? this.setelan.kategori.find((k) => k.id === b.kategori)?.stasiun : undefined)
-  namaPengguna = (id: string) => this.pengguna.find((p) => p.id === id)?.nama ?? 'Nggak dikenal'
+  namaPengguna = (id: string) => this.pengguna.find((p) => p.id === id)?.nama ?? t('Nggak dikenal', 'Unknown')
   kategorinya = (id: string) => this.setelan.kategori.find((k) => k.id === id)?.nama ?? ''
 
   /** Kunci stok semua varian barang ini, atau barangnya sendiri. */
@@ -427,10 +428,10 @@ function gantiIsi<T extends { id: string }>(lama: T[], baru: Map<string, unknown
 
 export function pesanSalah(e: unknown): string {
   const nama = (e as Error)?.name
-  if (nama === 'QuotaExceededError') return 'Penyimpanan perangkat ini penuh. Hapus berkas lain dulu, lalu coba lagi.'
+  if (nama === 'QuotaExceededError') return t('Penyimpanan perangkat ini penuh. Hapus file lain dulu, lalu coba lagi.', 'This device is out of storage. Delete some files, then try again.')
   if (nama === 'SecurityError' || nama === 'InvalidStateError')
-    return 'Browser ini nggak mengizinkan penyimpanan data. Jangan pakai mode samaran, izinkan penyimpanan buat situs ini.'
-  return e instanceof Error && e.message ? e.message : 'Ada yang gagal. Coba lagi.'
+    return t('Browser ini nggak ngizinin Manki simpan data. Jangan pakai mode samaran. Izinkan penyimpanan buat situs ini.', "This browser won't let Manki save data. Turn off private mode and allow storage for this site.")
+  return e instanceof Error && e.message ? e.message : t('Ada yang gagal. Coba lagi.', 'Something went wrong. Try again.')
 }
 
 export const data = new Data()

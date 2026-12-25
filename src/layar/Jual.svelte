@@ -3,6 +3,7 @@
   import { MediaQuery } from 'svelte/reactivity'
   import { data } from '../aplikasi/data.svelte.ts'
   import { kasir } from '../aplikasi/kasir.svelte.ts'
+  import { t } from '../inti/bahasa.ts'
   import { boleh } from '../inti/izin.ts'
   import type { Barang } from '../inti/jenis.ts'
   import { jumlah, rp } from '../inti/uang.ts'
@@ -32,7 +33,7 @@
   const sentuh = new MediaQuery('pointer: coarse')
   const kamera = $derived(sentuh.current && adaKamera())
   const bolehTambah = $derived(!!data.saya && boleh(data.saya.peran, 'barang'))
-  const kategori = $derived([{ id: '', nama: 'Semua' }, ...data.setelan.kategori])
+  const kategori = $derived([{ id: '', nama: t('Semua', 'All') }, ...data.setelan.kategori])
   const teksCari = $derived(kasir.cari.trim())
 
   $effect(() => {
@@ -80,15 +81,15 @@
   function harga(b: Barang): string {
     const semua = b.varian?.length ? b.varian.map((v) => v.harga ?? b.harga) : [b.harga]
     const murah = Math.min(...semua)
-    if (Math.max(...semua) > murah) return `mulai ${rp(murah)}`
-    return murah ? rp(murah) : 'tanya harga'
+    if (Math.max(...semua) > murah) return t(`mulai ${rp(murah)}`, `from ${rp(murah)}`)
+    return murah ? rp(murah) : t('isi harga', 'enter price')
   }
-  const ukuran = (b: Barang) => b.isi || (b.timbang || ['set', 'pasang'].includes(b.satuan) ? `/${b.satuan}` : '')
+  const ukuran = (b: Barang) => b.isi || (b.timbang || ['set', 'pasang', 'pair'].includes(b.satuan) ? `/${b.satuan}` : '')
   const stokP = (b: Barang, s: number) => Math.min(100, s > 0 ? Math.max(8, Math.round((s * 20) / Math.max(b.batasStok || 10000, 10000))) : 0)
 </script>
 
 {#snippet lencana(banyak: number)}
-  <span class="hanya-pembaca">di keranjang </span>{jumlah(banyak)}
+  <span class="hanya-pembaca">{t('di keranjang ', 'in cart ')}</span>{jumlah(banyak)}
 {/snippet}
 
 {#snippet kemasan(b: Barang, i: number)}
@@ -117,7 +118,7 @@
     <span class="harga angka">
       <b>{teks}</b>
       {#if stok !== null}
-        <em class={{ rendah }}>{stok > 0 ? `Stok ${jumlah(stok)}` : 'Habis'}</em>
+        <em class={{ rendah }}>{stok > 0 ? t(`Stok ${jumlah(stok)}`, `Stock ${jumlah(stok)}`) : t('Habis', 'Out')}</em>
       {:else if ukuran(b)}
         <em class="potong">{ukuran(b)}</em>
       {/if}
@@ -137,7 +138,7 @@
       <Cip barang={b} sisi={44} />
       {#if banyak}{#key banyak}<b>{@render lencana(banyak)}</b>{/key}{/if}
     </span>
-    <span class="nama"><span>{b.nama}</span>{#if sisa === null}<em class="potong">{ukuran(b)}</em>{:else}<em class="rendah">{sisa > 0 ? `sisa ${jumlah(sisa)}` : 'habis'}</em>{/if}</span>
+    <span class="nama"><span>{b.nama}</span>{#if sisa === null}<em class="potong">{ukuran(b)}</em>{:else}<em class="rendah">{sisa > 0 ? t(`sisa ${jumlah(sisa)}`, `${jumlah(sisa)} left`) : t('habis', 'out')}</em>{/if}</span>
     <span class="angka">{harga(b)}</span>
   </button>
 {/snippet}
@@ -147,13 +148,13 @@
 <div class="alat">
   <label class={['cari', { isi: kasir.cari }]}>
     <Ikon nama="magnifying-glass" />
-    <span class="hanya-pembaca">Cari barang</span>
+    <span class="hanya-pembaca">{t('Cari barang', 'Search items')}</span>
     <input
       bind:this={isian}
       bind:value={kasir.cari}
       data-cari
       type="text"
-      placeholder="Cari atau pindai barcode"
+      placeholder={t('Cari atau scan barcode', 'Search or scan barcode')}
       autocomplete="off"
       enterkeyhint="done"
       onfocus={(e) => e.currentTarget.select()}
@@ -167,7 +168,7 @@
     />
     <kbd>F2</kbd>
     {#if kasir.cari}
-      <button type="button" class="hapus" aria-label="Hapus pencarian" onclick={() => ((kasir.cari = ''), isian.focus())}>
+      <button type="button" class="hapus" aria-label={t('Hapus pencarian', 'Clear search')} onclick={() => ((kasir.cari = ''), isian.focus())}>
         <Ikon nama="x" ukuran={18} />
       </button>
     {/if}
@@ -177,18 +178,18 @@
     <Kategori pilihan={kategori} terpilih={teksCari ? null : kasir.kategori} onpilih={(k) => ((kasir.kategori = k), (kasir.cari = ''))} />
   </div>
 
-  <button type="button" class="tombol" aria-label={petak ? 'Tampilkan sebagai daftar' : 'Tampilkan sebagai petak'} onclick={gantiTampilan}>
+  <button type="button" class="tombol" aria-label={petak ? t('Tampilkan sebagai daftar', 'Show as list') : t('Tampilkan sebagai kartu', 'Show as tiles')} onclick={gantiTampilan}>
     <Ikon nama={petak ? 'rows' : 'grid-four'} ukuran={22} />
   </button>
   {#if kamera}
-    <button type="button" class="tombol" aria-label="Pindai barcode dengan kamera" onclick={() => (kasir.kamera = true)}>
+    <button type="button" class="tombol" aria-label={t('Scan barcode pakai kamera', 'Scan barcode with camera')} onclick={() => (kasir.kamera = true)}>
       <Ikon nama="barcode" ukuran={24} />
     </button>
   {/if}
 </div>
 
 {#if pasang.versiBaru && kasir.layar === 'jual' && !kasir.keranjang.length && !kasir.lembar && !kasir.persetujuan && !kasir.kamera}
-  <p class="versi"><span>Versi baru siap.</span><button type="button" onclick={pasang.pakaiVersiBaru}>Pakai sekarang</button></p>
+  <p class="versi"><span>{t('Versi baru siap.', 'New version ready.')}</span><button type="button" onclick={pasang.pakaiVersiBaru}>{t('Pakai sekarang', 'Update now')}</button></p>
 {/if}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -197,20 +198,22 @@
     {#if !kasir.hasilCari.length}
       <div class="kosong">
         {#if teksCari}
-          <p class="kelompok">Nggak ada “{teksCari}”.</p>
+          <p class="kelompok">{t(`Nggak ada “${teksCari}”.`, `No “${teksCari}” found.`)}</p>
           <p class="redup">
-            {bolehTambah ? 'Cek ejaannya, atau tambah sebagai barang baru biar bisa langsung dijual.' : 'Cek ejaannya, atau minta pemilik tambahkan.'}
+            {bolehTambah
+              ? t('Cek ejaannya, atau tambah sebagai barang baru biar bisa langsung dijual.', 'Check the spelling, or add it as a new item and sell it right away.')
+              : t('Cek ejaannya, atau minta pemilik tambah barang ini.', 'Check the spelling, or ask the owner to add it.')}
           </p>
         {:else if data.urut.length}
-          <p class="kelompok">Belum ada barang di {data.kategorinya(kasir.kategori)}.</p>
-          <p class="redup">Kategori barang bisa diganti kapan aja di layar Barang.</p>
+          <p class="kelompok">{t(`Belum ada barang di ${data.kategorinya(kasir.kategori)}.`, `No items in ${data.kategorinya(kasir.kategori)} yet.`)}</p>
+          <p class="redup">{t('Kategori barang bisa diganti kapan aja di layar Barang.', "You can change an item's category anytime on the Items screen.")}</p>
         {:else}
-          <p class="kelompok">Belum ada barang.</p>
-          <p class="redup">{bolehTambah ? 'Tambah satu, lalu langsung bisa dijual dari sini.' : 'Minta pemilik tambah barang dulu.'}</p>
+          <p class="kelompok">{t('Belum ada barang.', 'No items yet.')}</p>
+          <p class="redup">{bolehTambah ? t('Tambah satu, lalu langsung bisa dijual dari sini.', 'Add one, then sell it right from here.') : t('Minta pemilik tambah barang dulu.', 'Ask the owner to add items first.')}</p>
         {/if}
         {#if bolehTambah}
           <Tombol ikon="plus" onklik={() => kasir.bukaBarang({ nama: teksCari || undefined })}>
-            {teksCari ? 'Tambah barang ini' : data.urut.length ? 'Tambah barang' : 'Tambah barang pertama'}
+            {teksCari ? t('Tambah barang ini', 'Add this item') : data.urut.length ? t('Tambah barang', 'Add item') : t('Tambah barang pertama', 'Add first item')}
           </Tombol>
         {/if}
       </div>

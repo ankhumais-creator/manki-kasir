@@ -1,3 +1,4 @@
+import { t } from '../inti/bahasa.ts'
 import { NAMA_TABEL, type Dokumen, type JenisDokumen, type NamaTabel, type SembarangDokumen, type Tabel } from '../inti/jenis.ts'
 import { kaitDokumen, skuDokumen } from '../inti/dokumen.ts'
 import { Buku, butuh, terapkan, VERSI_TABEL } from '../inti/proyeksi.ts'
@@ -29,7 +30,7 @@ const janji = <T>(r: IDBRequest<T>) =>
 const tuntas = (tx: IDBTransaction) =>
   new Promise<void>((ya, tidak) => {
     tx.oncomplete = () => ya()
-    tx.onabort = () => tidak(tx.error ?? new Error('Penyimpanan dibatalkan'))
+    tx.onabort = () => tidak(tx.error ?? new Error(t('Proses simpan dibatalkan', 'Saving was canceled')))
   })
 /** Semua kunci yang diawali teks ini. */
 const awalan = (teks: string) => IDBKeyRange.bound(teks, teks + '￿')

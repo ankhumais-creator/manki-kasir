@@ -32,10 +32,6 @@ import java.util.concurrent.Executors
 /** Galat yang pesannya sudah siap dibaca pengguna. */
 class GalatAsli(pesan: String, sebab: Throwable? = null) : Exception(pesan, sebab)
 
-private const val GALAT_UMUM = "Terjadi kesalahan di perangkat ini. Coba lagi."
-private const val PENUH = "Penyimpanan perangkat ini penuh. Hapus foto atau aplikasi yang nggak dipakai, lalu coba lagi."
-private const val IZIN_BLUETOOTH = "Izinkan akses Bluetooth (Perangkat di sekitar) buat Manki, lalu coba lagi."
-
 class Jembatan(private val utama: Utama, pemuat: WebViewAssetLoader) : WebViewCompat.WebMessageListener {
     private val antreCetak = Executors.newSingleThreadExecutor()
     private val antreBerkas = Executors.newSingleThreadExecutor()
@@ -61,10 +57,10 @@ class Jembatan(private val utama: Utama, pemuat: WebViewAssetLoader) : WebViewCo
             } catch (e: GalatAsli) {
                 salah(e.message!!)
             } catch (e: Throwable) {
-                if ((e.cause as? ErrnoException)?.errno == OsConstants.ENOSPC) return salah(PENUH)
+                if ((e.cause as? ErrnoException)?.errno == OsConstants.ENOSPC) return salah(utama.getString(R.string.penuh))
                 // Pesan galatnya tidak dicatat: bisa memuat potongan isi struk atau berkas.
                 Log.e("Manki", "$aksi: ${e.javaClass.name}\n${e.stackTrace.take(8).joinToString("\n")}")
-                salah(GALAT_UMUM)
+                salah(utama.getString(R.string.galat_umum))
             }
         }
 
@@ -131,7 +127,7 @@ class Jembatan(private val utama: Utama, pemuat: WebViewAssetLoader) : WebViewCo
                 balas.hasil()
             }
             "layarKedua" -> balas.hasil(JSONObject().put("ada", layarKedua.atur(p.getBoolean("buka"))))
-            else -> balas.salah("Aplikasi Manki di perangkat ini belum mendukung itu. Perbarui aplikasinya.")
+            else -> balas.salah(utama.getString(R.string.belum_bisa))
         }
     }
 
@@ -152,22 +148,22 @@ class Jembatan(private val utama: Utama, pemuat: WebViewAssetLoader) : WebViewCo
             "bluetooth" -> {
                 val nyalakan = { boleh: Boolean ->
                     balas.coba {
-                        if (!boleh) throw GalatAsli(IZIN_BLUETOOTH)
+                        if (!boleh) throw GalatAsli(utama.getString(R.string.izin_bluetooth))
                         val adaptor = pencetak.adaptor()
                         if (adaptor.isEnabled) {
                             lanjut()
                         } else {
                             val terbuka = utama.untukHasil(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) { _, _ ->
-                                if (adaptor.isEnabled) lanjut() else balas.salah(BLUETOOTH_MATI)
+                                if (adaptor.isEnabled) lanjut() else balas.salah(utama.getString(R.string.bluetooth_mati))
                             }
-                            if (!terbuka) balas.salah(BLUETOOTH_MATI)
+                            if (!terbuka) balas.salah(utama.getString(R.string.bluetooth_mati))
                         }
                     }
                 }
                 if (Build.VERSION.SDK_INT >= 31) utama.izin(Manifest.permission.BLUETOOTH_CONNECT, nyalakan) else nyalakan(true)
             }
             "usb" -> if (alamat == null) lanjut() else pencetak.izinUsb(alamat) { boleh ->
-                if (boleh) lanjut() else balas.salah("Izinkan Manki pakai printer USB-nya, lalu coba lagi.")
+                if (boleh) lanjut() else balas.salah(utama.getString(R.string.izin_usb))
             }
             "lan" -> lanjut()
             else -> throw IllegalArgumentException("jalur")
@@ -185,7 +181,7 @@ class Jembatan(private val utama: Utama, pemuat: WebViewAssetLoader) : WebViewCo
                     }
                 }
                 if (Build.VERSION.SDK_INT >= 29) simpan() else utama.izin(Manifest.permission.WRITE_EXTERNAL_STORAGE) {
-                    if (it) simpan() else balas.salah("Izinkan Manki menyimpan berkas, lalu coba lagi.")
+                    if (it) simpan() else balas.salah(utama.getString(R.string.izin_berkas))
                 }
             }
             "bagikan" -> antreBerkas.execute {

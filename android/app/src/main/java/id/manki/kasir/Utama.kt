@@ -5,8 +5,10 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -36,6 +38,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import java.io.File
+import java.util.Locale
+import java.util.TimeZone
 
 private val SKEMA_LUAR = setOf("https", "tel", "mailto", "whatsapp")
 
@@ -71,7 +75,17 @@ class Klien(private val pemuat: WebViewAssetLoader, private val utama: Utama) : 
     }
 }
 
+private val ZONA_ID = setOf("Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar", "Asia/Ujung_Pandang", "Asia/Jayapura")
+
 class Utama : Activity() {
+    // Aturannya sama dengan src/inti/bahasa.ts: bahasa HP atau zona waktu Indonesia. Cuma bahasanya yang ditimpa, mode gelap tetap ikut HP.
+    override fun attachBaseContext(dasar: Context) {
+        val bahasa = dasar.resources.configuration.locales
+        val indonesia = TimeZone.getDefault().id in ZONA_ID || (0 until bahasa.size()).any { bahasa[it].toLanguageTag().startsWith("id") }
+        val baru = Configuration().apply { fontScale = 0f; setLocale(Locale.forLanguageTag(if (indonesia) "id" else "en")) }
+        super.attachBaseContext(dasar.createConfigurationContext(baru))
+    }
+
     private var web: WebView? = null
     private lateinit var wadah: FrameLayout
     private var jembatan: Jembatan? = null
@@ -154,7 +168,7 @@ class Utama : Activity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, alamat))
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "Nggak ada aplikasi yang bisa membukanya. Pasang dulu aplikasinya.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.tanpa_aplikasi, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -166,13 +180,13 @@ class Utama : Activity() {
             setPadding(tepi, tepi, tepi, tepi)
         }
         kolom.addView(TextView(this).apply {
-            text = "Perbarui Android System WebView dulu, lalu buka Manki lagi."
+            setText(R.string.perbarui_webview)
             textSize = 18f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
         })
         kolom.addView(Button(this).apply {
-            text = "Buka Play Store"
+            setText(R.string.buka_play)
             setOnClickListener { bukaLuar(Uri.parse("https://play.google.com/store/apps/details?id=$paket")) }
         })
         wadah.addView(kolom)

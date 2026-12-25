@@ -8,7 +8,8 @@
   import Kosong from '../../komponen/Kosong.svelte'
   import Maya from '../../komponen/Maya.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
-  import { jumlah } from '../../inti/uang.ts'
+  import { t } from '../../inti/bahasa.ts'
+  import { denganSatuan } from '../../inti/uang.ts'
   import { bunyi } from '../../perangkat/pindai.ts'
   import { cukupUntuk } from '../barang/resep.ts'
   import BarisSku from './BarisSku.svelte'
@@ -29,7 +30,8 @@
   const daftar = $derived((cari.trim() ? cariSku(cari, barang) : barang.flatMap(semuaSku)).filter(bisa))
   function ket(s: Sku) {
     const n = cukupUntuk(resepnya(s.barang, s.varian?.id)!)
-    return n === Infinity ? undefined : n ? `bahan cukup buat ${jumlah(n * 1000)} ${s.barang.satuan}` : 'bahannya kurang'
+    if (n === Infinity) return
+    return n ? t(`bahan cukup buat ${denganSatuan(n * 1000, s.barang.satuan)}`, `enough for ${denganSatuan(n * 1000, s.barang.satuan)}`) : t('bahannya kurang', 'not enough ingredients')
   }
 
   function scan(kode: string): string {
@@ -37,13 +39,13 @@
     bunyi(kena.length > 0)
     if (kena.length === 1) {
       terpilih = kena[0]
-      return `${kena[0].nama} dibuka. Tutup kamera buat mengisinya.`
+      return t(`${kena[0].nama} dibuka. Tutup kamera buat mengisinya.`, `${kena[0].nama} is open. Close the camera to fill it in.`)
     }
     if (kena.length) {
       cari = kena[0].barang.nama
-      return `${kena[0].barang.nama} punya beberapa varian. Tutup kamera, lalu pilih variannya.`
+      return t(`${kena[0].barang.nama} punya beberapa varian. Tutup kamera, lalu pilih variannya.`, `${kena[0].barang.nama} has several variants. Close the camera, then pick one.`)
     }
-    const teks = `${kode} bukan barang yang dibuat dari resep`
+    const teks = t(`${kode} bukan barang yang dibuat dari resep`, `${kode} isn't an item made from a recipe`)
     kasir.kabari(teks)
     return teks
   }
@@ -58,7 +60,7 @@
 {#snippet kiri()}
   {@render atas()}
   {#if barang.length}
-    <CariScan bind:nilai={cari} label="Cari yang mau dibuat" onenter={() => daftar[0] && (terpilih = daftar[0])} {scan} />
+    <CariScan bind:nilai={cari} label={t('Cari yang mau dibuat', 'Search items to make')} onenter={() => daftar[0] && (terpilih = daftar[0])} {scan} />
   {/if}
   <div class="gulir" bind:this={wadah}>
     {#if daftar.length}
@@ -66,14 +68,14 @@
         {#snippet satu(s)}<BarisSku {s} ket={ket(s)} terpilih={terpilih?.sku === s.sku} onpilih={() => (terpilih = s)} />{/snippet}
       </Maya>
     {:else if cari.trim()}
-      <div class="kosong"><Kosong judul="Nggak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Lihat semua</Tombol></Kosong></div>
+      <div class="kosong"><Kosong judul={t(`Nggak ada “${cari.trim()}”`, `No match for “${cari.trim()}”`)}><Tombol onklik={() => (cari = '')}>{t('Lihat semua', 'Show all')}</Tombol></Kosong></div>
     {:else}
       <div class="kosong">
         <Kosong
-          judul="Belum ada barang yang dibuat dulu"
-          ket="Isi resep di barangnya dan nyalakan hitung stoknya, lalu catat di sini tiap kali bikin. Yang baru dibuat waktu dipesan nggak perlu dicatat."
+          judul={t('Belum ada barang yang dibikin buat stok', 'Nothing to make ahead yet')}
+          ket={t('Isi resep di barangnya dan nyalakan hitung stoknya, lalu catat di sini tiap kali bikin. Yang baru dibuat waktu dipesan nggak perlu dicatat.', "Add a recipe to an item and turn on Track stock, then log each batch here. Made-to-order items don't need logging.")}
         >
-          <Tombol onklik={() => kasir.pindah('barang')}>Buka daftar barang</Tombol>
+          <Tombol onklik={() => kasir.pindah('barang')}>{t('Buka daftar barang', 'Open Items')}</Tombol>
         </Kosong>
       </div>
     {/if}

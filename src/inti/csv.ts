@@ -1,4 +1,5 @@
 /** Impor barang dari berkas CSV/tempelan spreadsheet, dan ekspor CSV yang dibuka rapi di Excel. */
+import { t } from './bahasa.ts'
 import type { Seribu } from './jenis.ts'
 
 /** Nomor baris asli di berkas, karena baris kosong dibuang. */
@@ -79,7 +80,7 @@ const SINONIM: Record<KolomImpor, string[]> = {
   satuan: ['satuan', 'unit', 'uom'],
   kategori: ['kategori', 'category', 'jenis', 'golongan', 'kelompok'],
   isi: ['isi', 'kemasan', 'ukuran', 'size'],
-  batasStok: ['batas stok', 'stok minimum', 'stok minimal', 'minimal stok', 'min stok', 'min stock', 'minimum stock', 'batasstok'],
+  batasStok: ['batas stok', 'stok minimum', 'stok minimal', 'minimal stok', 'min stok', 'min stock', 'minimum stock', 'low stock', 'batasstok'],
 }
 
 export function tebakKolom(judul: string[]): Partial<Record<KolomImpor, number>> {
@@ -124,26 +125,26 @@ export function susunImpor(
     }
     const sebab: string[] = []
     const nama = sel('nama')
-    if (!nama) sebab.push('Nama kosong')
-    else if (nama.length > 80) sebab.push('Nama lebih dari 80 huruf')
+    if (!nama) sebab.push(t('Nama kosong', 'Name is empty'))
+    else if (nama.length > 80) sebab.push(t('Nama lebih dari 80 huruf', 'Name is over 80 characters'))
 
     const angka = (k: KolomImpor, baca: (t: string) => number | null, label: string) => {
       const teks = sel(k)
       if (!teks) return undefined
       const n = baca(teks)
-      if (n === null) sebab.push(`${label} "${teks}" bukan angka`)
+      if (n === null) sebab.push(t(`${label} "${teks}" bukan angka`, `${label} "${teks}" is not a number`))
       return n ?? undefined
     }
-    const item: BarisImpor = { nama, harga: angka('harga', bacaUang, 'Harga') ?? 0, barcode: [] }
-    const modal = angka('modal', bacaUang, 'Modal')
-    const stok = angka('stok', bacaBanyak, 'Stok')
-    const batasStok = angka('batasStok', bacaBanyak, 'Batas stok')
+    const item: BarisImpor = { nama, harga: angka('harga', bacaUang, t('Harga', 'Price')) ?? 0, barcode: [] }
+    const modal = angka('modal', bacaUang, t('Modal', 'Cost'))
+    const stok = angka('stok', bacaBanyak, t('Stok', 'Stock'))
+    const batasStok = angka('batasStok', bacaBanyak, t('Batas stok', 'Low stock'))
 
     const kode = sel('barcode')
-    if (/\d([.,]\d+)?e\+\d+/i.test(kode)) sebab.push('Barcode rusak oleh Excel, ubah kolomnya jadi Teks')
+    if (/\d([.,]\d+)?e\+\d+/i.test(kode)) sebab.push(t('Barcode rusak di Excel, ubah kolomnya jadi Teks', 'Excel broke the barcode. Set that column to Text'))
     else item.barcode = [...new Set(kode.split(/[;|,]/).map((k) => k.trim()).filter(Boolean))]
     for (const k of item.barcode)
-      if (terpakai.has(k)) sebab.push(`Barcode ${k} sudah dipakai di baris ${terpakai.get(k)}`)
+      if (terpakai.has(k)) sebab.push(t(`Barcode ${k} sudah dipakai di baris ${terpakai.get(k)}`, `Barcode ${k} is already used on row ${terpakai.get(k)}`))
 
     if (sebab.length) return void salah.push(...sebab.map((s) => ({ baris: nomor, sebab: s })))
     for (const k of item.barcode) terpakai.set(k, nomor)

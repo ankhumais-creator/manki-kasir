@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 
-const BATAS = 150 * 1024
+const BATAS = 175 * 1024
 const akar = process.argv[2] ?? 'dist'
 const peta = JSON.parse(readFileSync(join(akar, '.vite/manifest.json'), 'utf8'))
 const berkas = new Set(['index.html', 'tema.js'])

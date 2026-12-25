@@ -4,6 +4,7 @@
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import Tombol from '../../komponen/Tombol.svelte'
   import { bukaPengaturan, type IdBagian } from './buka.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
 
   /**
    * Isian satu bagian. Tombol Simpan muncul begitu ada yang berubah, dan Enter juga menyimpan.
@@ -35,7 +36,7 @@
       const ini = tulisan
       await simpan()
       tersimpan = ini
-      kasir.kabari('Tersimpan')
+      kasir.kabari(t('Tersimpan', 'Saved'))
     } catch (e) {
       salah = pesanSalah(e)
     } finally {
@@ -46,18 +47,18 @@
   onDestroy(() => {
     if (!kotor || tulisan === tersimpan) return
     const sisa = JSON.parse(tulisan)
-    kasir.kabari('Perubahan tadi belum disimpan', () => (typeof bagian === 'string' ? bukaPengaturan(bagian, sisa) : bagian(sisa)))
+    kasir.kabari(t('Perubahan tadi belum disimpan', "Your changes weren't saved"), () => (typeof bagian === 'string' ? bukaPengaturan(bagian, sisa) : bagian(sisa)))
   })
 </script>
 
 <form onsubmit={kirim} novalidate>
   <div class="kolom">{@render children()}</div>
   <!-- Supaya Enter di isian mana pun ikut menyimpan. -->
-  <button type="submit" hidden>Simpan</button>
+  <button type="submit" hidden>{t('Simpan', 'Save')}</button>
   {#if kotor || salah}
     <div class="kaki">
       {#if salah}<p role="alert">{salah}</p>{/if}
-      <Tombol ragam="aksi" besar nonaktif={sibuk || !kotor} onklik={() => kirim()}>Simpan</Tombol>
+      <Tombol ragam="aksi" besar nonaktif={sibuk || !kotor} onklik={() => kirim()}>{t('Simpan', 'Save')}</Tombol>
     </div>
   {/if}
 </form>

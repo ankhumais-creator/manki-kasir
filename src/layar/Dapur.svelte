@@ -3,6 +3,7 @@
   import { data } from '../aplikasi/data.svelte.ts'
   import { kasir } from '../aplikasi/kasir.svelte.ts'
   import { antreDapur, semuaStasiun, tandaiSiap, type TiketDapur } from '../aplikasi/usaha.ts'
+  import { t } from '../inti/bahasa.ts'
   import { jumlah } from '../inti/uang.ts'
   import Ikon from '../komponen/Ikon.svelte'
   import Kata from '../komponen/Kata.svelte'
@@ -62,7 +63,7 @@
     const kunci = [...x.baris.filter((b) => !b.dapur!.siap), ...x.batal].map((b) => b.kunci)
     void kerja.jalankan(async () => {
       await tandaiSiap(x.pesanan, kunci)
-      kasir.kabari(`${x.judul} siap`, () => void kerja.jalankan(() => tandaiSiap(data.pesanan.get(x.pesanan.id) ?? x.pesanan, kunci, false)))
+      kasir.kabari(t(`${x.judul} siap`, `${x.judul} is ready`), () => void kerja.jalankan(() => tandaiSiap(data.pesanan.get(x.pesanan.id) ?? x.pesanan, kunci, false)))
     })
   }
 </script>
@@ -70,11 +71,11 @@
 <div class="dapur">
   <Kepala />
   {#if tempat.length > 1}
-    <div class="tempat"><Kata pilihan={[{ id: '', teks: 'Semua' }, ...tempat.map((t) => ({ id: t, teks: t }))]} nilai={tempat.includes(stasiun) ? stasiun : ''} onpilih={pilih} label="Tempat" peran="pilihan" rapat /></div>
+    <div class="tempat"><Kata pilihan={[{ id: '', teks: t('Semua', 'All') }, ...tempat.map((t) => ({ id: t, teks: t }))]} nilai={tempat.includes(stasiun) ? stasiun : ''} onpilih={pilih} label={t('Tempat', 'Station')} peran="pilihan" rapat /></div>
   {/if}
   <div class="isi gulir">
     {#if antre.length}
-      <p class="ringkas redup angka">{antre.length} pesanan, {menunggu} yang harus dibuat</p>
+      <p class="ringkas redup angka">{t(`${antre.length} pesanan, ${menunggu} harus dibuat`, `${antre.length} ${antre.length === 1 ? 'order' : 'orders'}, ${menunggu} to make`)}</p>
       <div class="antre">
         {#each antre as x (x.pesanan.id)}
           <article>
@@ -84,7 +85,7 @@
             </header>
             <ul>
               {#each x.batal as b (b.kunci)}
-                <li><button type="button" class="batal" onclick={() => tandai(x, [b.kunci], true)}><span>Batal: {b.ket ?? 'pesanan ini'}</span><small>Ketuk kalau sudah dilihat</small></button></li>
+                <li><button type="button" class="batal" onclick={() => tandai(x, [b.kunci], true)}><span>{t(`Batal: ${b.ket ?? 'pesanan ini'}`, `Canceled: ${b.ket ?? 'this order'}`)}</span><small>{t('Ketuk kalau sudah dilihat', 'Tap once seen')}</small></button></li>
               {/each}
               {#each x.baris as b (b.kunci)}
                 {const siap = $derived(!!b.dapur!.siap)}
@@ -93,7 +94,7 @@
                     <b class="banyak angka">{jumlah(b.jumlah)}</b>
                     <span class="nama">
                       <b>{b.nama}</b>
-                      {#if b.dapur!.semula && b.dapur!.semula !== b.jumlah}<small class="ubah">tadinya {jumlah(b.dapur!.semula)}</small>{/if}
+                      {#if b.dapur!.semula && b.dapur!.semula !== b.jumlah}<small class="ubah">{t(`tadinya ${jumlah(b.dapur!.semula)}`, `was ${jumlah(b.dapur!.semula)}`)}</small>{/if}
                       {#if b.pilihan.length}<span>{b.pilihan.join(', ')}</span>{/if}
                       {#if b.catatan}<span class="catatan">{b.catatan}</span>{/if}
                     </span>
@@ -103,12 +104,12 @@
               {/each}
             </ul>
             {#if x.pesanan.catatan}<p class="catatan pesan">{x.pesanan.catatan}</p>{/if}
-            <button type="button" class="semua" disabled={kerja.sibuk} onclick={() => semuaSiap(x)}>Semua siap</button>
+            <button type="button" class="semua" disabled={kerja.sibuk} onclick={() => semuaSiap(x)}>{t('Semua siap', 'All ready')}</button>
           </article>
         {/each}
       </div>
     {:else}
-      <Kosong judul="Nggak ada yang harus dibuat" ket="Pesanan baru muncul di sini dan berbunyi sendiri. Layarnya tetap menyala." />
+      <Kosong judul={t('Nggak ada yang harus dibuat', 'Nothing to make')} ket={t('Pesanan baru muncul di sini dan langsung bunyi. Layarnya tetap menyala.', 'New orders show up here with a sound. The screen stays on.')} />
     {/if}
   </div>
 </div>

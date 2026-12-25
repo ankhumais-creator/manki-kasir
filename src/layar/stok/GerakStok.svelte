@@ -3,9 +3,10 @@
   import { data } from '../../aplikasi/data.svelte.ts'
   import Tombol from '../../komponen/Tombol.svelte'
   import * as db from '../../data/db.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Barang } from '../../inti/jenis.ts'
   import { boleh } from '../../inti/izin.ts'
-  import { jumlah } from '../../inti/uang.ts'
+  import { denganSatuan } from '../../inti/uang.ts'
   import BarisGerak from './BarisGerak.svelte'
   import { uraiGerak, type Gerak } from './gerak.ts'
   import { semuaSku, skunya } from './sku.ts'
@@ -35,16 +36,16 @@
   })
 </script>
 
-<p class="redup">Stok sekarang {jumlah(data.jumlahStok(barang) ?? 0)} {barang.satuan}.</p>
+<p class="redup">{t(`Stok sekarang ${denganSatuan(data.jumlahStok(barang) ?? 0, barang.satuan)}.`, `Current stock: ${denganSatuan(data.jumlahStok(barang) ?? 0, barang.satuan)}.`)}</p>
 {#if isi?.length}
   <ul>
     {#each isi as g (g.kunci)}
       <li><BarisGerak g={barang.varian?.length ? { ...g, ket: [skunya(g.sku)?.varian?.nama, g.ket].filter(Boolean).join(', ') } : g} /></li>
     {/each}
   </ul>
-  {#if masihAda}<Tombol onklik={() => (maks += SEKALI)}>Muat yang lebih lama</Tombol>{/if}
+  {#if masihAda}<Tombol onklik={() => (maks += SEKALI)}>{t('Muat yang lebih lama', 'Load older')}</Tombol>{/if}
 {:else if isi}
-  <p>Belum ada pergerakan. Begitu barangnya masuk, terjual, atau dihitung, catatannya muncul di sini.</p>
+  <p>{t('Belum ada pergerakan. Begitu barangnya masuk, terjual, atau dihitung, catatannya muncul di sini.', 'No movement yet. Records show up once this item is received, sold, or counted.')}</p>
 {/if}
 
 <style>

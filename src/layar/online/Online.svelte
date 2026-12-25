@@ -4,6 +4,7 @@
   import { tahanMundur } from '../../aplikasi/kembali.ts'
   import { kodeDariAlamat, online, type PerangkatToko } from '../../aplikasi/online.svelte.ts'
   import { daftarCabang } from '../../aplikasi/aksi.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { kapan, tanggal, tulisTanggal } from '../../inti/jam.ts'
   import { angka } from '../../inti/uang.ts'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -27,7 +28,7 @@
   if (location.hash.startsWith('#sambung=')) {
     // Dibuka dari QR "Tambah perangkat"; kodenya diambil lembar Gabung.
     if (!data.lokal.online) gabung = 'kode'
-    else kodeDariAlamat(), kasir.kabari(`Perangkat ini sudah tersambung ke ${data.setelan.nama}`)
+    else kodeDariAlamat(), kasir.kabari(t(`Perangkat ini sudah tersambung ke ${data.setelan.nama}`, `This device is already connected to ${data.setelan.nama}`))
   }
 
   let semua = $state.raw<PerangkatToko[] | null>(null)
@@ -49,7 +50,11 @@
     return sisa > 0 && sisa <= 7 * 86_400_000
   })
   const urut = $derived([...(semua ?? [])].sort((a, b) => Number(b.id === data.lokal.perangkat) - Number(a.id === data.lokal.perangkat) || b.terakhir - a.terakhir))
-  const aktif = (p: PerangkatToko) => (p.tersambung ? 'aktif sekarang' : `terakhir aktif ${kapan(tanggal(p.terakhir), tanggal(data.kini()))}`)
+  const aktif = (p: PerangkatToko) => {
+    if (p.tersambung) return t('aktif sekarang', 'active now')
+    const lalu = kapan(tanggal(p.terakhir), tanggal(data.kini()))
+    return t(`terakhir aktif ${lalu}`, `last active ${lalu}`)
+  }
 
   /** Yang sedang dibuka di dalam bagian ini: satu perangkat, atau isian password. */
   let dalam = $state.raw<PerangkatToko | 'sandi' | null>(null)
@@ -60,17 +65,21 @@
 
   let tanya = $state<'tambah' | 'keluar' | 'hapus' | null>(null)
   let sandi = $state('')
-  const belum = $derived(online.menunggu ? ` ${angka(online.menunggu)} catatan di sini belum terkirim, jadi nggak muncul di sana.` : '')
+  const belum = $derived(
+    online.menunggu
+      ? t(` ${angka(online.menunggu)} catatan di sini belum dikirim, jadi nggak muncul di sana.`, ` ${angka(online.menunggu)} ${online.menunggu === 1 ? "record here hasn't been sent yet, so it won't" : "records here haven't been sent yet, so they won't"} show up there.`)
+      : '',
+  )
   async function keluar() {
     await online.keluar()
     tanya = null
-    kasir.kabari('Perangkat ini nggak online lagi')
+    kasir.kabari(t('Perangkat ini nggak online lagi', 'This device is no longer online'))
   }
   async function hapus() {
     await online.hapusDariServer(sandi)
     tanya = null
     sandi = ''
-    kasir.kabari('Toko sudah dihapus dari server')
+    kasir.kabari(t('Toko sudah dihapus dari server', 'Shop deleted from the server'))
   }
 </script>
 
@@ -88,14 +97,21 @@
     <p class="besar">{sinkron?.judul}</p>
     {#if sinkron?.ket}<p class="redup">{sinkron.ket}</p>{/if}
     {#if online.ditolak}
-      <p class="salah">{angka(online.ditolak)} catatan nggak diterima server. Catatannya tetap aman di perangkat ini. Buat cadangan, lalu kabari pembuat Manki.</p>
+      <p class="salah">
+        {t(
+          `${angka(online.ditolak)} catatan nggak diterima server. Catatannya tetap aman di perangkat ini. Buat cadangan, lalu kabari pembuat Manki.`,
+          online.ditolak === 1
+            ? "The server didn't accept 1 record. It's still safe on this device. Make a backup, then let Manki's developer know."
+            : `The server didn't accept ${angka(online.ditolak)} records. They're still safe on this device. Make a backup, then let Manki's developer know.`,
+        )}
+      </p>
     {/if}
   </section>
 
   {#if online.utama}
     <section>
-      <h3>Perangkat</h3>
-      {#if salah}<p class="redup">{semua ? 'Daftar ini mungkin sudah berubah.' : salah}</p>{/if}
+      <h3>{t('Perangkat', 'Devices')}</h3>
+      {#if salah}<p class="redup">{semua ? t('Daftar ini mungkin sudah berubah.', 'This list may be out of date.') : salah}</p>{/if}
       {#if urut.length}
         <ul>
           {#each urut as p (p.id)}
@@ -104,7 +120,7 @@
                 <span>
                   <b class="potong">{p.nama}</b>
                   <span class="redup">
-                    {[p.id === data.lokal.perangkat ? 'perangkat ini' : aktif(p), data.setelan.cabang.length > 1 && daftarCabang().find((c) => c.id === p.cabang)?.nama, p.tingkat === 'utama' && 'utama'].filter(Boolean).join(', ')}
+                    {[p.id === data.lokal.perangkat ? t('perangkat ini', 'this device') : aktif(p), data.setelan.cabang.length > 1 && daftarCabang().find((c) => c.id === p.cabang)?.nama, p.tingkat === 'utama' && t('utama', 'main')].filter(Boolean).join(', ')}
                   </span>
                 </span>
                 <Ikon nama="caret-right" ukuran={16} />
@@ -113,27 +129,27 @@
           {/each}
         </ul>
       {/if}
-      <Tombol ikon="device-mobile" onklik={() => (tanya = 'tambah')}>Tambah perangkat</Tombol>
+      <Tombol ikon="device-mobile" onklik={() => (tanya = 'tambah')}>{t('Tambah perangkat', 'Add device')}</Tombol>
     </section>
     <section>
-      <h3>Akun</h3>
+      <h3>{t('Akun', 'Account')}</h3>
       <p class="redup login">{data.lokal.online?.login}</p>
       {#if hampir}
-        <p class="salah">Langganan berakhir {batas}. Perpanjang lewat support@kodokapp.com.</p>
+        <p class="salah">{t(`Langganan berakhir ${batas}. Perpanjang lewat support@kodokapp.com.`, `Subscription ends ${batas}. Renew at support@kodokapp.com.`)}</p>
       {:else if batas}
-        <p class="redup">Langganan sampai {batas}.</p>
+        <p class="redup">{t(`Langganan sampai ${batas}.`, `Subscribed until ${batas}.`)}</p>
       {/if}
-      <Tombol ikon="key" onklik={() => (dalam = 'sandi')}>Ganti kata sandi</Tombol>
+      <Tombol ikon="key" onklik={() => (dalam = 'sandi')}>{t('Ganti kata sandi', 'Change password')}</Tombol>
       <div class="akhir">
-        <Tombol ragam="bahaya" onklik={() => (tanya = 'keluar')}>Keluarkan perangkat ini</Tombol>
-        <Tombol ragam="bahaya" onklik={() => (tanya = 'hapus')}>Hapus toko dari server</Tombol>
+        <Tombol ragam="bahaya" onklik={() => (tanya = 'keluar')}>{t('Keluarkan perangkat ini', 'Remove this device')}</Tombol>
+        <Tombol ragam="bahaya" onklik={() => (tanya = 'hapus')}>{t('Hapus toko dari server', 'Delete shop from server')}</Tombol>
       </div>
     </section>
   {:else}
     <section>
-      <p class="redup">Perangkat lain dan akun toko diatur dari perangkat utama pemilik.</p>
-      <Tombol ikon="key" onklik={() => (gabung = 'masuk')}>Masuk sebagai pemilik</Tombol>
-      <div class="akhir"><Tombol ragam="bahaya" onklik={() => (tanya = 'keluar')}>Keluarkan perangkat ini</Tombol></div>
+      <p class="redup">{t('Perangkat lain dan akun toko diatur dari perangkat utama pemilik.', "Other devices and the shop account are managed from the owner's main device.")}</p>
+      <Tombol ikon="key" onklik={() => (gabung = 'masuk')}>{t('Masuk sebagai pemilik', 'Sign in as owner')}</Tombol>
+      <div class="akhir"><Tombol ragam="bahaya" onklik={() => (tanya = 'keluar')}>{t('Keluarkan perangkat ini', 'Remove this device')}</Tombol></div>
     </section>
   {/if}
 {/if}
@@ -142,13 +158,13 @@
 {#if tanya === 'tambah'}
   <TambahPerangkat ada={semua ?? []} masuk={(d) => (semua = d)} tutup={() => (tanya = null)} />
 {:else if tanya === 'keluar'}
-  <Yakin judul="Keluarkan perangkat ini?" tombol="Keluarkan" jalankan={keluar} tutup={() => (tanya = null)}>
-    <p>Isi toko di sini tetap ada dan bisa dipakai, tapi jalan sendiri: penjualan di sini nggak muncul di perangkat lain, dan sebaliknya.{belum}</p>
+  <Yakin judul={t('Keluarkan perangkat ini?', 'Remove this device?')} tombol={t('Keluarkan', 'Remove')} jalankan={keluar} tutup={() => (tanya = null)}>
+    <p>{t('Isi toko di sini tetap ada dan bisa dipakai, tapi jalan sendiri: penjualan di sini nggak muncul di perangkat lain, dan sebaliknya.', "The shop stays here and still works, but on its own: sales here won't show on other devices, and theirs won't show here.")}{belum}</p>
   </Yakin>
 {:else if tanya === 'hapus'}
-  <Yakin judul="Hapus toko dari server?" tombol="Hapus dari server" nonaktif={!sandi} jalankan={hapus} tutup={() => ((tanya = null), (sandi = ''))}>
-    <p>Akun dan semua catatan {data.setelan.nama} di server dihapus. Isi toko di tiap perangkat tetap ada, tapi jalan sendiri-sendiri dan nggak punya salinan di luar lagi.</p>
-    <Sandi bind:nilai={sandi} ket="Kata sandi akun toko ini." />
+  <Yakin judul={t('Hapus toko dari server?', 'Delete shop from server?')} tombol={t('Hapus dari server', 'Delete from server')} nonaktif={!sandi} jalankan={hapus} tutup={() => ((tanya = null), (sandi = ''))}>
+    <p>{t(`Akun dan semua catatan ${data.setelan.nama} di server dihapus. Isi toko di tiap perangkat tetap ada, tapi jalan sendiri-sendiri dan nggak punya salinan di luar lagi.`, `The account and all records for ${data.setelan.nama} will be deleted from the server. Each device keeps its own copy, but they'll run separately with no copy elsewhere.`)}</p>
+    <Sandi bind:nilai={sandi} ket={t('Kata sandi akun toko ini.', "This shop account's password.")} />
   </Yakin>
 {/if}
 

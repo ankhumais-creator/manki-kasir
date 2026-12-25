@@ -1,6 +1,7 @@
 <script lang="ts">
   import Cari from '../../komponen/Cari.svelte'
   import Ikon from '../../komponen/Ikon.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { adaKamera } from '../../perangkat/kamera.ts'
   import Kamera from '../barang/Kamera.svelte'
 
@@ -17,7 +18,7 @@
 <div class="alat">
   <Cari bind:nilai {label} {onenter} />
   {#if adaKamera()}
-    <button type="button" aria-label="Scan barcode dengan kamera" onclick={() => (kamera = true)}><Ikon nama="camera" ukuran={22} /></button>
+    <button type="button" aria-label={t('Scan barcode dengan kamera', 'Scan barcode with camera')} onclick={() => (kamera = true)}><Ikon nama="camera" ukuran={22} /></button>
   {/if}
 </div>
 {#if kamera}<Kamera tutup={() => (kamera = false)} dapat={scan} />{/if}

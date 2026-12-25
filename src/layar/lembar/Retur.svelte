@@ -2,9 +2,10 @@
   import { retur } from '../../aplikasi/aksi.ts'
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir, NAMA_METODE } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { bagiKembali, hitungRetur } from '../../inti/hitung.ts'
   import type { Dokumen, Metode, StatusJual } from '../../inti/jenis.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { jumlah, rp, denganSatuan } from '../../inti/uang.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Isian from '../../komponen/Isian.svelte'
   import Lembar from '../../komponen/Lembar.svelte'
@@ -22,11 +23,16 @@
   } = $props()
 
   const kerja = new Kerja()
-  const ALASAN = $derived(batal ? ['Salah ketik', 'Pembeli batal', 'Salah cara bayar', 'Lainnya'] : ['Rusak', 'Salah barang', 'Nggak jadi', 'Lainnya'])
+  const LAINNYA = t('Lainnya', 'Other')
+  const ALASAN = $derived(
+    batal
+      ? [t('Salah ketik', 'Typo'), t('Pembeli batal', 'Buyer canceled'), t('Salah cara bayar', 'Wrong payment method'), LAINNYA]
+      : [t('Rusak', 'Damaged'), t('Salah barang', 'Wrong item'), t('Nggak jadi', 'Changed mind'), LAINNYA],
+  )
   let alasan = $state('')
   let lain = $state('')
   let metode = $state<Metode>(data.setelan.metode[0] ?? 'tunai')
-  const tulisan = $derived(alasan === 'Lainnya' ? lain.trim() : alasan)
+  const tulisan = $derived(alasan === LAINNYA ? lain.trim() : alasan)
 
   const sisa = (i: number) => d.isi.baris[i].jumlah - (status?.retur[i] ?? 0)
   // svelte-ignore state_referenced_locally
@@ -57,12 +63,12 @@
       const r = await retur(d, { ambil: $state.snapshot(ambil).filter((a) => a.jumlah), alasan: tulisan, metode, batal })
       if (!r) return
       tutup()
-      kasir.kabari(batal ? `Struk ${d.isi.nomor} dibatalkan` : `Retur ${r.isi.nomor} dicatat`)
+      kasir.kabari(batal ? t(`Struk ${d.isi.nomor} dibatalkan`, `Receipt ${d.isi.nomor} voided`) : t(`Retur ${r.isi.nomor} dicatat`, `Return ${r.isi.nomor} saved`))
     })
   }
 </script>
 
-<Lembar judul="{batal ? 'Batalkan' : 'Retur'} {d.isi.nomor}" {tutup}>
+<Lembar judul={t(`${batal ? 'Batalkan' : 'Retur'} ${d.isi.nomor}`, `${batal ? 'Void' : 'Return'} ${d.isi.nomor}`)} {tutup}>
   {#if !batal}
     <ul>
       {#each d.isi.baris as b, i (i)}
@@ -70,12 +76,12 @@
         <li class={{ habis: !sisa(i) }}>
           <button type="button" class="pokok" disabled={!sisa(i) || !!b.seri} onclick={() => (ambil[i].jumlah = n ? 0 : sisa(i))}>
             <b>{b.nama}</b>
-            <span class="redup angka">{sisa(i) ? `${jumlah(sisa(i))} ${b.satuan}, ${rp(b.total)}` : 'Sudah diretur semua'}</span>
+            <span class="redup angka">{sisa(i) ? `${denganSatuan(sisa(i), b.satuan)}, ${rp(b.total)}` : t('Sudah diretur semua', 'All returned')}</span>
           </button>
           {#if b.seri}
             <div class="nasib">
               <Segmen
-                label="Unit yang kembali"
+                label={t('Unit yang diretur', 'Units to return')}
                 kolom={2}
                 pilihan={b.seri.filter((s) => !kembaliDulu.has(s)).map((s) => ({ id: s, teks: s }))}
                 terpilih={ambil[i].seri!}
@@ -84,16 +90,16 @@
             </div>
           {:else if sisa(i)}
             <span class="ambil">
-              <button type="button" aria-label="Kurangi {b.nama}" disabled={!n} onclick={() => geser(i, -langkah(i))}><Ikon nama="minus" /></button>
+              <button type="button" aria-label={t(`Kurangi ${b.nama}`, `Decrease ${b.nama}`)} disabled={!n} onclick={() => geser(i, -langkah(i))}><Ikon nama="minus" /></button>
               <output class={{ redup: !n }}>{jumlah(n)}</output>
-              <button type="button" aria-label="Tambah {b.nama}" disabled={n === sisa(i)} onclick={() => geser(i, langkah(i))}><Ikon nama="plus" /></button>
+              <button type="button" aria-label={t(`Tambah ${b.nama}`, `Increase ${b.nama}`)} disabled={n === sisa(i)} onclick={() => geser(i, langkah(i))}><Ikon nama="plus" /></button>
             </span>
           {/if}
           {#if n && (b.lacak || b.bahan)}
             <div class="nasib">
               <Segmen
-                label="Barangnya ke mana"
-                pilihan={[{ id: 'rak', teks: 'Kembali ke rak' }, { id: 'rusak', teks: 'Rusak, dibuang' }]}
+                label={t('Barangnya ke mana', 'Where the item goes')}
+                pilihan={[{ id: 'rak', teks: t('Kembali ke rak', 'Back to shelf') }, { id: 'rusak', teks: t('Rusak, dibuang', 'Damaged, discard') }]}
                 terpilih={ambil[i].masukStok ? 'rak' : 'rusak'}
                 onpilih={(x) => (ambil[i].masukStok = x === 'rak')}
               />
@@ -103,29 +109,42 @@
       {/each}
     </ul>
   {:else}
-    <p>Semua barangnya kembali ke stok, dan penjualan ini nggak dihitung lagi. Struknya tetap tersimpan dengan tanda batal.</p>
+    <p>{t('Semua barangnya kembali ke stok, dan penjualan ini nggak dihitung lagi. Struknya tetap tersimpan dengan tanda batal.', 'All items go back to stock and the sale no longer counts. The receipt stays, marked as void.')}</p>
   {/if}
   <section>
-    <h3>Alasannya</h3>
-    <Segmen label="Alasan" kolom={2} pilihan={ALASAN.map((t) => ({ id: t, teks: t }))} terpilih={alasan} onpilih={(t) => (alasan = t)} />
-    {#if alasan === 'Lainnya'}<Isian label="Alasan" tanpaLabel bind:nilai={lain} contoh="Tulis alasannya" maks={60} fokus onenter={simpan} />{/if}
+    <h3>{t('Alasannya', 'Reason')}</h3>
+    <Segmen label={t('Alasan', 'Reason')} kolom={2} pilihan={ALASAN.map((t) => ({ id: t, teks: t }))} terpilih={alasan} onpilih={(t) => (alasan = t)} />
+    {#if alasan === LAINNYA}<Isian label={t('Alasan', 'Reason')} tanpaLabel bind:nilai={lain} contoh={t('Tulis alasannya', 'Enter a reason')} maks={60} fokus onenter={simpan} />{/if}
   </section>
   {#if uang && !(batal && !status?.kali) && data.setelan.metode.length > 1}
     <section>
-      <h3>Uangnya dikembalikan lewat</h3>
-      <Segmen label="Cara balikin uang" pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
+      <h3>{t('Uangnya dikembalikan lewat', 'Refund with')}</h3>
+      <Segmen label={t('Cara balikin uang', 'Refund method')} pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
     </section>
   {/if}
   {#snippet kaki()}
     {#if h.baris.length}
       <dl class="angka">
         {#each kembali as k (k.metode)}
-          <div><dt>{k.metode === 'kasbon' ? 'Utang berkurang' : k.metode === 'poin' ? 'Poin kembali' : `Kembalikan ${NAMA_METODE[k.metode].toLowerCase().replace('qris', 'QRIS')}`}</dt><dd>{rp(k.nilai)}</dd></div>
+          <div>
+            <dt>
+              {k.metode === 'kasbon'
+                ? t('Utang berkurang', 'Off tab')
+                : k.metode === 'poin'
+                  ? t('Poin kembali', 'Points returned')
+                  : t(`Kembalikan ${NAMA_METODE[k.metode].toLowerCase().replace('qris', 'QRIS')}`, `${NAMA_METODE[k.metode]} refund`)}
+            </dt>
+            <dd>{rp(k.nilai)}</dd>
+          </div>
         {/each}
       </dl>
     {/if}
     <Tombol ragam="aksi" besar nonaktif={!siap || kerja.sibuk} onklik={simpan}>
-      {!h.baris.length ? 'Pilih barangnya' : !tulisan ? 'Pilih alasannya' : batal ? 'Batalkan struk' : uang ? `Kembalikan ${rp(uang)}` : 'Simpan retur'}
+      {!h.baris.length
+        ? t('Pilih barangnya', 'Pick items')
+        : !tulisan
+          ? t('Pilih alasannya', 'Pick a reason')
+          : batal ? t('Batalkan struk', 'Void receipt') : uang ? t(`Kembalikan ${rp(uang)}`, `Refund ${rp(uang)}`) : t('Simpan retur', 'Save return')}
     </Tombol>
   {/snippet}
 </Lembar>

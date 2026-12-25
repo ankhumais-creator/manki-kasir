@@ -2,6 +2,7 @@ import type {
   AlasanStok, Barang, Cabang, Dokumen, IsiDokumen, Metode, Pelanggan, Pengguna, Peran, Printer, Seribu, Setelan, Shift, Ubahan,
 } from '../inti/jenis.ts'
 import { bagiKembali, hitungRetur, kunciStok, modalRataRata, poinRetur } from '../inti/hitung.ts'
+import { t } from '../inti/bahasa.ts'
 import { acak, geserTanggal, idBaru } from '../inti/jam.ts'
 import { hashPin } from '../inti/izin.ts'
 import { gabung } from '../inti/laporan.ts'
@@ -45,17 +46,17 @@ export interface BarangContoh {
   foto?: string
 }
 
-export async function mulaiToko(t: {
+export async function mulaiToko(isian: {
   jenis: string; nama: string; alamat?: string; telepon?: string; pemilik?: string; contoh?: BarangContoh[]
 }) {
   const { setelanAwal } = await import('../inti/jenis-toko.ts')
-  const setelan = { ...setelanAwal(t.jenis, t.nama.trim(), idBaru()), alamat: t.alamat?.trim() ?? '', telepon: t.telepon?.trim() ?? '' }
+  const setelan = { ...setelanAwal(isian.jenis, isian.nama.trim(), idBaru()), alamat: isian.alamat?.trim() ?? '', telepon: isian.telepon?.trim() ?? '' }
   const idKategori = (nama: string) => {
     let k = setelan.kategori.find((k) => k.nama === nama)
     if (!k) setelan.kategori.push((k = { id: `k${setelan.kategori.length + 1}`, nama }))
     return k.id
   }
-  const isi = (t.contoh ?? []).map((c) => {
+  const isi = (isian.contoh ?? []).map((c) => {
     const foto = c.foto && idBaru()
     return { ...c, id: idBaru(), idFoto: foto, barang: { ...c.barang, kategori: idKategori(c.barang.kategori), ...(foto && { foto }) } }
   })
@@ -66,7 +67,7 @@ export async function mulaiToko(t: {
   const pemilik = idBaru()
   await data.catatSemua([
     ['setelan', { ubah: setelan }],
-    ['pengguna', { id: pemilik, ubah: { nama: t.pemilik?.trim() || 'Pemilik', peran: 'pemilik' } }],
+    ['pengguna', { id: pemilik, ubah: { nama: isian.pemilik?.trim() || t('Pemilik', 'Owner'), peran: 'pemilik' } }],
     ...(isi.length
       ? ([
           ['barang', { barang: isi.map((c) => ({ id: c.id, ubah: { ...c.barang, ...resep(c) } })) }],
@@ -108,7 +109,7 @@ export async function masuk(id: string, pin = ''): Promise<boolean> {
   return true
 }
 export function kunciLayar() {
-  if (!data.saya?.pin) return kasir.kabari('Buat PIN dulu di Pengaturan, Pengguna.')
+  if (!data.saya?.pin) return kasir.kabari(t('Buat PIN dulu di Pengaturan, Pengguna.', 'Set a PIN first in Settings, Users.'))
   data.saya = null
   data.tahap = 'kunci'
 }
@@ -116,14 +117,14 @@ export function kunciLayar() {
 export async function simpanPengguna(id: string | null, isi: { nama: string; peran: Peran; pinBaru?: string; nonaktif?: boolean }) {
   const lama = data.pengguna.find((p) => p.id === id)
   const nama = isi.nama.trim()
-  if (!nama) throw new Error('Isi nama penggunanya.')
-  if (isi.pinBaru && !/^\d{4,6}$/.test(isi.pinBaru)) throw new Error('PIN harus 4 sampai 6 angka.')
+  if (!nama) throw new Error(t('Isi nama penggunanya.', "Enter the user's name."))
+  if (isi.pinBaru && !/^\d{4,6}$/.test(isi.pinBaru)) throw new Error(t('PIN harus 4 sampai 6 angka.', 'The PIN must be 4 to 6 digits.'))
   // Petugas tidak pernah masuk, jadi tidak perlu PIN dan tidak membuat orang lain perlu PIN.
   const petugas = isi.peran === 'petugas'
   const lain = data.pengguna.filter((p) => p.id !== id && !p.nonaktif && p.peran !== 'petugas')
-  if (!isi.nonaktif && !petugas && lain.length && !lama?.pin && !isi.pinBaru) throw new Error('Isi PIN-nya, biar tiap orang tercatat atas namanya sendiri.')
-  if (!isi.nonaktif && !petugas && lain.some((p) => !p.pin)) throw new Error(`Bikin PIN buat ${lain.find((p) => !p.pin)!.nama} dulu.`)
-  if ((isi.nonaktif || isi.peran !== 'pemilik') && !lain.some((p) => p.peran === 'pemilik')) throw new Error('Harus ada satu pemilik yang aktif.')
+  if (!isi.nonaktif && !petugas && lain.length && !lama?.pin && !isi.pinBaru) throw new Error(t('Isi PIN-nya, biar tiap orang tercatat atas namanya sendiri.', 'Enter a PIN so each person is logged under their own name.'))
+  if (!isi.nonaktif && !petugas && lain.some((p) => !p.pin)) throw new Error(t(`Bikin PIN buat ${lain.find((p) => !p.pin)!.nama} dulu.`, `Set a PIN for ${lain.find((p) => !p.pin)!.nama} first.`))
+  if ((isi.nonaktif || isi.peran !== 'pemilik') && !lain.some((p) => p.peran === 'pemilik')) throw new Error(t('Harus ada satu pemilik yang aktif.', 'Keep at least one active owner.'))
   const garam = acak(16)
   const baru: Partial<Pengguna> = {
     nama, peran: isi.peran,
@@ -149,10 +150,10 @@ export interface IsianBarang {
 export async function simpanBarang(id: string | null, { barang, modal = {}, stok = {}, exp, foto }: IsianBarang, opsi: Opsi = {}): Promise<string> {
   const lama = id ? data.barangnya(id) : undefined
   const idBarang = id ?? idBaru()
-  if (!barang.nama.trim()) throw new Error('Isi nama barangnya.')
+  if (!barang.nama.trim()) throw new Error(t('Isi nama barangnya.', 'Enter the item name.'))
   for (const kode of [barang, ...(barang.varian ?? []), ...(barang.satuanLain ?? [])].flatMap((x) => x.barcode ?? [])) {
     const milik = data.indeks.kodenya(kode)?.barang
-    if (milik && milik.id !== idBarang) throw new Error(`Barcode ${kode} sudah dipakai ${milik.nama}.`)
+    if (milik && milik.id !== idBarang) throw new Error(t(`Barcode ${kode} sudah dipakai ${milik.nama}.`, `Barcode ${kode} is already used by ${milik.nama}.`))
   }
   const isi: IsiDokumen['stok']['baris'] = [...new Set([...Object.keys(modal), ...Object.keys(stok)])].map((v) => ({
     sku: kunciStok(idBarang, v || undefined),
@@ -204,11 +205,11 @@ export async function terimaBarang(
   baris: BarisTerima[], { laci, ...ket }: KetTerima = {}, harga: IsiDokumen['barang']['barang'] = [], opsi: Opsi = {},
 ) {
   const isi = baris.filter((b) => b.jumlah > 0)
-  if (!isi.length) throw new Error('Belum ada barang yang diterima.')
+  if (!isi.length) throw new Error(t('Belum ada barang yang diterima.', 'Add the items you received first.'))
   const nomor = isi.flatMap((b) => b.seri ?? [])
   const dobel = nomor.find((s, i) => nomor.indexOf(s) !== i)
-  if (dobel) throw new Error(`Nomor seri ${dobel} tertulis dua kali.`)
-  for (const s of nomor) if ((await db.ambil('seri', s))?.keadaan === 'ada') throw new Error(`Nomor seri ${s} masih tercatat ada di stok.`)
+  if (dobel) throw new Error(t(`Nomor seri ${dobel} tertulis dua kali.`, `Serial number ${dobel} is entered twice.`))
+  for (const s of nomor) if ((await db.ambil('seri', s))?.keadaan === 'ada') throw new Error(t(`Nomor seri ${s} masih tercatat ada di stok.`, `Serial number ${s} is still in stock.`))
   const kini = new Map<string, { jumlah: Seribu; modal: number }>()
   const terima: IsiDokumen['terima'] = {
     ...ket,
@@ -223,7 +224,7 @@ export async function terimaBarang(
   await data.catatSemua([
     ['terima', terima],
     ...(harga.length ? [['barang', { barang: harga }] satisfies Kejadian] : []),
-    ...(laci ? [['kas', { nilai: -laci, alasan: ket.pemasok ? `Belanja dari ${ket.pemasok}` : 'Belanja barang', kategori: 'belanja', shift: data.shift?.id }] satisfies Kejadian] : []),
+    ...(laci ? [['kas', { nilai: -laci, alasan: ket.pemasok ? t(`Belanja dari ${ket.pemasok}`, `Bought from ${ket.pemasok}`) : t('Belanja barang', 'Stock purchase'), kategori: 'belanja', shift: data.shift?.id }] satisfies Kejadian] : []),
   ], opsi)
 }
 
@@ -241,7 +242,7 @@ export const simpanOpname = (baris: { sku: string; sistem: Seribu; hitung: Serib
 // ---------- pelanggan ----------
 
 export async function simpanPelanggan(id: string | null, isi: Omit<Pelanggan, 'id'>): Promise<string> {
-  if (!isi.nama.trim()) throw new Error('Isi nama pelanggannya.')
+  if (!isi.nama.trim()) throw new Error(t('Isi nama pelanggannya.', "Enter the customer's name."))
   const idPelanggan = id ?? idBaru()
   const ubah = selisih<Pelanggan>(data.pelanggannya(idPelanggan) ?? {}, { ...isi, nama: isi.nama.trim() })
   if (Object.keys(ubah).length) await data.catat('pelanggan', { id: idPelanggan, ubah })
@@ -250,7 +251,7 @@ export async function simpanPelanggan(id: string | null, isi: Omit<Pelanggan, 'i
 
 export async function bayarKasbon(pelanggan: string, nilai: number, metode: Metode) {
   const utang = data.saldo.get(pelanggan)?.utang ?? 0
-  if (nilai <= 0 || nilai > utang) throw new Error('Isi angka sampai sebesar utangnya.')
+  if (nilai <= 0 || nilai > utang) throw new Error(t('Isi nominalnya, maksimal sebesar utangnya.', 'Enter an amount up to what they owe.'))
   return data.catat('kasbon', { pelanggan, nilai, metode, shift: data.shift?.id })
 }
 
@@ -276,7 +277,7 @@ export const catatKas = (nilai: number, alasan: string, kategori?: IdKas, metode
 /** `hitung`: uang di laci menurut hitungan tangan. Mengembalikan shift yang sudah tertutup. */
 export async function tutupShift(hitung: number): Promise<Shift> {
   const s = data.shift
-  if (!s) throw new Error('Nggak ada shift yang terbuka.')
+  if (!s) throw new Error(t('Nggak ada shift yang lagi buka.', 'No shift is open.'))
   await data.catat('shift.tutup', { shift: s.id, hitung, sistem: uangLaci(s) }, { lokal: { shift: undefined } })
   data.shift = null
   return (await db.ambil('shift', s.id))!
@@ -309,10 +310,10 @@ export async function retur(
   jual: Dokumen<'jual'>,
   { ambil = [], alasan, metode = 'tunai', batal = false }: { ambil?: AmbilRetur[]; alasan: string; metode?: Metode; batal?: boolean },
 ): Promise<Dokumen<'retur'> | null> {
-  const izin = await kasir.minta('retur', `${batal ? 'Membatalkan' : 'Retur'} struk ${jual.isi.nomor}`)
+  const izin = await kasir.minta('retur', batal ? t(`Membatalkan struk ${jual.isi.nomor}`, `Void receipt ${jual.isi.nomor}`) : t(`Retur struk ${jual.isi.nomor}`, `Return items from receipt ${jual.isi.nomor}`))
   if (!izin) return null
   const status = (await db.statusJual([jual.id])).get(jual.id)
-  if (status?.batal) throw new Error('Struk ini sudah dibatalkan.')
+  if (status?.batal) throw new Error(t('Struk ini sudah dibatalkan.', 'This receipt is already voided.'))
   const lalu = (await db.tentangJual(jual.id)).flatMap((d) => (d.jenis === 'retur' ? [d.isi] : []))
   const seriLalu = new Set(lalu.flatMap((r) => r.baris.flatMap((b) => b.seri ?? [])))
   const diambil = batal
@@ -321,7 +322,7 @@ export async function retur(
       }))
     : ambil.map((a) => ({ ...a, masukStok: a.masukStok && (jual.isi.baris[a.i].lacak || !!jual.isi.baris[a.i].bahan) }))
   const h = hitungRetur(jual.isi, status, diambil, batal)
-  if (!h.baris.length) throw new Error(batal ? 'Semua barang di struk ini sudah diretur.' : 'Pilih barang yang diretur.')
+  if (!h.baris.length) throw new Error(batal ? t('Semua barang di struk ini sudah diretur.', 'Everything on this receipt has already been returned.') : t('Pilih barang yang diretur.', 'Choose the items to return.'))
 
   // Batal utuh mengembalikan uang lewat jalan yang sama dengan saat dibayar.
   const kembali = batal && !status?.kali ? jual.isi.bayar : bagiKembali(jual.isi, lalu.flatMap((r) => r.kembali), h.total, metode)
@@ -342,7 +343,7 @@ export async function retur(
 
 // ---------- cetak dan kirim ----------
 
-export const PRINTER: Printer = { jalur: 'browser', nama: 'Dialog cetak', lebar: 58, otomatis: false, potong: false, laci: false }
+export const PRINTER: Printer = { jalur: 'browser', nama: t('Dialog cetak', 'Print dialog'), lebar: 58, otomatis: false, potong: false, laci: false }
 export const printer = () => data.lokal.printer ?? PRINTER
 
 /** Setelan dengan alamat dan telepon cabangnya, untuk kepala struk. */
@@ -399,7 +400,7 @@ export async function simpanBerkas(berkas: File) {
   if (diAndroid) {
     // Tersimpan dulu di HP, jadi membatalkan jendela berbagi tidak menghilangkan berkasnya.
     const { tempat } = await keAndroid(berkas, 'unduhan')
-    kasir.kabari(`Tersimpan di ${tempat}`)
+    kasir.kabari(t(`Tersimpan di ${tempat}`, `Saved to ${tempat}`))
     return void (await keAndroid(berkas, 'bagikan'))
   }
   if (navigator.canShare?.({ files: [berkas] }) && matchMedia('(pointer: coarse)').matches)
@@ -424,7 +425,7 @@ export async function cadangkan(kemajuan?: (bagian: number) => void) {
 
 /** Usaha yang sama digabung; usaha lain hanya boleh menggantikan seluruh isi perangkat (`ganti`). */
 export async function pulihkanToko(c: Cadangan, ganti: boolean, kemajuan?: (bagian: number) => void): Promise<number> {
-  if (data.setelan.usaha && data.setelan.usaha !== c.usaha && !ganti) throw new Error(`Cadangan ini milik toko lain: ${c.toko}.`)
+  if (data.setelan.usaha && data.setelan.usaha !== c.usaha && !ganti) throw new Error(t(`Cadangan ini milik toko lain: ${c.toko}.`, `This backup belongs to another shop: ${c.toko}.`))
   const baruDipasang = ganti || !data.setelan.usaha
   if (ganti) {
     await (await import('./online.svelte.ts')).online.matikan()

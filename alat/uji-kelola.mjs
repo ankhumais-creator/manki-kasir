@@ -125,7 +125,7 @@ uji('angka laporan sama dengan transaksinya di semua rentang', async () => {
 
   // CSV: jumlah tiap berkas sama dengan omzetnya.
   const csv = async (nama) => {
-    await h.getByLabel('Simpan untuk Excel').click()
+    await h.getByLabel('Simpan buat Excel').click()
     const [berkas] = await Promise.all([h.waitForEvent('download'), h.getByRole('button', { name: nama }).click()])
     const baris = readFileSync(await berkas.path(), 'utf8').replace(/^\uFEFF/, '').trim().split('\r\n').map((b) => b.split(';'))
     await h.locator('dialog').waitFor({ state: 'detached' })
@@ -307,7 +307,7 @@ uji('modul mati hilang dari layar, datanya tetap, dan bisa dikembalikan', async 
   const h = await buka({ hari: 5 })
   await bagian(h, 'Cara jualan')
   await h.getByRole('switch', { name: 'Kasbon' }).click()
-  await pesan(h, 'Kasbon mati, datanya tetap tersimpan')
+  await pesan(h, 'Kasbon dimatikan, datanya tetap tersimpan')
   assert.equal(await h.evaluate(() => manki.kasir.caraTersedia.includes('kasbon')), false)
   await tombol(h, 'Kembalikan').click()
   await h.waitForFunction(() => manki.kasir.caraTersedia.includes('kasbon'))
@@ -372,10 +372,10 @@ uji('pengguna, PIN, dan kasir tidak melihat laba', async () => {
   await bagian(h, 'Pengguna')
   await h.locator('.panel li', { hasText: 'Dewi' }).click()
   await tombol(h, 'Nonaktifkan pengguna ini').click()
-  await h.getByText('Tidak aktif').waitFor()
+  await h.getByText('Nggak aktif').waitFor()
   assert.equal(await masuk('Dewi', '2222'), false)
   await tombol(h, 'Kembalikan').click()
-  await h.getByText('Tidak aktif').waitFor({ state: 'detached' })
+  await h.getByText('Nggak aktif').waitFor({ state: 'detached' })
   assert.deepEqual([await masuk('Dewi', '2222'), await h.evaluate(() => manki.data.pengguna.length)], [true, 3])
   return h
 })
@@ -398,7 +398,7 @@ uji('cadangkan lalu pulihkan: digabung tanpa dobel, atau menggantikan toko lain'
   }
   await pilih(h, berkas)
   await tombol(h, 'Gabungkan').click()
-  await pesan(h, /Tidak ada yang baru/)
+  await pesan(h, /Nggak ada yang baru/)
   assert.deepEqual(await isi(h), asal)
   await pilih(h, { ...berkas, buffer: berkas.buffer.subarray(0, 900) })
   await h.locator('.panel').getByRole('alert').waitFor()
@@ -531,7 +531,7 @@ for (const ukuran of Object.keys(UKURAN))
       await h.getByRole('button', { name: /^Lihat semua \d+ barang$/ }).first().click()
       await cek('semua barang')
       await h.getByLabel('Kembali ke laporan').click()
-      await h.getByLabel('Simpan untuk Excel').click()
+      await h.getByLabel('Simpan buat Excel').click()
       await cek('simpan untuk Excel')
       await h.keyboard.press('Escape')
 

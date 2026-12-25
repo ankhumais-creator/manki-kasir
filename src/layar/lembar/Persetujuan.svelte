@@ -1,6 +1,7 @@
 <script lang="ts">
   import { pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Izin } from '../../inti/izin.ts'
   import Lembar from '../../komponen/Lembar.svelte'
   import Pin from '../../komponen/Pin.svelte'
@@ -26,7 +27,7 @@
     if (pin.teks.length < 4 || sibuk) return
     sibuk = true
     try {
-      if (!(await kasir.setujui(id, pin.teks))) salah = 'PIN salah. Coba lagi.'
+      if (!(await kasir.setujui(id, pin.teks))) salah = t('PIN salah. Coba lagi.', 'Wrong PIN. Try again.')
     } catch (e) {
       salah = pesanSalah(e)
     }
@@ -35,31 +36,31 @@
   }
 </script>
 
-<Lembar judul="Perlu persetujuan" {tutup} tekan={papanKetik(ketik, () => void setuju())}>
+<Lembar judul={t('Perlu persetujuan', 'Approval needed')} {tutup} tekan={papanKetik(ketik, () => void setuju())}>
   <p class="untuk">{untuk}.</p>
   {#if atasan.length}
     <div class="isi">
       {#if atasan.length > 1}
         <Segmen
-          label="Yang menyetujui"
+          label={t('Yang menyetujui', 'Approver')}
           kolom={Math.min(3, atasan.length)}
           pilihan={atasan.map((p) => ({ id: p.id, teks: p.nama }))}
           terpilih={id}
           onpilih={(x) => ((id = x), (salah = ''), pin.isi(''))}
         />
       {/if}
-      <Pin teks={pin.teks} {ketik} {salah} ket="PIN {atasan.find((p) => p.id === id)?.nama}" />
+      <Pin teks={pin.teks} {ketik} {salah} ket={t(`PIN ${atasan.find((p) => p.id === id)?.nama}`, `${atasan.find((p) => p.id === id)?.nama}'s PIN`)} />
     </div>
   {:else}
     <p class="redup">
-      Belum ada pemilik atau admin yang punya PIN di perangkat ini. Minta pemilik masuk, lalu bikin PIN di Pengaturan, Pengguna.
+      {t('Belum ada pemilik atau admin yang punya PIN di perangkat ini. Minta pemilik masuk, lalu bikin PIN di Pengaturan, Pengguna.', 'No owner or admin on this device has a PIN. Ask the owner to sign in, then set one in Settings, Users.')}
     </p>
   {/if}
   {#snippet kaki()}
     {#if atasan.length}
-      <Tombol ragam="aksi" besar pintas="Enter" nonaktif={pin.teks.length < 4 || sibuk} onklik={() => void setuju()}>Setujui</Tombol>
+      <Tombol ragam="aksi" besar pintas="Enter" nonaktif={pin.teks.length < 4 || sibuk} onklik={() => void setuju()}>{t('Setujui', 'Approve')}</Tombol>
     {:else}
-      <Tombol besar onklik={tutup}>Mengerti</Tombol>
+      <Tombol besar onklik={tutup}>{t('Oke', 'Got it')}</Tombol>
     {/if}
   {/snippet}
 </Lembar>

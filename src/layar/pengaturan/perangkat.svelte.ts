@@ -2,6 +2,7 @@ import { cadangkan, PRINTER, printer } from '../../aplikasi/aksi.ts'
 import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
 import { kasir } from '../../aplikasi/kasir.svelte.ts'
 import * as db from '../../data/db.ts'
+import { t } from '../../inti/bahasa.ts'
 import { kapan, pukul, selisihHari, tanggal, waktuCap } from '../../inti/jam.ts'
 import type { Printer } from '../../inti/jenis.ts'
 
@@ -39,9 +40,12 @@ class Perangkat {
   rawan = $derived(this.hariSendirian >= BATAS)
 
   tulisan = $derived.by(() => {
-    if (!this.cadangan) return this.rawan ? `${this.hariSendirian} hari berjualan tanpa cadangan` : 'Belum pernah dicadangkan'
-    const lama = kapan(tanggal(this.cadangan), tanggal(data.kini()))
-    return `Terakhir dicadangkan ${lama}${lama === 'hari ini' ? ` jam ${pukul(this.cadangan)}` : ''}`
+    if (!this.cadangan)
+      return this.rawan ? t(`${this.hariSendirian} hari berjualan tanpa cadangan`, `${this.hariSendirian} days of sales without a backup`) : t('Belum pernah dicadangkan', 'Never backed up')
+    const tgl = tanggal(this.cadangan), kini = tanggal(data.kini())
+    const lama = kapan(tgl, kini)
+    const jam = selisihHari(tgl, kini) <= 0 ? t(` jam ${pukul(this.cadangan)}`, ` at ${pukul(this.cadangan)}`) : ''
+    return t(`Terakhir dicadangkan ${lama}${jam}`, `Last backed up ${lama}${jam}`)
   })
 
   async aturPrinter(p: Printer) {
@@ -61,10 +65,10 @@ class Perangkat {
     try {
       await cadangkan((n) => (this.kemajuan = n))
       this.cadangan = data.lokal.cadangan
-      kasir.kabari('Berkas cadangan sudah dibuat')
+      kasir.kabari(t('File cadangan sudah dibuat', 'Backup file created'))
     } catch (e) {
       // Lembar berbagi ditutup tanpa memilih tujuan.
-      kasir.kabari((e as Error).name === 'AbortError' ? 'Belum dicadangkan, berkasnya belum dikirim ke mana pun' : pesanSalah(e))
+      kasir.kabari((e as Error).name === 'AbortError' ? t('Belum dicadangkan: filenya belum dikirim ke mana-mana', "Not backed up: the file wasn't sent anywhere") : pesanSalah(e))
     } finally {
       this.kemajuan = null
     }

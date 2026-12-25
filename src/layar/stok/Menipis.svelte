@@ -12,12 +12,13 @@
   import Pilih from '../../komponen/Pilih.svelte'
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Saran } from '../../inti/belanja.ts'
   import type { Seribu } from '../../inti/jenis.ts'
   import { dasar } from '../../inti/hitung.ts'
   import { boleh } from '../../inti/izin.ts'
   import { menipis, perkiraanHabis } from '../../inti/stok.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { rp, denganSatuan } from '../../inti/uang.ts'
   import BidangKerja from '../barang/BidangKerja.svelte'
   import KakiKerja from '../barang/KakiKerja.svelte'
   import { stok } from './keadaan.svelte.ts'
@@ -85,7 +86,7 @@
     return hasil.sort((a, b) => (a.cukup === b.cukup ? b.laku - a.laku : a.cukup - b.cukup))
   })
 
-  const namaPemasok = (p: string) => (p ? (data.pemasoknya(p)?.nama ?? p) : 'Belum diketahui pemasoknya')
+  const namaPemasok = (p: string) => (p ? (data.pemasoknya(p)?.nama ?? p) : t('Belum ada pemasoknya', 'Unknown supplier'))
   const pemasok = $derived(
     [...new Set(semuanya.map((x) => x.pemasok))].sort((a, b) => Number(!a) - Number(!b) || namaPemasok(a).localeCompare(namaPemasok(b), 'id')),
   )
@@ -109,23 +110,26 @@
       const kemasan = s.barang.satuanLain?.find((x) => x.id === satuan)
       const banyak = dasar(n, kemasan?.isi ?? 1000)
       const saran: Saran = { barang: s.barang, sku: s.sku, nama: namaLengkap(s), sisa, perHari: laku, jumlah: banyak, kemasan, biaya: (harga * banyak) / 1000 }
-      return [{ s, n, satuan, saran, teks: `${jumlah(n)} ${kemasan?.nama ?? s.barang.satuan}` }]
+      return [{ s, n, satuan, saran, teks: denganSatuan(n, kemasan?.nama ?? s.barang.satuan) }]
     }),
   )
   const total = $derived(lihatModal ? Math.round(belanja.reduce((t, b) => t + b.saran.biaya, 0)) : 0)
   const teks = $derived(teksBelanja(belanja.map((b) => b.saran)).replaceAll('\u00a0', ' '))
 
   function keadaan(sisa: Seribu, laku: Seribu, satuan: string) {
-    if (sisa <= 0) return laku >= 500 ? `habis, laku ${Math.max(1, Math.round(laku / 1000))} ${satuan} sehari` : 'habis'
-    return [`sisa ${jumlah(sisa)} ${satuan}`, perkiraanHabis(sisa, laku)].filter(Boolean).join(', ')
+    if (sisa <= 0) {
+      const sehari = Math.max(1, Math.round(laku / 1000))
+      return laku >= 500 ? t(`habis, laku ${sehari} ${satuan} sehari`, `out of stock, sells ${sehari} ${satuan} a day`) : t('habis', 'out of stock')
+    }
+    return [t(`sisa ${denganSatuan(sisa, satuan)}`, `${denganSatuan(sisa, satuan)} left`), perkiraanHabis(sisa, laku)].filter(Boolean).join(', ')
   }
 
   async function salin() {
     try {
       await navigator.clipboard.writeText(teks)
-      kasir.kabari('Daftar belanja disalin')
+      kasir.kabari(t('Daftar belanja disalin', 'Shopping list copied'))
     } catch {
-      kasir.kabari('Browser ini nggak mengizinkan menyalin. Pakai tombol WhatsApp.')
+      kasir.kabari(t('Browser ini nggak ngizinin nyalin. Pakai tombol WhatsApp aja.', "This browser won't let you copy. Use the WhatsApp button."))
     }
   }
 
@@ -154,8 +158,8 @@
   {@render atas()}
   {#if daftar.length}
     <div class="alat">
-      <p class="redup">{daftar.length} perlu dibeli</p>
-      <Tombol ikon="copy" nonaktif={!belanja.length} onklik={salin}>Salin</Tombol>
+      <p class="redup">{t(`${daftar.length} perlu dibeli`, `${daftar.length} to buy`)}</p>
+      <Tombol ikon="copy" nonaktif={!belanja.length} onklik={salin}>{t('Salin', 'Copy')}</Tombol>
       <Tombol ikon="whatsapp-logo" nonaktif={!belanja.length} onklik={() => bukaWa(satu ? data.pemasoknya(satu)?.telepon : undefined, teks)}>WhatsApp</Tombol>
     </div>
   {/if}
@@ -164,14 +168,14 @@
 {#snippet isi()}
   {#if dilacak}
     <div class="saring">
-      <span class="redup">Cukup buat</span>
-      <Segmen label="Belanja cukup buat" pilihan={CUKUP.map((h) => ({ id: h, teks: `${h} hari` }))} terpilih={hari} onpilih={(h) => (hari = h)} />
+      <span class="redup">{t('Cukup buat', 'Stock for')}</span>
+      <Segmen label={t('Belanja cukup buat', 'Buy enough for')} pilihan={CUKUP.map((h) => ({ id: h, teks: t(`${h} hari`, `${h} days`) }))} terpilih={hari} onpilih={(h) => (hari = h)} />
       {#if pemasok.length > 1}
         <Pilih
-          label="Pemasok"
+          label={t('Pemasok', 'Supplier')}
           tanpaLabel
           bind:nilai={() => satu ?? '*', (v) => (dari = v === '*' ? null : (v ?? null))}
-          pilihan={[{ id: '*', teks: 'Semua pemasok' }, ...pemasok.map((p) => ({ id: p, teks: namaPemasok(p) }))]}
+          pilihan={[{ id: '*', teks: t('Semua pemasok', 'All suppliers') }, ...pemasok.map((p) => ({ id: p, teks: namaPemasok(p) }))]}
         />
       {/if}
     </div>
@@ -189,7 +193,7 @@
               <span class={sisa <= 0 ? 'habis' : 'redup'}>{keadaan(sisa, laku, s.barang.satuan)}</span>
             </span>
             <Isian
-              label="Beli {s.nama}"
+              label={t(`Beli ${s.nama}`, `Buy ${s.nama}`)}
               tanpaLabel
               jenis="jumlah"
               contoh="0"
@@ -197,7 +201,7 @@
             />
             {#if s.barang.satuanLain?.length}
               <Pilih
-                label="Satuan {s.nama}"
+                label={t(`Satuan ${s.nama}`, `Unit for ${s.nama}`)}
                 tanpaLabel
                 bind:nilai={() => beli.satuan, (v) => (diubah[s.sku] = { ...beli, satuan: v ?? '' })}
                 pilihan={[{ id: '', teks: s.barang.satuan }, ...s.barang.satuanLain.map((x) => ({ id: x.id, teks: x.nama }))]}
@@ -207,39 +211,39 @@
             {/if}
           </div>
         {:else}
-          <h3 class="kelompok judul">{b.judul}<span class="redup">{b.banyak} barang</span></h3>
+          <h3 class="kelompok judul">{b.judul}<span class="redup">{t(`${b.banyak} barang`, `${b.banyak} ${b.banyak === 1 ? 'item' : 'items'}`)}</span></h3>
         {/if}
       {/snippet}
     </Maya>
   {:else if dilacak}
-    <Kosong judul="Stoknya aman" ket="Belum ada yang perlu dibeli. Batasnya diperkirakan dari penjualan sehari-hari, atau diisi sendiri di tiap barang.">
-      <Tombol onklik={() => (stok.bagian = 'terima')}>Terima barang</Tombol>
+    <Kosong judul={t('Stoknya aman', 'Stock looks good')} ket={t('Belum ada yang perlu dibeli. Batasnya diperkirakan dari penjualan sehari-hari, atau diisi sendiri di tiap barang.', 'Nothing to buy yet. Low levels are estimated from daily sales, or you can set them per item.')}>
+      <Tombol onklik={() => (stok.bagian = 'terima')}>{t('Terima barang', 'Receive items')}</Tombol>
     </Kosong>
   {:else}
-    <Kosong judul="Belum ada stok yang dihitung" ket="Tambahkan barangnya dulu, lalu stoknya mulai dihitung dari sini.">
-      <Tombol onklik={() => kasir.pindah('barang')}>Buka daftar barang</Tombol>
+    <Kosong judul={t('Belum ada stok yang dihitung', 'No tracked stock yet')} ket={t('Tambahkan barangnya dulu, lalu stoknya mulai dihitung dari sini.', 'Add items first, then their stock gets tracked here.')}>
+      <Tombol onklik={() => kasir.pindah('barang')}>{t('Buka daftar barang', 'Open Items')}</Tombol>
     </Kosong>
   {/if}
 {/snippet}
 
 {#snippet rincian()}
-  <h3 class="kelompok">Daftar belanja</h3>
+  <h3 class="kelompok">{t('Daftar belanja', 'Shopping list')}</h3>
   <ul>
     {#each belanja as b (b.s.sku)}
       <li><span>{namaLengkap(b.s)}</span><b class="angka">{b.teks}</b></li>
     {:else}
-      <li class="redup">Isi jumlah yang mau dibeli, daftarnya tersusun di sini.</li>
+      <li class="redup">{t('Isi jumlah yang mau dibeli, daftarnya tersusun di sini.', 'Enter what you want to buy. The list builds here.')}</li>
     {/each}
   </ul>
 {/snippet}
 
 {#snippet kaki()}
-  <KakiKerja label={total ? 'Perkiraan belanja' : 'Mau dibeli'} nilai={total ? rp(total) : `${belanja.length} barang`} nonaktif={!belanja.length} onklik={keTerima}>
-    Terima barang
+  <KakiKerja label={total ? t('Perkiraan belanja', 'Estimated total') : t('Mau dibeli', 'To buy')} nilai={total ? rp(total) : t(`${belanja.length} barang`, `${belanja.length} ${belanja.length === 1 ? 'item' : 'items'}`)} nonaktif={!belanja.length} onklik={keTerima}>
+    {t('Terima barang', 'Receive items')}
   </KakiKerja>
 {/snippet}
 
-<BidangKerja judul="Daftar belanja" atas={kepala} {isi} bind:wadah hanyaLebar rincian={daftar.length ? rincian : undefined} kaki={daftar.length ? kaki : undefined} />
+<BidangKerja judul={t('Daftar belanja', 'Shopping list')} atas={kepala} {isi} bind:wadah hanyaLebar rincian={daftar.length ? rincian : undefined} kaki={daftar.length ? kaki : undefined} />
 
 <style>
   .alat {

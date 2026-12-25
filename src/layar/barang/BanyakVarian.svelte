@@ -3,8 +3,9 @@
   import Ikon from '../../komponen/Ikon.svelte'
   import Isian from '../../komponen/Isian.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { kunciStok } from '../../inti/hitung.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { jumlah, rp, denganSatuan } from '../../inti/uang.ts'
   import Barcode from './Barcode.svelte'
   import { varianBaru, type IsianVarian } from './rancangan.ts'
 
@@ -40,7 +41,7 @@
 </script>
 
 {#if belumDibagi > 0}
-  <p class="awas">Stok {jumlah(belumDibagi)} {satuan} yang ada sekarang belum dibagi. Isi stok tiap varian di bawah.</p>
+  <p class="awas">{t(`Stok ${denganSatuan(belumDibagi, satuan)} yang ada sekarang belum dibagi. Isi stok tiap varian di bawah.`, `Your current stock of ${denganSatuan(belumDibagi, satuan)} isn't split yet. Enter stock for each variant below.`)}</p>
 {/if}
 
 {#if isi.length}
@@ -48,35 +49,35 @@
     {#each isi as v, i (v.id)}
       <li class={{ buka: terbuka === v.id }}>
         <button type="button" class="pokok" aria-expanded={terbuka === v.id} onclick={() => (terbuka = terbuka === v.id ? '' : v.id)}>
-          <b class="potong">{v.nama || 'Varian baru'}</b>
+          <b class="potong">{v.nama || t('Varian baru', 'New variant')}</b>
           <span class="redup angka potong">
-            {[v.harga ? rp(v.harga) : 'harga sama', lacak && v.lama && `stok ${jumlah(stokKini(v))}`, v.barcode.length && 'ada barcode'].filter(Boolean).join(', ')}
+            {[v.harga ? rp(v.harga) : t('harga sama', 'same price'), lacak && v.lama && t(`stok ${jumlah(stokKini(v))}`, `${jumlah(stokKini(v))} in stock`), v.barcode.length && t('ada barcode', 'has barcode')].filter(Boolean).join(', ')}
           </span>
           <Ikon nama={terbuka === v.id ? 'caret-up' : 'caret-down'} ukuran={16} />
         </button>
         {#if lacak && !bernomor && !v.lama}
-          <div class="stok"><Isian label="Stok awal {v.nama}" tanpaLabel jenis="jumlah" bind:nilai={isi[i].stok} contoh="Stok" /></div>
+          <div class="stok"><Isian label={t(`Stok awal ${v.nama}`, `Opening stock for ${v.nama}`)} tanpaLabel jenis="jumlah" bind:nilai={isi[i].stok} contoh={t('Stok', 'Stock')} /></div>
         {/if}
         {#if terbuka === v.id}
           <div class="rinci">
-            <div class="penuh"><Isian label="Nama varian" bind:nilai={isi[i].nama} contoh="S / Hitam" maks={40} /></div>
-            <Isian label="Harga jual" jenis="uang" bind:nilai={isi[i].harga} contoh={harga ? 'sama' : ''} />
-            {#if lihatModal}<Isian label="Harga modal" jenis="uang" bind:nilai={isi[i].modal} contoh="sama" />{/if}
+            <div class="penuh"><Isian label={t('Nama varian', 'Variant name')} bind:nilai={isi[i].nama} contoh={t('S / Hitam', 'S / Black')} maks={40} /></div>
+            <Isian label={t('Harga jual', 'Price')} jenis="uang" bind:nilai={isi[i].harga} contoh={harga ? t('sama', 'same') : ''} />
+            {#if lihatModal}<Isian label={t('Harga modal', 'Cost')} jenis="uang" bind:nilai={isi[i].modal} contoh={t('sama', 'same')} />{/if}
             <div class="penuh"><Barcode bind:kode={isi[i].barcode} /></div>
-            <Tombol ragam="bahaya" ikon="trash" onklik={() => isi.splice(i, 1)}>Hapus varian ini</Tombol>
+            <Tombol ragam="bahaya" ikon="trash" onklik={() => isi.splice(i, 1)}>{t('Hapus varian ini', 'Remove this variant')}</Tombol>
           </div>
         {/if}
       </li>
     {/each}
   </ul>
 {:else}
-  <p class="redup">Buat barang yang punya ukuran atau warna. Tulis daftarnya, pisah koma, semua gabungannya dibuat sekaligus.</p>
+  <p class="redup">{t('Buat barang yang punya ukuran atau warna. Tulis daftarnya, pisah koma, semua gabungannya dibuat sekaligus.', 'For items with sizes or colors. Separate options with commas to create every combination at once.')}</p>
 {/if}
 
 <div class="pembuat">
-  <Isian label={isi.length ? 'Tambah pilihan' : 'Pilihan pertama'} bind:nilai={satu} contoh="S, M, L" maks={300} onenter={(e) => (e.preventDefault(), buat())} />
-  <Isian label="Pilihan kedua" bind:nilai={dua} contoh="Hitam, Putih" maks={300} onenter={(e) => (e.preventDefault(), buat())} />
-  <Tombol ikon="plus" nonaktif={!calon.length} onklik={buat}>{calon.length ? `Buat ${calon.length} varian` : 'Buat varian'}</Tombol>
+  <Isian label={isi.length ? t('Tambah pilihan', 'Add options') : t('Pilihan pertama', 'First options')} bind:nilai={satu} contoh="S, M, L" maks={300} onenter={(e) => (e.preventDefault(), buat())} />
+  <Isian label={t('Pilihan kedua', 'Second options')} bind:nilai={dua} contoh={t('Hitam, Putih', 'Black, White')} maks={300} onenter={(e) => (e.preventDefault(), buat())} />
+  <Tombol ikon="plus" nonaktif={!calon.length} onklik={buat}>{calon.length ? t(`Buat ${calon.length} varian`, `Create ${calon.length} ${calon.length === 1 ? 'variant' : 'variants'}`) : t('Buat varian', 'Create variants')}</Tombol>
 </div>
 
 <style>

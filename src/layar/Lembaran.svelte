@@ -7,13 +7,14 @@
   import Persetujuan from './lembar/Persetujuan.svelte'
   import Potongan from './lembar/Potongan.svelte'
   import Timbang from './lembar/Timbang.svelte'
+  import { t } from '../inti/bahasa.ts'
 
   /** Lembar menurut `kasir.lembar`. Yang jarang dipakai baru diunduh saat dibuka. */
   function malas<T>(isi: Promise<T>): Promise<T | null> {
     return isi.catch(() => {
       kasir.lembar = null
       kasir.kamera = false
-      kasir.kabari('Bagian ini belum terunduh. Sambungkan internet sebentar, lalu coba lagi.')
+      kasir.kabari(t('Bagian ini belum terunduh. Sambungkan internet sebentar, lalu coba lagi.', "This part isn't downloaded yet. Connect to the internet, then try again."))
       return null
     })
   }

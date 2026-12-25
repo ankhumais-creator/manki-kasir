@@ -19,6 +19,7 @@
   import Isian from '../../komponen/Isian.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
   import Isi from './Isi.svelte'
+  import { t } from '../../inti/bahasa.ts'
 
   let { awal }: { awal?: IsianCabang } = $props()
 
@@ -57,7 +58,7 @@
     sibuk = true
     try {
       await pakaiCabang(id)
-      kasir.kabari(`Perangkat ini sekarang jualan buat ${nama}`)
+      kasir.kabari(t(`Perangkat ini sekarang jualan buat ${nama}`, `This device now sells from ${nama}`))
       void beriTahuServer(id).catch(() => {})
     } catch (e) {
       kasir.kabari(pesanSalah(e))
@@ -68,37 +69,37 @@
 </script>
 
 {#if pilih !== null}
-  <button type="button" class="kembali" onclick={kembali}><Ikon nama="arrow-left" ukuran={18} />Semua cabang</button>
+  <button type="button" class="kembali" onclick={kembali}><Ikon nama="arrow-left" ukuran={18} />{t('Semua cabang', 'All branches')}</button>
   <Isi bagian="cabang" {isi} {asal} {simpan}>
-    <Isian label="Nama cabang" bind:nilai={isi.nama} maks={40} contoh="Pasar Kota" fokus={!pilih} />
-    <Isian label="Alamat" bind:nilai={isi.alamat} maks={160} baris={2} ket="Tercetak di struk cabang ini." />
-    <Isian label="Telepon" jenis="telepon" bind:nilai={isi.telepon} />
+    <Isian label={t('Nama cabang', 'Branch name')} bind:nilai={isi.nama} maks={40} contoh={t('Pasar Kota', 'City Market')} fokus={!pilih} />
+    <Isian label={t('Alamat', 'Address')} bind:nilai={isi.alamat} maks={160} baris={2} ket={t('Tercetak di struk cabang ini.', "Printed on this branch's receipts.")} />
+    <Isian label={t('Telepon', 'Phone')} jenis="telepon" bind:nilai={isi.telepon} />
     {#if !pilih && !cabang.length}
-      <p class="redup">Toko yang sekarang jadi cabang pertama dengan nama Pusat. Stok dan catatannya tetap di sana.</p>
+      <p class="redup">{t('Toko yang sekarang jadi cabang pertama dengan nama Pusat. Stok dan catatannya tetap di sana.', 'Your current shop becomes the first branch, named Main. Its stock and records stay there.')}</p>
     {/if}
   </Isi>
 {:else if !cabang.length}
-  <p>{data.setelan.nama} masih satu tempat.</p>
+  <p>{t(`${data.setelan.nama} masih satu tempat.`, `${data.setelan.nama} has one location.`)}</p>
   <p class="redup">
-    Tambah cabang kalau jualan di tempat lain. Daftar barang, harga, dan pelanggannya sama. Stok, shift, dan laporannya sendiri-sendiri. Barang bisa dikirim antar cabang.
+    {t('Tambah cabang kalau jualan di tempat lain. Daftar barang, harga, dan pelanggannya sama. Stok, shift, dan laporannya sendiri-sendiri. Barang bisa dikirim antar cabang.', 'Add a branch if you sell somewhere else too. Items, prices, and customers are shared. Stock, shifts, and reports are separate. You can transfer stock between branches.')}
   </p>
-  <div class="tambah"><Tombol ikon="storefront" onklik={() => buka('')}>Tambah cabang</Tombol></div>
+  <div class="tambah"><Tombol ikon="storefront" onklik={() => buka('')}>{t('Tambah cabang', 'Add branch')}</Tombol></div>
 {:else}
   <ul>
     {#each cabang as c (c.id)}
       <li>
         <button type="button" onclick={() => buka(c.id)}>
-          <span><b class="potong">{c.nama}</b><span class="redup">{c.alamat || 'Belum ada alamat'}</span></span>
+          <span><b class="potong">{c.nama}</b><span class="redup">{c.alamat || t('Belum ada alamat', 'No address yet')}</span></span>
           <Ikon nama="caret-right" ukuran={16} />
         </button>
       </li>
     {/each}
   </ul>
-  <div class="tambah"><Tombol ikon="storefront" onklik={() => buka('')}>Tambah cabang</Tombol></div>
+  <div class="tambah"><Tombol ikon="storefront" onklik={() => buka('')}>{t('Tambah cabang', 'Add branch')}</Tombol></div>
 
   {#if cabang.length > 1}
-    <h3>Perangkat ini jualan buat</h3>
-    <div class="pakai" role="group" aria-label="Cabang perangkat ini">
+    <h3>{t('Perangkat ini jualan buat', 'This device sells from')}</h3>
+    <div class="pakai" role="group" aria-label={t('Cabang perangkat ini', "This device's branch")}>
       {#each cabang as c (c.id)}
         <button type="button" aria-pressed={c.id === sini} disabled={sibuk} onclick={() => pakai(c.id)}>
           <b class="potong">{c.nama}</b>
@@ -106,7 +107,7 @@
         </button>
       {/each}
     </div>
-    <p class="redup catatan">Penjualan, stok, dan shift di perangkat ini masuk ke cabang itu.</p>
+    <p class="redup catatan">{t('Penjualan, stok, dan shift di perangkat ini masuk ke cabang itu.', 'Sales, stock, and shifts on this device go to that branch.')}</p>
   {/if}
 {/if}
 

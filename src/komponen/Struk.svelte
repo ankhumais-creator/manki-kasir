@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { t } from '../inti/bahasa.ts'
   import type { BarisCetak } from '../inti/struk.ts'
   import Qris from './Qris.svelte'
 
   /** Kertas struk di layar: isinya sama persis dengan yang keluar dari printer. */
-  let { baris, label = 'Struk' }: { baris: BarisCetak[]; label?: string } = $props()
+  let { baris, label = t('Struk', 'Receipt') }: { baris: BarisCetak[]; label?: string } = $props()
 </script>
 
 <article class="struk angka" aria-label={label}>

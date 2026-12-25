@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { NAMA_METODE } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { kapan, pukul, tulisTanggal } from '../../inti/jam.ts'
   import type { Pelanggan, SembarangDokumen } from '../../inti/jenis.ts'
   import { angka, rp } from '../../inti/uang.ts'
@@ -14,13 +15,13 @@
 
   const rincian = $derived(
     [
-      ['Nomor HP', p.telepon || (utang > 0 && 'Belum ada, jadi belum bisa ditagih lewat WhatsApp')],
-      ['Alamat', p.alamat],
-      ['Catatan', p.catatan],
-      ['Member', p.member && 'Ya'],
-      ['Batas kasbon', p.batasUtang !== undefined && data.punya('kasbon') && rp(p.batasUtang)],
-      ['Total belanja', saldo?.kali ? `${rp(saldo.belanja)}, ${angka(saldo.kali)} kali` : 'Belum pernah'],
-      ['Terakhir datang', saldo?.terakhir && kapan(saldo.terakhir, data.tgl)],
+      [t('Nomor HP', 'Phone'), p.telepon || (utang > 0 && t('Belum ada, jadi belum bisa ditagih lewat WhatsApp', "None yet, so you can't send a WhatsApp reminder"))],
+      [t('Alamat', 'Address'), p.alamat],
+      [t('Catatan', 'Notes'), p.catatan],
+      ['Member', p.member && t('Ya', 'Yes')],
+      [t('Batas kasbon', 'Tab limit'), p.batasUtang !== undefined && data.punya('kasbon') && rp(p.batasUtang)],
+      [t('Total belanja', 'Total spent'), saldo?.kali ? t(`${rp(saldo.belanja)}, ${angka(saldo.kali)} kali`, `${rp(saldo.belanja)}, ${angka(saldo.kali)} ${saldo.kali === 1 ? 'time' : 'times'}`) : t('Belum pernah', 'Never')],
+      [t('Terakhir datang', 'Last visit'), saldo?.terakhir && kapan(saldo.terakhir, data.tgl)],
     ].filter((x): x is [string, string] => !!x[1]),
   )
 
@@ -35,10 +36,10 @@
       const saat = `${tulisTanggal(d.tgl)}, ${pukul(d.waktu)}`
       if (d.jenis === 'jual') {
         const kasbon = d.isi.bayar.find((b) => b.metode === 'kasbon')?.nilai
-        return [{ id: d.id, judul: d.isi.baris.map((b) => b.nama).join(', '), ket: `${saat}${kasbon ? `, kasbon ${kasbon === d.isi.total ? '' : rp(kasbon)}` : ''}`.trim(), nilai: d.isi.total }]
+        return [{ id: d.id, judul: d.isi.baris.map((b) => b.nama).join(', '), ket: `${saat}${kasbon ? t(`, kasbon ${kasbon === d.isi.total ? '' : rp(kasbon)}`, `, on tab ${kasbon === d.isi.total ? '' : rp(kasbon)}`) : ''}`.trim(), nilai: d.isi.total }]
       }
-      if (d.jenis === 'retur') return [{ id: d.id, judul: `${d.isi.batal ? 'Dibatalkan' : 'Retur'}, struk ${d.isi.nomorJual}`, ket: saat, nilai: -d.isi.total }]
-      if (d.jenis === 'kasbon') return [{ id: d.id, judul: 'Bayar kasbon', ket: `${saat}, ${NAMA_METODE[d.isi.metode]}`, nilai: d.isi.nilai }]
+      if (d.jenis === 'retur') return [{ id: d.id, judul: t(`${d.isi.batal ? 'Dibatalkan' : 'Retur'}, struk ${d.isi.nomorJual}`, `${d.isi.batal ? 'Voided' : 'Return'}, receipt ${d.isi.nomorJual}`), ket: saat, nilai: -d.isi.total }]
+      if (d.jenis === 'kasbon') return [{ id: d.id, judul: t('Bayar kasbon', 'Tab payment'), ket: `${saat}, ${NAMA_METODE[d.isi.metode]}`, nilai: d.isi.nilai }]
       return []
     }),
   )
@@ -49,11 +50,11 @@
 
 <div bind:this={akar}>
   {#if utang > 0}
-    <p class="redup">Kasbon</p>
+    <p class="redup">{t('Kasbon', 'Tab')}</p>
     <Pas teks={rp(utang)} maks={0.2} />
-    {#if p.batasUtang !== undefined && utang > p.batasUtang}<p class="lewat">Melewati batas {rp(p.batasUtang)}</p>{/if}
+    {#if p.batasUtang !== undefined && utang > p.batasUtang}<p class="lewat">{t(`Melewati batas ${rp(p.batasUtang)}`, `Over the ${rp(p.batasUtang)} limit`)}</p>{/if}
   {:else if utang < 0}
-    <p class="lebih">Tokomu berutang {rp(-utang)} ke {p.nama}, dari kasbon yang sudah dibayar lalu barangnya diretur.</p>
+    <p class="lebih">{t(`Tokomu berutang ${rp(-utang)} ke ${p.nama}, dari kasbon yang sudah dibayar lalu barangnya diretur.`, `Your shop owes ${p.nama} ${rp(-utang)}: items on a paid tab were returned.`)}</p>
   {/if}
 
   <dl class={['angka', { jauh: utang > 0 }]}>
@@ -61,7 +62,7 @@
   </dl>
 
   {#if riwayat.length}
-    <h3>Riwayat</h3>
+    <h3>{t('Riwayat', 'History')}</h3>
     <Maya isi={riwayat} {wadah} tinggi={58} kunci={(r) => r.id}>
       {#snippet satu(r)}
         <div class="baris">

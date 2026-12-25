@@ -35,7 +35,7 @@ test('impor', () => {
   ])
   assert.deepEqual(h.salah, [
     { baris: 5, sebab: 'Nama kosong' },
-    { baris: 6, sebab: 'Barcode rusak oleh Excel, ubah kolomnya jadi Teks' },
+    { baris: 6, sebab: 'Barcode rusak di Excel, ubah kolomnya jadi Teks' },
     { baris: 7, sebab: 'Barcode 111 sudah dipakai di baris 2' },
   ])
 })

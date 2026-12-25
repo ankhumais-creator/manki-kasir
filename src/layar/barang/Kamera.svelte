@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import { pesanSalah } from '../../aplikasi/data.svelte.ts'
   import Lembar from '../../komponen/Lembar.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { pindaiKamera } from '../../perangkat/kamera.ts'
 
   /** Membaca barcode dengan kamera, satu demi satu sampai ditutup. `dapat` mengembalikan tulisan untuk hasilnya. */
@@ -24,10 +25,10 @@
   })
 </script>
 
-<Lembar judul="Scan dengan kamera" {tutup}>
+<Lembar judul={t('Scan dengan kamera', 'Scan with camera')} {tutup}>
   <!-- svelte-ignore a11y_media_has_caption -->
   <video bind:this={video} playsinline muted></video>
-  <p class={{ salah }} role="status">{salah || hasil || 'Arahkan kamera ke barcode sampai garisnya terlihat jelas.'}</p>
+  <p class={{ salah }} role="status">{salah || hasil || t('Arahkan kamera ke barcode sampai garisnya terlihat jelas.', 'Point the camera at the barcode until the bars are in focus.')}</p>
 </Lembar>
 
 <style>

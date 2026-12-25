@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import Ikon from './Ikon.svelte'
+  import { t } from '../inti/bahasa.ts'
 
   /**
    * Susunan layar pengelolaan: daftar di kiri, isinya di kanan selebar lempeng.
@@ -35,7 +36,7 @@
   {#if terbuka && panel}
     <section class="panel" aria-label={judul}>
       <header>
-        <button type="button" class="tutup" aria-label="Kembali ke daftar" onclick={tutup}><Ikon nama="arrow-left" ukuran={22} /></button>
+        <button type="button" class="tutup" aria-label={t('Kembali ke daftar', 'Back to list')} onclick={tutup}><Ikon nama="arrow-left" ukuran={22} /></button>
         <h2 class="potong">{judul}</h2>
         {@render alat?.()}
       </header>

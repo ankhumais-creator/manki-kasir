@@ -6,6 +6,7 @@
   import Kepala from '../komponen/Kepala.svelte'
   import Kosong from '../komponen/Kosong.svelte'
   import Tombol from '../komponen/Tombol.svelte'
+  import { t } from '../inti/bahasa.ts'
   import { boleh } from '../inti/izin.ts'
   import Buat from './stok/Buat.svelte'
   import Kedaluwarsa from './stok/Kedaluwarsa.svelte'
@@ -23,14 +24,14 @@
   const pilihan = $derived(
     (
       [
-        { id: 'menipis', teks: 'Menipis' },
-        { id: 'terima', teks: 'Terima' },
-        data.punya('resep') && { id: 'buat', teks: 'Buat' },
-        { id: 'opname', teks: 'Opname' },
-        { id: 'sesuaikan', teks: 'Sesuaikan' },
-        data.punya('kedaluwarsa') && { id: 'kedaluwarsa', teks: 'Kedaluwarsa' },
-        data.setelan.cabang.filter((c) => !c.nonaktif).length > 1 && { id: 'kirim', teks: 'Kirim' },
-        { id: 'riwayat', teks: 'Riwayat' },
+        { id: 'menipis', teks: t('Menipis', 'Low') },
+        { id: 'terima', teks: t('Terima', 'Receive') },
+        data.punya('resep') && { id: 'buat', teks: t('Buat', 'Make') },
+        { id: 'opname', teks: t('Opname', 'Count') },
+        { id: 'sesuaikan', teks: t('Sesuaikan', 'Adjust') },
+        data.punya('kedaluwarsa') && { id: 'kedaluwarsa', teks: t('Kedaluwarsa', 'Expiry') },
+        data.setelan.cabang.filter((c) => !c.nonaktif).length > 1 && { id: 'kirim', teks: t('Kirim', 'Transfer') },
+        { id: 'riwayat', teks: t('Riwayat', 'History') },
       ] satisfies (false | { id: Bagian; teks: string })[]
     ).filter((x) => !!x),
   )
@@ -43,7 +44,7 @@
 
 {#snippet atas()}
   <Kepala />
-  <div class="bagian"><Kata {pilihan} nilai={bagian} onpilih={(b) => (stok.bagian = b)} label="Bagian stok" rapat /></div>
+  <div class="bagian"><Kata {pilihan} nilai={bagian} onpilih={(b) => (stok.bagian = b)} label={t('Bagian stok', 'Stock sections')} rapat /></div>
 {/snippet}
 
 {#if data.punya('stok')}
@@ -51,8 +52,11 @@
 {:else}
   <Kepala />
   <div class="mati">
-    <Kosong judul="Stok nggak dihitung di toko ini" ket="Nyalakan bagian Stok di Pengaturan kalau barangnya mau dihitung. Catatan lamanya nggak hilang.">
-      {#if data.saya && boleh(data.saya.peran, 'pengaturan')}<Tombol onklik={() => kasir.pindah('pengaturan')}>Buka Pengaturan</Tombol>{/if}
+    <Kosong
+      judul={t('Stok nggak dihitung di toko ini', "This shop doesn't track stock")}
+      ket={t('Nyalakan bagian Stok di Pengaturan kalau barangnya mau dihitung. Catatan lamanya nggak hilang.', 'Turn on Stock in Settings to track items. Old records stay.')}
+    >
+      {#if data.saya && boleh(data.saya.peran, 'pengaturan')}<Tombol onklik={() => kasir.pindah('pengaturan')}>{t('Buka Pengaturan', 'Open Settings')}</Tombol>{/if}
     </Kosong>
   </div>
 {/if}

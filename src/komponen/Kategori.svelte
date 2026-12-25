@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../inti/bahasa.ts'
   import { tenang } from '../rupa/gerak.ts'
 
   /** Deretan kategori yang bisa digeser. Ujungnya memudar selama masih ada lanjutannya. */
@@ -16,7 +17,7 @@
   }
 </script>
 
-<div class={['kategori', { tergeser }]} role="group" aria-label="Kategori" onscroll={(e) => (tergeser = e.currentTarget.scrollLeft > 8)}>
+<div class={['kategori', { tergeser }]} role="group" aria-label={t('Kategori', 'Categories')} onscroll={(e) => (tergeser = e.currentTarget.scrollLeft > 8)}>
   {#each pilihan as k (k.id)}
     <button type="button" class={{ aktif: k.id === terpilih }} aria-pressed={k.id === terpilih} onclick={(e) => pilih(k.id, e.currentTarget)}>{k.nama}</button>
   {/each}

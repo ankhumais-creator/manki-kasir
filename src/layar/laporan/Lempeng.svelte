@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir, NAMA_METODE } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { pukul } from '../../inti/jam.ts'
   import type { Metode } from '../../inti/jenis.ts'
   import { banyakJual, labaBersih, labaKotor, omzet } from '../../inti/laporan.ts'
@@ -30,23 +31,23 @@
 
   const pokok = $derived(
     [
-      laba && ['Laba kotor', rp(labaKotor(h))],
-      laba && labaBersih(h) !== labaKotor(h) && ['Laba bersih', rp(labaBersih(h))],
-      ['Transaksi', angka(transaksi)],
-      ['Rata-rata belanja', rp(transaksi ? uang / transaksi : 0)],
-      !sehari && ['Rata-rata per hari buka', rp(buka ? uang / buka : 0)],
-      hariIni && seluruh && data.shift && ['Uang di laci', rp(uangLaci(data.shift))],
+      laba && [t('Laba kotor', 'Gross profit'), rp(labaKotor(h))],
+      laba && labaBersih(h) !== labaKotor(h) && [t('Laba bersih', 'Net profit'), rp(labaBersih(h))],
+      [t('Transaksi', 'Transactions'), angka(transaksi)],
+      [t('Rata-rata belanja', 'Average sale'), rp(transaksi ? uang / transaksi : 0)],
+      !sehari && [t('Rata-rata per hari buka', 'Average per open day'), rp(buka ? uang / buka : 0)],
+      hariIni && seluruh && data.shift && [t('Uang di laci', 'In the drawer'), rp(uangLaci(data.shift))],
     ].filter((x): x is [string, string] => !!x),
   )
 </script>
 
-<aside class="lempeng" aria-label="Uang">
+<aside class="lempeng" aria-label={t('Uang', 'Money')}>
   <p class="waktu">
     {tulisRentang(isi.rentang, data.tgl)}
-    <span>{hariIni ? `sampai ${pukul(kini)}` : sehari ? '' : `${buka} hari buka`}</span>
+    <span>{hariIni ? t(`sampai ${pukul(kini)}`, `as of ${pukul(kini)}`) : sehari ? '' : t(`${buka} hari buka`, `${buka} open ${buka === 1 ? 'day' : 'days'}`)}</span>
   </p>
   <div>
-    <p class="label">{seluruh ? 'Omzet' : 'Penjualanmu'}</p>
+    <p class="label">{seluruh ? t('Omzet', 'Revenue') : t('Penjualanmu', 'Your sales')}</p>
     <div class="besar"><Pas teks={rp(uang)} maks={0.2} /></div>
   </div>
 
@@ -56,7 +57,7 @@
 
   {#if cara.length}
     <div class="cara">
-      <h2>Cara bayar</h2>
+      <h2>{t('Cara bayar', 'Payment methods')}</h2>
       <ul class="angka">
         {#each cara as [metode, nilai] (metode)}
           {const bagian = $derived(uang > 0 ? Math.min(1, Math.max(0, nilai / uang)) : 0)}
@@ -74,7 +75,7 @@
   {#if hariIni && data.punya('shift')}
     <div class="tutup">
       <Tombol ragam="aksi" besar onklik={() => (kasir.lembar = { jenis: data.shift ? 'tutupshift' : 'bukashift' })}>
-        {data.shift ? 'Tutup shift' : 'Buka shift'}
+        {data.shift ? t('Tutup shift', 'Close shift') : t('Buka shift', 'Open shift')}
       </Tombol>
     </div>
   {/if}

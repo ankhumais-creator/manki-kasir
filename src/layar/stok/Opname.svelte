@@ -12,9 +12,10 @@
   import Maya from '../../komponen/Maya.svelte'
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Seribu } from '../../inti/jenis.ts'
   import { boleh } from '../../inti/izin.ts'
-  import { angka, jumlah, rp } from '../../inti/uang.ts'
+  import { angka, jumlah, rp, denganSatuan } from '../../inti/uang.ts'
   import { bunyi } from '../../perangkat/pindai.ts'
   import BidangKerja from '../barang/BidangKerja.svelte'
   import KakiKerja from '../barang/KakiKerja.svelte'
@@ -92,20 +93,22 @@
     const bisa = !!b?.lacak && !bernomor(b)
     bunyi(bisa)
     if (!kena || !b || !bisa) {
-      const teks = b?.lacak ? `${b.nama} dihitung per nomor seri, di Sesuaikan` : b ? `Stok ${b.nama} nggak dihitung` : `Barcode ${kode} belum ada di daftar barang`
+      const teks = b?.lacak
+        ? t(`${b.nama} dihitung per nomor seri, di Sesuaikan`, `${b.nama} is counted by serial number, in Adjust`)
+        : b ? t(`Stok ${b.nama} nggak dihitung`, `Stock isn't tracked for ${b.nama}`) : t(`Barcode ${kode} belum ada di daftar barang`, `Barcode ${kode} isn't in your items`)
       kasir.kabari(teks)
       return teks
     }
     if (kena.pilihan.length > 1) {
       cari = b.nama
-      return `${b.nama} punya beberapa varian. Tutup kamera, lalu isi hitungannya.`
+      return t(`${b.nama} punya beberapa varian. Tutup kamera, lalu isi hitungannya.`, `${b.nama} has several variants. Close the camera, then enter the counts.`)
     }
     const [s] = kena.pilihan
     catat(s.sku, (isi.isi[s.sku]?.hitung ?? 0) + (kena.satuan?.isi ?? 1000))
     discan = s.sku
     cari = ''
     wadah?.scrollTo(0, 0)
-    return `${s.nama}, terhitung ${jumlah(isi.isi[s.sku].hitung)} ${b.satuan}`
+    return t(`${s.nama}, terhitung ${denganSatuan(isi.isi[s.sku].hitung, b.satuan)}`, `${s.nama}, counted ${denganSatuan(isi.isi[s.sku].hitung, b.satuan)}`)
   }
   pasang(() => {
     if (cari) cari = ''
@@ -118,13 +121,13 @@
     isi = kosong()
     discan = ''
     periksa = false
-    kasir.kabari('Semua hitungan dihapus', () => (isi = lama))
+    kasir.kabari(t('Semua hitungan dihapus', 'All counts cleared'), () => (isi = lama))
   }
   async function simpan() {
     if (sibuk || !dihitung.length) return
     sibuk = true
     try {
-      const izin = await kasir.minta('stok', `Menyimpan opname ${dihitung.length} barang`)
+      const izin = await kasir.minta('stok', t(`Menyimpan opname ${dihitung.length} barang`, `Save a stock count of ${dihitung.length} ${dihitung.length === 1 ? 'item' : 'items'}`))
       if (!izin) return
       batalDraf()
       const betul = selisih.length
@@ -133,7 +136,11 @@
         isi.catatan.trim() || undefined,
         { disetujui: izin.oleh, lokal: { draf: { ...data.lokal.draf, opname: undefined } } },
       )
-      kasir.kabari(betul ? `Opname disimpan, stok ${betul} barang dibetulkan` : 'Opname disimpan, semuanya pas')
+      kasir.kabari(
+        betul
+          ? t(`Opname disimpan, stok ${betul} barang dibetulkan`, `Stock count saved, ${betul} ${betul === 1 ? 'item' : 'items'} corrected`)
+          : t('Opname disimpan, semuanya pas', 'Stock count saved, everything matches'),
+      )
       isi = kosong()
       discan = cari = ''
       saring = 'semua'
@@ -148,7 +155,7 @@
 
 {#snippet kepala()}
   {@render atas()}
-  <CariScan bind:nilai={cari} label="Cari barang yang dihitung" {scan} />
+  <CariScan bind:nilai={cari} label={t('Cari barang yang mau dihitung', 'Search items to count')} {scan} />
 {/snippet}
 
 {#snippet satu(s: Sku)}
@@ -159,15 +166,15 @@
     <span class="nama">
       <b>{namaLengkap(s)}</b>
       {#if !h}
-        <span class="redup">belum dihitung</span>
+        <span class="redup">{t('belum dihitung', 'not counted')}</span>
       {:else if n}
-        <span class="beda angka">{bertanda(n, jumlah)} dari {jumlah(h.sistem)} di catatan{lihatModal && modalSku(s.sku) ? `, ${bertanda((modalSku(s.sku) * n) / 1000, rp)}` : ''}</span>
+        <span class="beda angka">{t(`${bertanda(n, jumlah)} dari ${jumlah(h.sistem)} di catatan`, `${bertanda(n, jumlah)} vs. ${jumlah(h.sistem)} on record`)}{lihatModal && modalSku(s.sku) ? `, ${bertanda((modalSku(s.sku) * n) / 1000, rp)}` : ''}</span>
       {:else}
-        <span class="pas angka">pas dengan catatan</span>
+        <span class="pas angka">{t('pas dengan catatan', 'matches records')}</span>
       {/if}
     </span>
     <Isian
-      label="Hitungan {s.nama}"
+      label={t(`Hitungan ${s.nama}`, `Count for ${s.nama}`)}
       tanpaLabel
       jenis="jumlah"
       contoh="…"
@@ -180,35 +187,44 @@
 
 {#snippet daftar()}
   {#if !data.urut.some((b) => b.lacak)}
-    <Kosong judul="Belum ada stok yang dihitung" ket="Tambahkan barangnya dulu, baru bisa dihitung.">
-      <Tombol onklik={() => kasir.pindah('barang')}>Buka daftar barang</Tombol>
+    <Kosong judul={t('Belum ada stok yang dihitung', 'No tracked stock yet')} ket={t('Tambahkan barangnya dulu, baru bisa dihitung.', 'Add items first, then you can count them.')}>
+      <Tombol onklik={() => kasir.pindah('barang')}>{t('Buka daftar barang', 'Open Items')}</Tombol>
     </Kosong>
   {:else}
     <div class="saring">
-      <Kategori pilihan={[{ id: '', nama: 'Semua' }, ...data.setelan.kategori]} terpilih={kategori} onpilih={(k) => ((isi.kategori = k), (cari = ''))} />
+      <Kategori pilihan={[{ id: '', nama: t('Semua', 'All') }, ...data.setelan.kategori]} terpilih={kategori} onpilih={(k) => ((isi.kategori = k), (cari = ''))} />
       <Segmen
-        label="Yang ditampilkan"
-        pilihan={[{ id: 'semua', teks: 'Semua', ket: angka(semua.length) }, { id: 'belum', teks: 'Belum', ket: angka(belum) }, { id: 'selisih', teks: 'Selisih', ket: angka(selisih.length) }]}
+        label={t('Yang ditampilkan', 'Show')}
+        pilihan={[
+          { id: 'semua', teks: t('Semua', 'All'), ket: angka(semua.length) },
+          { id: 'belum', teks: t('Belum', 'Uncounted'), ket: angka(belum) },
+          { id: 'selisih', teks: t('Selisih', 'Mismatch'), ket: angka(selisih.length) },
+        ]}
         terpilih={saring}
         onpilih={(s) => (saring = s as typeof saring)}
       />
     </div>
-    {#if perUnit}<p class="redup perunit">{perUnit} barang bernomor seri nggak ada di sini. Yang hilang dipilih nomornya di Sesuaikan.</p>{/if}
+    {#if perUnit}<p class="redup perunit">
+        {t(
+          `${perUnit} barang bernomor seri nggak ada di sini. Kalau ada yang hilang, pilih nomornya di Sesuaikan.`,
+          `${perUnit} serialized ${perUnit === 1 ? "item isn't" : "items aren't"} listed here. Pick missing serials in Adjust.`,
+        )}
+      </p>{/if}
     {#if discan && skunya(discan) && !cari}
-      <div class="discan"><p class="redup">Baru discan</p>{@render satu(skunya(discan)!)}</div>
+      <div class="discan"><p class="redup">{t('Baru discan', 'Just scanned')}</p>{@render satu(skunya(discan)!)}</div>
     {/if}
     {#if tampil.length}
       <Maya isi={tampil} {wadah} tinggi={lebar.current ? 64 : 80} sela={3} kunci={(s) => s.sku} {satu} />
     {:else if cari.trim()}
-      <Kosong judul="Nggak ada “{cari.trim()}” di sini">
-        {#if kategori || saring !== 'semua'}<Tombol onklik={() => ((isi.kategori = ''), (saring = 'semua'))}>Cari di semua barang</Tombol>{/if}
+      <Kosong judul={t(`Nggak ada “${cari.trim()}” di sini`, `No match for “${cari.trim()}” here`)}>
+        {#if kategori || saring !== 'semua'}<Tombol onklik={() => ((isi.kategori = ''), (saring = 'semua'))}>{t('Cari di semua barang', 'Search all items')}</Tombol>{/if}
       </Kosong>
     {:else if saring === 'belum'}
-      <Kosong judul="Semuanya sudah dihitung" ket="Periksa selisihnya, lalu simpan." />
+      <Kosong judul={t('Semuanya sudah dihitung', 'Everything is counted')} ket={t('Cek selisihnya, lalu simpan.', 'Check the mismatches, then save.')} />
     {:else if saring === 'selisih'}
-      <Kosong judul="Belum ada selisih" ket="Barang yang hitungannya beda dari catatan muncul di sini." />
+      <Kosong judul={t('Belum ada selisih', 'No mismatches yet')} ket={t('Barang yang hitungannya beda dari catatan muncul di sini.', "Items with counts that don't match records show up here.")} />
     {:else}
-      <Kosong judul="Kategori ini nggak punya stok" />
+      <Kosong judul={t('Nggak ada stok yang dihitung di kategori ini', 'No tracked stock in this category')} />
     {/if}
   {/if}
 {/snippet}
@@ -216,7 +232,11 @@
 {#snippet rincian()}
   {#if dihitung.length}
     <div class="rincian">
-      <p><b>{angka(dihitung.length)} dihitung</b>{belum ? `, ${angka(belum)} belum. Yang belum dihitung nggak diubah.` : ', semuanya lengkap.'}</p>
+      <p>
+        <b>{t(`${angka(dihitung.length)} dihitung`, `${angka(dihitung.length)} counted`)}</b>{belum
+          ? t(`, ${angka(belum)} belum. Yang belum dihitung nggak diubah.`, `, ${angka(belum)} to go. Uncounted stock stays as is.`)
+          : t(', semuanya lengkap.', ', all done.')}
+      </p>
       {#if selisih.length}
         <ul>
           {#each selisih.slice(0, 60) as x (x.s.sku)}
@@ -226,35 +246,37 @@
             </li>
           {/each}
         </ul>
-        {#if selisih.length > 60}<p class="redup">dan {selisih.length - 60} lainnya</p>{/if}
+        {#if selisih.length > 60}<p class="redup">{t(`dan ${selisih.length - 60} lainnya`, `and ${selisih.length - 60} more`)}</p>{/if}
       {:else}
-        <p>Semua hitungannya pas dengan catatan.</p>
+        <p>{t('Semua hitungannya pas dengan catatan.', 'Every count matches the records.')}</p>
       {/if}
-      <Isian label="Catatan" bind:nilai={isi.catatan} contoh="boleh kosong" maks={120} />
-      <div><Tombol ragam="bahaya" ikon="arrow-counter-clockwise" onklik={ulang}>Hapus semua hitungan</Tombol></div>
+      <Isian label={t('Catatan', 'Note')} bind:nilai={isi.catatan} contoh={t('boleh kosong', 'optional')} maks={120} />
+      <div><Tombol ragam="bahaya" ikon="arrow-counter-clockwise" onklik={ulang}>{t('Hapus semua hitungan', 'Clear all counts')}</Tombol></div>
     </div>
   {:else}
-    <p class="redup">Isi jumlah yang benar-benar ada di rak, atau scan barangnya satu per satu. Boleh ditinggal dulu, hitungannya tersimpan sendiri.</p>
+    <p class="redup">{t('Isi jumlah yang benar-benar ada di rak, atau scan barangnya satu per satu. Boleh ditinggal dulu, hitungannya tersimpan sendiri.', "Enter what's actually on the shelf, or scan items one by one. Your counts save automatically, so you can come back later.")}</p>
   {/if}
 {/snippet}
 
 {#snippet kaki()}
   <KakiKerja
-    label={lihatModal && nilai ? 'Nilai selisih' : selisih.length ? 'Selisih' : 'Dihitung'}
-    nilai={lihatModal && nilai ? bertanda(nilai, rp) : `${selisih.length || dihitung.length} barang`}
+    label={lihatModal && nilai ? t('Nilai selisih', 'Mismatch value') : selisih.length ? t('Selisih', 'Mismatch') : t('Dihitung', 'Counted')}
+    nilai={lihatModal && nilai
+      ? bertanda(nilai, rp)
+      : t(`${selisih.length || dihitung.length} barang`, `${selisih.length || dihitung.length} ${(selisih.length || dihitung.length) === 1 ? 'item' : 'items'}`)}
     nonaktif={!dihitung.length || sibuk}
     onklik={() => (lebar.current ? simpan() : (periksa = true))}
   >
-    {lebar.current ? 'Simpan opname' : 'Periksa selisih'}
+    {lebar.current ? t('Simpan opname', 'Save count') : t('Cek hitungan', 'Review count')}
   </KakiKerja>
 {/snippet}
 
-<BidangKerja judul="Hasil opname" atas={kepala} isi={daftar} bind:wadah hanyaLebar {rincian} {kaki} />
+<BidangKerja judul={t('Hasil opname', 'Count results')} atas={kepala} isi={daftar} bind:wadah hanyaLebar {rincian} {kaki} />
 
 {#if periksa}
-  <Lembar judul="Hasil opname" tutup={() => (periksa = false)}>
+  <Lembar judul={t('Hasil opname', 'Count results')} tutup={() => (periksa = false)}>
     {@render rincian()}
-    {#snippet kaki()}<Tombol ragam="aksi" besar nonaktif={sibuk} onklik={simpan}>Simpan opname</Tombol>{/snippet}
+    {#snippet kaki()}<Tombol ragam="aksi" besar nonaktif={sibuk} onklik={simpan}>{t('Simpan opname', 'Save count')}</Tombol>{/snippet}
   </Lembar>
 {/if}
 

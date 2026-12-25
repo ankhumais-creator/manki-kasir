@@ -2,6 +2,7 @@
   import { untrack } from 'svelte'
   import { data } from '../../aplikasi/data.svelte.ts'
   import { tahanMundur } from '../../aplikasi/kembali.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { NAMA_PERAN } from '../../inti/izin.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
@@ -25,8 +26,8 @@
   <li>
     <button type="button" onclick={() => (pilih = p.id)}>
       <span>
-        <b class="potong">{p.nama}{p.id === data.saya?.id ? ' (kamu)' : ''}</b>
-        <span class="redup">{NAMA_PERAN[p.peran].nama}{p.nonaktif || p.peran === 'petugas' ? '' : p.pin ? ', masuk dengan PIN' : ', belum ada PIN'}</span>
+        <b class="potong">{p.nama}{p.id === data.saya?.id ? t(' (kamu)', ' (you)') : ''}</b>
+        <span class="redup">{NAMA_PERAN[p.peran].nama}{p.nonaktif || p.peran === 'petugas' ? '' : p.pin ? t(', masuk dengan PIN', ', signs in with a PIN') : t(', belum ada PIN', ', no PIN yet')}</span>
       </span>
       <Ikon nama="caret-right" ukuran={16} />
     </button>
@@ -34,13 +35,13 @@
 {/snippet}
 
 {#if pilih !== null}
-  <button type="button" class="kembali" onclick={kembali}><Ikon nama="arrow-left" ukuran={18} />Semua pengguna</button>
+  <button type="button" class="kembali" onclick={kembali}><Ikon nama="arrow-left" ukuran={18} />{t('Semua pengguna', 'All users')}</button>
   {#key pilih}<Orang id={pilih || null} {awal} selesai={kembali} />{/key}
 {:else}
   <ul>{#each aktif as p (p.id)}{@render baris(p)}{/each}</ul>
-  <div class="tambah"><Tombol ikon="user-plus" onklik={() => (pilih = '')}>Tambah pengguna</Tombol></div>
+  <div class="tambah"><Tombol ikon="user-plus" onklik={() => (pilih = '')}>{t('Tambah pengguna', 'Add user')}</Tombol></div>
   {#if nonaktif.length}
-    <h3>Nggak aktif</h3>
+    <h3>{t('Nggak aktif', 'Inactive')}</h3>
     <ul>{#each nonaktif as p (p.id)}{@render baris(p)}{/each}</ul>
   {/if}
 {/if}

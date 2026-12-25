@@ -1,41 +1,62 @@
 import { data } from '../../aplikasi/data.svelte.ts'
+import { t } from '../../inti/bahasa.ts'
 import { hitung } from '../../inti/hitung.ts'
 import { idBaru, tulisTanggal } from '../../inti/jam.ts'
 import type { Barang, Promo, Seribu } from '../../inti/jenis.ts'
 import { jumlah, rp } from '../../inti/uang.ts'
 
 /** Senin dulu, seperti di kalender. */
-export const HARI: [number, string][] = [[1, 'Senin'], [2, 'Selasa'], [3, 'Rabu'], [4, 'Kamis'], [5, 'Jumat'], [6, 'Sabtu'], [0, 'Minggu']]
-export const tulisJam = (menit: number) => `${String(Math.floor(menit / 60)).padStart(2, '0')}.${String(menit % 60).padStart(2, '0')}`
+export const HARI: [number, string][] = [
+  [1, t('Senin', 'Monday')], [2, t('Selasa', 'Tuesday')], [3, t('Rabu', 'Wednesday')], [4, t('Kamis', 'Thursday')],
+  [5, t('Jumat', 'Friday')], [6, t('Sabtu', 'Saturday')], [0, t('Minggu', 'Sunday')],
+]
+export const tulisJam = (menit: number) => `${String(Math.floor(menit / 60)).padStart(2, '0')}${t('.', ':')}${String(menit % 60).padStart(2, '0')}`
 const persen = (p: number) => `${jumlah(p * 10)}%`
-const sebut = (isi: string[]) => (isi.length > 1 ? `${isi.slice(0, -1).join(', ')} dan ${isi.at(-1)}` : (isi[0] ?? ''))
+const sebut = (isi: string[]) => (isi.length > 1 ? `${isi.slice(0, -1).join(', ')}${t(' dan ', isi.length > 2 ? ', and ' : ' and ')}${isi.at(-1)}` : (isi[0] ?? ''))
 
 function tulisHari(hari: number[]): string {
   const i = HARI.flatMap(([id], i) => (hari.includes(id) ? [i] : []))
   if (!i.length || i.length === 7) return ''
   const nama = i.map((n) => HARI[n][1])
-  return i.length > 2 && i.at(-1)! - i[0] === i.length - 1 ? `${nama[0]} sampai ${nama.at(-1)}` : sebut(nama)
+  return i.length > 2 && i.at(-1)! - i[0] === i.length - 1 ? t(`${nama[0]} sampai ${nama.at(-1)}`, `${nama[0]} to ${nama.at(-1)}`) : sebut(nama)
 }
 
-/** "Kopi susu Rp15.000, Senin sampai Jumat jam 14.00 sampai 17.00" */
+/** "Kopi susu Rp15.000, Senin sampai Jumat jam 14.00 sampai 17.00", atau kalimat Inggrisnya. */
 export function kalimatPromo(p: Promo): string {
   const kena = [
-    ...(p.barang ?? []).map((id) => data.barangnya(id)?.nama ?? 'barang yang sudah nggak ada'),
-    ...(p.kategori ?? []).map((id) => `semua ${data.kategorinya(id).toLowerCase() || 'isi kategori yang sudah nggak ada'}`),
+    ...(p.barang ?? []).map((id) => data.barangnya(id)?.nama ?? t('barang yang sudah nggak ada', 'a deleted item')),
+    ...(p.kategori ?? []).map((id) => {
+      const k = data.kategorinya(id).toLowerCase()
+      return k ? t(`semua ${k}`, `all ${k}`) : t('semua isi kategori yang sudah nggak ada', 'everything in a deleted category')
+    }),
   ]
-  const apa = !kena.length ? 'semua barang' : kena.length > 3 ? `${kena.slice(0, 2).join(', ')}, dan ${kena.length - 2} lainnya` : sebut(kena)
+  const apa = !kena.length
+    ? t('semua barang', 'all items')
+    : kena.length > 3
+      ? t(`${kena.slice(0, 2).join(', ')}, dan ${kena.length - 2} lainnya`, `${kena.slice(0, 2).join(', ')}, and ${kena.length - 2} more`)
+      : sebut(kena)
   const inti = {
-    persen: () => `${apa} potong ${persen(p.nilai)}`,
-    rupiah: () => `${apa} potong ${rp(p.nilai)}`,
-    harga: () => `${apa} ${rp(p.nilai)}`,
-    gratis: () => `${apa} beli ${p.beli ?? 1} gratis ${p.nilai}`,
-    struk: () => `potong ${persen(p.nilai)}${p.minimal ? ` kalau belanja mulai ${rp(p.minimal)}` : ' buat seluruh belanja'}`,
+    persen: () => t(`${apa} diskon ${persen(p.nilai)}`, `${persen(p.nilai)} off ${apa}`),
+    rupiah: () => t(`${apa} diskon ${rp(p.nilai)}`, `${rp(p.nilai)} off ${apa}`),
+    harga: () => t(`${apa} ${rp(p.nilai)}`, `${apa} for ${rp(p.nilai)}`),
+    gratis: () => t(`${apa} beli ${p.beli ?? 1} gratis ${p.nilai}`, `${apa}: buy ${p.beli ?? 1}, get ${p.nilai} free`),
+    struk: () =>
+      p.minimal
+        ? t(`diskon ${persen(p.nilai)} minimal belanja ${rp(p.minimal)}`, `${persen(p.nilai)} off purchases of ${rp(p.minimal)} or more`)
+        : t(`diskon ${persen(p.nilai)} buat total belanja`, `${persen(p.nilai)} off the entire purchase`),
   }[p.jenis]()
-  const waktu = [
-    p.mulai && p.sampai ? `${tulisTanggal(p.mulai)} sampai ${tulisTanggal(p.sampai)}` : p.mulai ? `mulai ${tulisTanggal(p.mulai)}` : p.sampai ? `sampai ${tulisTanggal(p.sampai)}` : '',
-    [tulisHari(p.hari ?? []), p.jam && `jam ${tulisJam(p.jam[0])} sampai ${tulisJam(p.jam[1])}`].filter(Boolean).join(' '),
-  ]
-  const kalimat = [inti, p.jenis !== 'struk' && p.minimal ? `paling sedikit ${jumlah(p.minimal)}` : '', ...waktu, p.member ? 'khusus member' : ''].filter(Boolean).join(', ')
+  const tanggalnya =
+    p.mulai && p.sampai
+      ? t(`${tulisTanggal(p.mulai)} sampai ${tulisTanggal(p.sampai)}`, `${tulisTanggal(p.mulai)} to ${tulisTanggal(p.sampai)}`)
+      : p.mulai
+        ? t(`mulai ${tulisTanggal(p.mulai)}`, `from ${tulisTanggal(p.mulai)}`)
+        : p.sampai
+          ? t(`sampai ${tulisTanggal(p.sampai)}`, `until ${tulisTanggal(p.sampai)}`)
+          : ''
+  const jamnya = p.jam && t(`jam ${tulisJam(p.jam[0])} sampai ${tulisJam(p.jam[1])}`, `${tulisJam(p.jam[0])} to ${tulisJam(p.jam[1])}`)
+  const waktu = [tanggalnya, [tulisHari(p.hari ?? []), jamnya].filter(Boolean).join(t(' ', ', '))]
+  const paling = p.jenis !== 'struk' && p.minimal ? t(`minimal ${jumlah(p.minimal)}`, `at least ${jumlah(p.minimal)}`) : ''
+  const kalimat = [inti, paling, ...waktu, p.member ? t('khusus member', 'members only') : ''].filter(Boolean).join(', ')
   return kalimat[0].toUpperCase() + kalimat.slice(1)
 }
 
@@ -102,12 +123,12 @@ export function dariIsian(i: IsianPromo): Promo {
 
 /** Apa yang masih kurang, atau '' kalau sudah bisa disimpan. */
 export function kurangnya(p: Promo): string {
-  if (!p.nama) return 'Kasih nama promonya. Namanya muncul di struk.'
-  if (p.jenis === 'gratis' && (!p.nilai || !p.beli)) return 'Isi beli berapa dan gratis berapa.'
-  if (!p.nilai) return p.jenis === 'harga' ? 'Isi harga khususnya.' : 'Isi besar potongannya.'
-  if ((p.jenis === 'persen' || p.jenis === 'struk') && p.nilai > 10_000) return 'Potongan paling besar 100%.'
-  if (p.mulai && p.sampai && p.sampai < p.mulai) return 'Tanggal selesainya lebih dulu dari tanggal mulainya.'
-  if (p.jam && p.jam[0] === p.jam[1]) return 'Jam mulai dan selesainya sama.'
+  if (!p.nama) return t('Kasih nama promonya. Namanya muncul di struk.', 'Name the promo. The name shows on receipts.')
+  if (p.jenis === 'gratis' && (!p.nilai || !p.beli)) return t('Isi beli berapa dan gratis berapa.', 'Enter how many to buy and how many are free.')
+  if (!p.nilai) return p.jenis === 'harga' ? t('Isi harga khususnya.', 'Enter the special price.') : t('Isi besar potongannya.', 'Enter the discount.')
+  if ((p.jenis === 'persen' || p.jenis === 'struk') && p.nilai > 10_000) return t('Potongan maksimal 100%.', 'Discount can’t be over 100%.')
+  if (p.mulai && p.sampai && p.sampai < p.mulai) return t('Tanggal selesainya lebih dulu dari tanggal mulainya.', 'The end date is before the start date.')
+  if (p.jam && p.jam[0] === p.jam[1]) return t('Jam mulai dan selesainya sama.', 'Start and end times are the same.')
   return ''
 }
 
@@ -127,7 +148,7 @@ export function contohPromo(p: Promo): ContohPromo | null {
   const kena = (b: Barang) => (!p.barang?.length && !p.kategori?.length) || !!p.barang?.includes(b.id) || !!p.kategori?.includes(b.kategori)
   const b: Barang | undefined =
     p.jenis === 'struk'
-      ? { id: '', nama: 'Belanja', harga: Math.max(p.minimal ?? 0, 100_000), satuan: '', kategori: '', warna: 'batu', lacak: false }
+      ? { id: '', nama: t('Belanja', 'Purchase'), harga: Math.max(p.minimal ?? 0, 100_000), satuan: '', kategori: '', warna: 'batu', lacak: false }
       : data.dijual.find((b) => b.harga && kena(b))
   if (!b) return null
   const banyak = p.jenis === 'gratis' ? ((p.beli ?? 1) + p.nilai) * 1000 : p.jenis === 'struk' ? 1000 : Math.max(1000, p.minimal ?? 0)
@@ -137,7 +158,7 @@ export function contohPromo(p: Promo): ContohPromo | null {
   })
   const [baris] = h.baris
   return {
-    apa: p.jenis === 'struk' ? 'Belanja' : `${baris.nama}, ${jumlah(banyak)} ${b.satuan}`,
+    apa: p.jenis === 'struk' ? t('Belanja', 'Purchase') : `${baris.nama}, ${jumlah(banyak)} ${b.satuan}`,
     semula: h.kotor, jadi: h.total,
     ...(baris.modal > h.total && { modal: baris.modal }),
   }

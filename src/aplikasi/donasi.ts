@@ -1,16 +1,21 @@
+import { bahasa, t } from '../inti/bahasa.ts'
+
 /** Semua teks dan tautan donasi/saran Manki ada di sini. */
+/** Ajakan donasi hanya muncul dalam bahasa Indonesia. */
+export const adaDonasi = bahasa === 'id'
+
 export const TEKS_DONASI = {
-  judul: 'Aplikasi ini gratis',
-  isi: 'Kalau kepake, boleh dukung pakai donasi. Jumlahnya bebas.',
-  qris: 'Donasi lewat QRIS',
-  nanti: 'Nanti aja',
-  sudah: 'Aku sudah donasi',
-  saran: 'Kirim saran',
-  dukung: 'Dukung pakai donasi',
+  judul: t('Aplikasi ini gratis', 'This app is free'),
+  isi: t('Kalau kepake, boleh dukung pakai donasi. Jumlahnya bebas.', 'If you find it useful, you can donate any amount.'),
+  qris: t('Donasi lewat QRIS', 'Donate with QRIS'),
+  nanti: t('Nanti aja', 'Maybe later'),
+  sudah: t('Aku sudah donasi', 'I already donated'),
+  saran: t('Kirim saran', 'Send feedback'),
+  dukung: t('Dukung pakai donasi', 'Donate'),
 }
 
-export const TAUTAN_DUKUNG = 'https://kodokapp.com/dukung'
-export const tautanSaran = (versi: string) => `https://kodokapp.com/saran?app=manki&v=${encodeURIComponent(versi)}`
+export const TAUTAN_DUKUNG = t('https://kodokapp.com/dukung', 'https://kodokapp.com/en/support')
+export const tautanSaran = (versi: string) => `${t('https://kodokapp.com/saran', 'https://kodokapp.com/en/feedback')}?app=manki&v=${encodeURIComponent(versi)}`
 
 const KUNCI = 'manki.sudahdonasi'
 

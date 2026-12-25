@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { boleh } from '../../inti/izin.ts'
   import type { Potongan } from '../../inti/jenis.ts'
   import { angka, jumlah, nilaiPotongan, persen, rp } from '../../inti/uang.ts'
@@ -39,27 +40,27 @@
 </script>
 
 <Lembar
-  judul={h ? `Diskon ${h.nama}` : 'Diskon struk'}
+  judul={h ? t(`Diskon ${h.nama}`, `Discount on ${h.nama}`) : t('Diskon struk', 'Receipt discount')}
   {tutup}
   tekan={papanKetik(ketik, () => void (potongan.nilai ? pasang(potongan) : ada && pasang()))}
 >
   <Kata
     pilihan={[
-      { id: 'persen', teks: 'Persen' },
+      { id: 'persen', teks: t('Persen', 'Percent') },
       { id: 'rupiah', teks: 'Rupiah' },
     ]}
     nilai={jenis}
     onpilih={(j) => (jenis = j)}
-    label="Jenis diskon"
+    label={t('Jenis diskon', 'Discount type')}
     peran="pilihan"
   />
   <Hasil teks={jenis === 'persen' ? `${ketikan.teks || 0}%` : rp(ketikan.nilai)} samar={!potongan.nilai}>
-    {rp(dari)} jadi {rp(dari - nilai)}
-    {#if lewat}<br /><span class="redup">Di atas {jumlah(batas * 10)}% perlu PIN atasan.</span>{/if}
+    {t(`${rp(dari)} jadi ${rp(dari - nilai)}`, `${rp(dari)} becomes ${rp(dari - nilai)}`)}
+    {#if lewat}<br /><span class="redup">{t(`Di atas ${jumlah(batas * 10)}% perlu PIN atasan.`, `Above ${jumlah(batas * 10)}% needs a manager PIN.`)}</span>{/if}
   </Hasil>
   <div class="cepat">
     <Segmen
-      label="Diskon yang sering"
+      label={t('Diskon yang sering dipakai', 'Common discounts')}
       pilihan={(jenis === 'persen' ? [5, 10, 15, 20, 50] : [500, 1000, 2000, 5000]).map((n) => ({
         id: n,
         teks: jenis === 'persen' ? `${n}%` : angka(n),
@@ -71,8 +72,8 @@
   </div>
   {#snippet kaki()}
     <div class="kaki">
-      {#if ada}<Tombol onklik={() => void pasang()}>Hapus diskon</Tombol>{/if}
-      <Tombol ragam="aksi" besar pintas="Enter" nonaktif={!potongan.nilai} onklik={() => void pasang(potongan)}>Pasang diskon</Tombol>
+      {#if ada}<Tombol onklik={() => void pasang()}>{t('Hapus diskon', 'Remove discount')}</Tombol>{/if}
+      <Tombol ragam="aksi" besar pintas="Enter" nonaktif={!potongan.nilai} onklik={() => void pasang(potongan)}>{t('Pasang diskon', 'Apply discount')}</Tombol>
     </div>
   {/snippet}
 </Lembar>

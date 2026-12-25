@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { t } from '../inti/bahasa.ts'
   /** Kode QR sebagai satu jalur SVG, dibuat di perangkat tanpa internet. */
-  let { isi, label = 'Kode QRIS' }: { isi: string; label?: string } = $props()
+  let { isi, label = t('Kode QRIS', 'QRIS code') }: { isi: string; label?: string } = $props()
   let kode = $state.raw<{ data: boolean[][]; size: number }>()
   // Pembuatnya diunduh saat pertama kali ditampilkan, supaya tidak memberatkan pembukaan pertama.
   $effect(() => {

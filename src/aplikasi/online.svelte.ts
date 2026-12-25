@@ -1,3 +1,4 @@
+import { t } from '../inti/bahasa.ts'
 import type { SembarangDokumen } from '../inti/jenis.ts'
 import { VERSI_TABEL } from '../inti/proyeksi.ts'
 import * as db from '../data/db.ts'
@@ -55,10 +56,11 @@ async function minta<T>(jalan: string, isi: object = {}, token?: string): Promis
       signal: AbortSignal.timeout(20_000),
     })
   } catch {
-    throw new GagalOnline('Server nggak bisa dihubungi. Cek internetnya, lalu coba lagi.', 0)
+    throw new GagalOnline(t('Server nggak bisa dihubungi. Cek internetnya, lalu coba lagi.', "Can't reach the server. Check your internet, then try again."), 0)
   }
-  const hasil = (await r.json().catch(() => null)) as (T & { pesan?: string }) | null
-  if (!r.ok || !hasil) throw new GagalOnline(hasil?.pesan ?? 'Server lagi bermasalah. Coba sebentar lagi.', r.status)
+  const hasil = (await r.json().catch(() => null)) as (T & { pesan?: string; pesan_en?: string }) | null
+  if (!r.ok || !hasil)
+    throw new GagalOnline(hasil?.pesan ? t(hasil.pesan, hasil.pesan_en ?? hasil.pesan) : t('Server lagi bermasalah. Coba sebentar lagi.', 'The server is having trouble. Try again in a moment.'), r.status)
   return hasil
 }
 
@@ -85,8 +87,8 @@ async function olahSandi(login: string, sandi: string): Promise<string> {
 
 function periksaMasuk(login: string, sandi: string): string {
   const baku = bakuLogin(login)
-  if (!baku) throw new Error('Isi nomor HP atau email yang benar.')
-  if (sandi.length < SANDI_TERPENDEK) throw new Error(`Kata sandi minimal ${SANDI_TERPENDEK} huruf.`)
+  if (!baku) throw new Error(t('Isi nomor HP atau email yang benar.', 'Enter a valid phone number or email.'))
+  if (sandi.length < SANDI_TERPENDEK) throw new Error(t(`Kata sandi minimal ${SANDI_TERPENDEK} karakter.`, `Use at least ${SANDI_TERPENDEK} characters for the password.`))
   return baku
 }
 
@@ -95,7 +97,7 @@ export function namaPerangkat(): string {
   const ua = navigator.userAgent
   const model = /Android [\d.]+; ([^;)]+?)(?: Build|\))/.exec(ua)?.[1]
   if (model && model.length > 2) return model
-  return /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'HP Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'PC Windows' : 'Perangkat'
+  return /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? t('HP Android', 'Android phone') : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? t('PC Windows', 'Windows PC') : t('Perangkat', 'Device')
 }
 
 class Online implements Gudang {

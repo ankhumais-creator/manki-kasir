@@ -1,8 +1,9 @@
 <script lang="ts">
   import Ikon from './Ikon.svelte'
+  import { t } from '../inti/bahasa.ts'
 
   /** Isian cari untuk layar pengelolaan. F2 memindahkan kursor ke sini. */
-  let { nilai = $bindable(''), label = 'Cari', onenter, ontombol }: {
+  let { nilai = $bindable(''), label = t('Cari', 'Search'), onenter, ontombol }: {
     nilai: string
     label?: string
     onenter?: () => void
@@ -17,7 +18,7 @@
   <span class="hanya-pembaca">{label}</span>
   <input bind:this={isian} bind:value={nilai} data-cari type="text" placeholder={label} autocomplete="off" onkeydown={(e) => (e.key === 'Enter' ? onenter?.() : ontombol?.(e))} />
   {#if nilai}
-    <button type="button" aria-label="Hapus pencarian" onclick={() => ((nilai = ''), isian.focus())}><Ikon nama="x" ukuran={18} /></button>
+    <button type="button" aria-label={t('Hapus pencarian', 'Clear search')} onclick={() => ((nilai = ''), isian.focus())}><Ikon nama="x" ukuran={18} /></button>
   {/if}
 </label>
 

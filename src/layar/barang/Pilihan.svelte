@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../inti/bahasa.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Isian from '../../komponen/Isian.svelte'
   import Segmen from '../../komponen/Segmen.svelte'
@@ -11,29 +12,29 @@
 
 {#each isi as g, i (g.id)}
   <div class="grup">
-    <Isian label="Nama kelompok" bind:nilai={isi[i].nama} contoh={i ? 'Tambahan' : 'Ukuran'} maks={30} />
+    <Isian label={t('Nama kelompok', 'Group name')} bind:nilai={isi[i].nama} contoh={i ? t('Tambahan', 'Extras') : t('Ukuran', 'Size')} maks={30} />
     <Segmen
-      label="Cara memilih {g.nama}"
-      pilihan={[{ id: 'satu', teks: 'Pilih satu' }, { id: 'banyak', teks: 'Boleh banyak' }]}
+      label={t(`Cara memilih ${g.nama}`, `How to pick ${g.nama}`)}
+      pilihan={[{ id: 'satu', teks: t('Pilih satu', 'Pick one') }, { id: 'banyak', teks: t('Boleh banyak', 'Pick multiple') }]}
       terpilih={g.banyak ? 'banyak' : 'satu'}
       onpilih={(c) => (isi[i].banyak = c === 'banyak')}
     />
     <div class="baris">
       {#each g.isi as p, n (p.id)}
-        <Isian label="Pilihan" tanpaLabel={n > 0} bind:nilai={isi[i].isi[n].nama} contoh={['Biasa', 'Jumbo'][n] ?? ''} maks={40} />
-        <Isian label="Tambah harga" tanpaLabel={n > 0} jenis="uang" bind:nilai={isi[i].isi[n].tambah} contoh="0" />
-        <button type="button" aria-label="Hapus pilihan {p.nama || n + 1}" onclick={() => isi[i].isi.splice(n, 1)}><Ikon nama="x" ukuran={18} /></button>
+        <Isian label={t('Pilihan', 'Option')} tanpaLabel={n > 0} bind:nilai={isi[i].isi[n].nama} contoh={[t('Biasa', 'Regular'), 'Jumbo'][n] ?? ''} maks={40} />
+        <Isian label={t('Tambahan harga', 'Extra charge')} tanpaLabel={n > 0} jenis="uang" bind:nilai={isi[i].isi[n].tambah} contoh="0" />
+        <button type="button" aria-label={t(`Hapus pilihan ${p.nama || n + 1}`, `Remove option ${p.nama || n + 1}`)} onclick={() => isi[i].isi.splice(n, 1)}><Ikon nama="x" ukuran={18} /></button>
       {/each}
     </div>
     <div class="alat">
-      <Tombol ikon="plus" onklik={() => isi[i].isi.push(pilihanBaru())}>Pilihan</Tombol>
-      <Tombol ragam="bahaya" ikon="trash" onklik={() => isi.splice(i, 1)}>Hapus kelompok</Tombol>
+      <Tombol ikon="plus" onklik={() => isi[i].isi.push(pilihanBaru())}>{t('Pilihan', 'Option')}</Tombol>
+      <Tombol ragam="bahaya" ikon="trash" onklik={() => isi.splice(i, 1)}>{t('Hapus kelompok', 'Remove group')}</Tombol>
     </div>
   </div>
 {:else}
-  <p class="redup">Misalnya ukuran gelas (pilih satu) dan topping (boleh banyak), dengan tambahan harganya.</p>
+  <p class="redup">{t('Misalnya ukuran gelas (pilih satu) dan topping (boleh banyak), dengan tambahan harganya.', 'Like cup size (pick one) and toppings (pick multiple), with extra prices.')}</p>
 {/each}
-<Tombol ikon="plus" onklik={() => isi.push(grupBaru('', isi.length > 0))}>Tambah kelompok pilihan</Tombol>
+<Tombol ikon="plus" onklik={() => isi.push(grupBaru('', isi.length > 0))}>{t('Tambah kelompok pilihan', 'Add option group')}</Tombol>
 
 <style>
   .grup {

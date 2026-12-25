@@ -9,6 +9,7 @@
   import Maya from '../../komponen/Maya.svelte'
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Barang } from '../../inti/jenis.ts'
   import { labelHtml } from '../../inti/label.ts'
   import { angka, rp } from '../../inti/uang.ts'
@@ -59,15 +60,15 @@
     const kena = data.indeks.kodenya(kode)
     bunyi(!!kena)
     if (!kena) {
-      kasir.kabari(`Barcode ${kode} belum ada di daftar barang`)
-      return `Barcode ${kode} belum ada di daftar barang.`
+      kasir.kabari(t(`Barcode ${kode} belum ada di daftar barang`, `Barcode ${kode} isn't in your items`))
+      return t(`Barcode ${kode} belum ada di daftar barang.`, `Barcode ${kode} isn't in your items.`)
     }
     const b = kena.barang
     if (!barang.some((x) => x.id === b.id) && !tambahan.some((x) => x.id === b.id)) tambahan = [b, ...tambahan]
     const c = calonnya(b).find((c) => c.kunci === (kena.satuan ? `${b.id}|${kena.satuan.id}` : kena.varian ? `${b.id}:${kena.varian.id}` : c.kunci))
-    if (!c) return `${b.nama} belum punya harga.`
+    if (!c) return t(`${b.nama} belum punya harga.`, `${b.nama} has no price yet.`)
     geser(c, 1)
-    return `${c.nama}, ${banyak[c.kunci]} label`
+    return t(`${c.nama}, ${banyak[c.kunci]} label`, `${c.nama}, ${banyak[c.kunci]} ${banyak[c.kunci] === 1 ? 'label' : 'labels'}`)
   }
   pasang(() => {
     if (cari) cari = ''
@@ -86,16 +87,20 @@
 </script>
 
 {#snippet kepala()}
-  <KepalaKerja judul="Label harga" kembali={tutup} />
-  <CariScan bind:nilai={cari} label="Cari barang" {scan} />
+  <KepalaKerja judul={t('Label harga', 'Price labels')} kembali={tutup} />
+  <CariScan bind:nilai={cari} label={t('Cari barang', 'Search items')} {scan} />
 {/snippet}
 
 {#snippet pilihUkuran()}
   <div class="ukuran">
-    <p class="kelompok">Ukuran kertas</p>
+    <p class="kelompok">{t('Ukuran kertas', 'Paper size')}</p>
     <Segmen
-      label="Ukuran kertas"
-      pilihan={[{ id: 'a4', teks: 'A4', ket: '24 per lembar' }, { id: '58', teks: '58 mm', ket: 'printer struk' }, { id: '80', teks: '80 mm', ket: 'printer struk' }]}
+      label={t('Ukuran kertas', 'Paper size')}
+      pilihan={[
+        { id: 'a4', teks: 'A4', ket: t('24 per lembar', '24 per sheet') },
+        { id: '58', teks: '58 mm', ket: t('printer struk', 'receipt printer') },
+        { id: '80', teks: '80 mm', ket: t('printer struk', 'receipt printer') },
+      ]}
       terpilih={ukuran}
       onpilih={(u) => (ukuran = u as typeof ukuran)}
     />
@@ -105,9 +110,9 @@
 {#snippet isi()}
   {#if !lebar.current}{@render pilihUkuran()}{/if}
   <div class="alat">
-    <p class="redup">{angka(tampil.length)} pilihan</p>
-    <Tombol ragam="polos" nonaktif={!jumlah} onklik={() => (banyak = {})}>Kosongkan</Tombol>
-    <Tombol nonaktif={!tampil.length} onklik={() => (banyak = { ...banyak, ...Object.fromEntries(tampil.map((c) => [c.kunci, banyak[c.kunci] || 1])) })}>Satu tiap barang</Tombol>
+    <p class="redup">{t(`${angka(tampil.length)} pilihan`, `${angka(tampil.length)} ${tampil.length === 1 ? 'choice' : 'choices'}`)}</p>
+    <Tombol ragam="polos" nonaktif={!jumlah} onklik={() => (banyak = {})}>{t('Kosongkan', 'Clear')}</Tombol>
+    <Tombol nonaktif={!tampil.length} onklik={() => (banyak = { ...banyak, ...Object.fromEntries(tampil.map((c) => [c.kunci, banyak[c.kunci] || 1])) })}>{t('Satu tiap barang', 'One each')}</Tombol>
   </div>
   {#if tampil.length}
     <Maya isi={tampil} {wadah} tinggi={64} sela={3} kunci={(c) => c.kunci}>
@@ -117,18 +122,18 @@
           <Cip barang={c.barang} sisi={44} />
           <span class="nama">
             <b class="potong">{c.nama}</b>
-            <span class="redup potong angka">{rp(c.harga)} /{c.satuan}{#if !c.barcode}<span class="panjang">, tanpa barcode</span>{/if}</span>
+            <span class="redup potong angka">{rp(c.harga)} /{c.satuan}{#if !c.barcode}<span class="panjang">{t(', tanpa barcode', ', no barcode')}</span>{/if}</span>
           </span>
           <span class="geser">
-            <button type="button" aria-label="Kurangi label {c.nama}" disabled={!n} onclick={() => geser(c, -1)}><Ikon nama="minus" ukuran={18} /></button>
-            <b class="angka" aria-label="{n} label">{n}</b>
-            <button type="button" aria-label="Tambah label {c.nama}" onclick={() => geser(c, 1)}><Ikon nama="plus" ukuran={18} /></button>
+            <button type="button" aria-label={t(`Kurangi label ${c.nama}`, `Fewer labels for ${c.nama}`)} disabled={!n} onclick={() => geser(c, -1)}><Ikon nama="minus" ukuran={18} /></button>
+            <b class="angka" aria-label={t(`${n} label`, `${n} ${n === 1 ? 'label' : 'labels'}`)}>{n}</b>
+            <button type="button" aria-label={t(`Tambah label ${c.nama}`, `More labels for ${c.nama}`)} onclick={() => geser(c, 1)}><Ikon nama="plus" ukuran={18} /></button>
           </span>
         </div>
       {/snippet}
     </Maya>
   {:else}
-    <Kosong judul={cari.trim() ? `Nggak ada “${cari.trim()}”` : 'Belum ada barang yang berharga'} />
+    <Kosong judul={cari.trim() ? t(`Nggak ada “${cari.trim()}”`, `No match for “${cari.trim()}”`) : t('Belum ada barang yang punya harga', 'No items with a price yet')} />
   {/if}
 {/snippet}
 
@@ -137,10 +142,16 @@
 {/snippet}
 
 {#snippet kaki()}
-  <KakiKerja label={ukuran === 'a4' && jumlah ? `${Math.ceil(jumlah / 24)} lembar A4` : 'Yang dicetak'} nilai="{angka(jumlah)} label" nonaktif={!jumlah} onklik={cetak}>Cetak label</KakiKerja>
+  {const lembaran = $derived(Math.ceil(jumlah / 24))}
+  <KakiKerja
+    label={ukuran === 'a4' && jumlah ? t(`${lembaran} lembar A4`, `${lembaran} A4 ${lembaran === 1 ? 'sheet' : 'sheets'}`) : t('Yang dicetak', 'To print')}
+    nilai={t(`${angka(jumlah)} label`, `${angka(jumlah)} ${jumlah === 1 ? 'label' : 'labels'}`)}
+    nonaktif={!jumlah}
+    onklik={cetak}
+  >{t('Cetak label', 'Print labels')}</KakiKerja>
 {/snippet}
 
-<BidangKerja judul="Cetak label" atas={kepala} {isi} bind:wadah hanyaLebar {rincian} {kaki} />
+<BidangKerja judul={t('Cetak label', 'Print labels')} atas={kepala} {isi} bind:wadah hanyaLebar {rincian} {kaki} />
 
 <style>
   .ukuran {

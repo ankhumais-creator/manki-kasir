@@ -2,6 +2,7 @@
   import { untrack } from 'svelte'
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { jumlah, rp } from '../../inti/uang.ts'
   import Cip from '../../komponen/Cip.svelte'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -70,7 +71,7 @@
   const tutup = () => (kasir.kamera = false)
 </script>
 
-<Lembar judul="Pindai barcode" {tutup}>
+<Lembar judul={t('Scan barcode', 'Scan barcode')} {tutup}>
   <div class="layar">
     <!-- svelte-ignore a11y_media_has_caption -->
     <video bind:this={video} playsinline muted></video>
@@ -81,8 +82,8 @@
       <div class="ket">
         {#if keadaan === 'gagal'}
           <p>{salah}</p>
-          <Tombol onklik={() => coba++}>Coba lagi</Tombol>
-        {:else}<p>Menyalakan kamera</p>{/if}
+          <Tombol onklik={() => coba++}>{t('Coba lagi', 'Try again')}</Tombol>
+        {:else}<p>{t('Menyalakan kamera', 'Starting camera')}</p>{/if}
       </div>
     {/if}
   </div>
@@ -95,17 +96,17 @@
         <li>
           <Cip {barang} sisi={44} />
           <span class="nama"><b class="potong">{h.nama}</b><span class="redup angka">{rp(h.kotor - h.potongan)}</span></span>
-          <button type="button" aria-label="Kurangi {h.nama}" onclick={() => kasir.geser(k.kunci, -1)}><Ikon nama="minus" /></button>
+          <button type="button" aria-label={t(`Kurangi ${h.nama}`, `Decrease ${h.nama}`)} onclick={() => kasir.geser(k.kunci, -1)}><Ikon nama="minus" /></button>
           <output>{jumlah(k.jumlah)}</output>
-          <button type="button" aria-label="Tambah {h.nama}" onclick={() => kasir.geser(k.kunci, 1)}><Ikon nama="plus" /></button>
+          <button type="button" aria-label={t(`Tambah ${h.nama}`, `Increase ${h.nama}`)} onclick={() => kasir.geser(k.kunci, 1)}><Ikon nama="plus" /></button>
         </li>
       {/each}
     </ul>
   {:else}
-    <p class="redup petunjuk">Arahkan garis kuning ke barcode. Barang langsung masuk keranjang, satu demi satu.</p>
+    <p class="redup petunjuk">{t('Arahkan garis kuning ke barcode. Barang langsung masuk keranjang, satu demi satu.', 'Point the yellow line at a barcode. Items go straight into the cart, one by one.')}</p>
   {/if}
   {#snippet kaki()}
-    <Tombol ragam="aksi" besar onklik={tutup}>{kasir.keranjang.length ? `Selesai, ${rp(kasir.tagihan)}` : 'Selesai'}</Tombol>
+    <Tombol ragam="aksi" besar onklik={tutup}>{kasir.keranjang.length ? t(`Selesai, ${rp(kasir.tagihan)}`, `Done, ${rp(kasir.tagihan)}`) : t('Selesai', 'Done')}</Tombol>
   {/snippet}
 </Lembar>
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="galat_umum">Ada masalah di perangkat ini. Coba lagi.</string>
+    <string name="penuh">Penyimpanan perangkat ini penuh. Hapus foto atau aplikasi yang nggak dipakai, lalu coba lagi.</string>
+    <string name="izin_bluetooth">Izinkan akses Bluetooth (Perangkat di sekitar) buat Manki, lalu coba lagi.</string>
+    <string name="belum_bisa">Versi Manki di perangkat ini belum bisa pakai fitur itu. Perbarui aplikasinya.</string>
+    <string name="izin_usb">Izinkan Manki pakai printer USB-nya, lalu coba lagi.</string>
+    <string name="izin_berkas">Izinkan Manki menyimpan file, lalu coba lagi.</string>
+    <string name="bluetooth_mati">Nyalakan Bluetooth lalu coba lagi.</string>
+    <string name="printer_diam">Printer nggak menjawab. Nyalakan printernya lalu coba lagi.</string>
+    <string name="printer_tak_dikenal">Printer belum dikenali di perangkat ini. Buka Pengaturan lalu pilih printernya lagi.</string>
+    <string name="usb_lepas">Printer USB belum tersambung. Colokkan dan nyalakan printernya, lalu coba lagi.</string>
+    <string name="alamat_salah">Alamat printer jaringannya salah. Contoh: 192.168.1.50</string>
+    <string name="tanpa_bluetooth">Perangkat ini nggak punya Bluetooth. Pakai printer USB atau jaringan.</string>
+    <string name="wifi_sama">Sambungkan perangkat ini ke Wi-Fi yang sama dengan printernya, lalu coba lagi.</string>
+    <string name="printer_usb">Printer USB</string>
+    <string name="printer_jaringan">Printer jaringan</string>
+    <string name="tanpa_aplikasi">Nggak ada aplikasi yang bisa membukanya. Pasang dulu aplikasinya.</string>
+    <string name="perbarui_webview">Perbarui Android System WebView dulu, lalu buka Manki lagi.</string>
+    <string name="buka_play">Buka Play Store</string>
+</resources>

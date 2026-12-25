@@ -18,7 +18,7 @@ interface Kait {
   id: string
   tingkat: Tingkat
 }
-type Simpanan = { dari: number; n: number } | { tolak: string; status: number }
+type Simpanan = { dari: number; n: number } | { tolak: string; tolak_en: string; status: number }
 
 const MAKS_DOK = 1_000_000
 /** Satu usaha paling banyak 1 GB, supaya satu toko tidak menghabiskan jatah semua toko. */
@@ -158,11 +158,11 @@ export class Toko extends DurableObject<Env> {
    * Balasannya nomor sebelum dan sesudahnya, atau alasan penolakan.
    */
   private simpan(perangkat: string, dok: unknown): Simpanan {
-    if (this.berakhir()) return { tolak: BERAKHIR, status: 402 }
-    if (!Array.isArray(dok) || !dok.length || dok.length > 1000 || !dok.every(sah)) return { tolak: 'Isi kiriman nggak dikenali.', status: 400 }
+    if (this.berakhir()) return { tolak: BERAKHIR.pesan, tolak_en: BERAKHIR.pesan_en, status: 402 }
+    if (!Array.isArray(dok) || !dok.length || dok.length > 1000 || !dok.every(sah)) return { tolak: 'Data yang dikirim nggak dikenali.', tolak_en: "The server couldn't read that data.", status: 400 }
     const isi = dok.map((d) => JSON.stringify(d))
-    if (isi.some((x) => x.length > MAKS_DOK)) return { tolak: 'Ada catatan yang terlalu besar.', status: 413 }
-    if (this.sql.databaseSize > MAKS_ISI) return { tolak: 'Penyimpanan online toko ini penuh.', status: 507 }
+    if (isi.some((x) => x.length > MAKS_DOK)) return { tolak: 'Ada catatan yang terlalu besar.', tolak_en: 'One record is too big.', status: 413 }
+    if (this.sql.databaseSize > MAKS_ISI) return { tolak: 'Penyimpanan online toko ini penuh.', tolak_en: "This shop's online storage is full.", status: 507 }
     const sebelum = this.terakhir()
     const baru = isi.filter(
       (x, i) => this.sql.exec('INSERT OR IGNORE INTO dok (id, perangkat, isi) VALUES (?, ?, ?)', dok[i].id, perangkat, x).rowsWritten > 0,
@@ -211,7 +211,7 @@ export class Toko extends DurableObject<Env> {
 
   /** Hanya dipanggil Worker sesudah tokennya diperiksa lewat `kenal`. */
   override async fetch(minta: Request): Promise<Response> {
-    if (this.berakhir()) return Response.json({ pesan: BERAKHIR }, { status: 402 })
+    if (this.berakhir()) return Response.json(BERAKHIR, { status: 402 })
     const p = JSON.parse(minta.headers.get('x-perangkat')!) as Kait
     const { 0: luar, 1: dalam } = new WebSocketPair()
     // Sambungan lama perangkat yang sama biasanya sudah mati tanpa pamit.
@@ -231,7 +231,7 @@ export class Toko extends DurableObject<Env> {
       hasil = this.simpan((ws.deserializeAttachment() as Kait).id, p.dok)
     } catch (e) {
       console.error(e)
-      hasil = { tolak: 'Kiriman gagal disimpan.', status: 500 }
+      hasil = { tolak: 'Data gagal disimpan.', tolak_en: "Couldn't save the upload.", status: 500 }
     }
     ws.send(JSON.stringify({ t: 'terima', i, ...hasil }))
   }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../inti/bahasa.ts'
   import { pukul, tulisTanggal } from '../../inti/jam.ts'
   import { jumlah } from '../../inti/uang.ts'
   import type { Gerak } from './gerak.ts'
@@ -15,7 +16,7 @@
   </span>
   <span class="kanan angka">
     <b class={{ masuk: g.ubah > 0 }}>{g.ubah > 0 ? '+' : ''}{jumlah(g.ubah)}</b>
-    <span class="redup kecil">sisa {jumlah(g.sesudah)}</span>
+    <span class="redup kecil">{t(`sisa ${jumlah(g.sesudah)}`, `${jumlah(g.sesudah)} in stock`)}</span>
   </span>
 </span>
 

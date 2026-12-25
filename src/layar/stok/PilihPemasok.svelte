@@ -5,6 +5,7 @@
   import Isian from '../../komponen/Isian.svelte'
   import Pilih from '../../komponen/Pilih.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { rp } from '../../inti/uang.ts'
 
   /** Pemasok dari daftar, atau yang baru dibuat di tempat. */
@@ -22,7 +23,7 @@
     sibuk = true
     try {
       const ada = daftar.find((p) => p.nama.toLowerCase() === nama.toLowerCase())
-      if (!ada && !(await kasir.minta('stok', `Menambah pemasok ${nama}`))) return
+      if (!ada && !(await kasir.minta('stok', t(`Menambah pemasok ${nama}`, `Add supplier ${nama}`)))) return
       id = ada?.id ?? (await simpanPemasok(null, { nama, telepon: baru.telepon.trim() || undefined }))
       baru = null
     } catch (e) {
@@ -35,19 +36,19 @@
 </script>
 
 {#if baru}
-  <Isian label="Nama pemasok baru" bind:nilai={baru.nama} maks={60} fokus onenter={tekan} />
-  <Isian label="Nomor WhatsApp" jenis="telepon" bind:nilai={baru.telepon} contoh="boleh kosong" maks={20} onenter={tekan} />
+  <Isian label={t('Nama pemasok baru', 'New supplier name')} bind:nilai={baru.nama} maks={60} fokus onenter={tekan} />
+  <Isian label={t('Nomor WhatsApp', 'WhatsApp number')} jenis="telepon" bind:nilai={baru.telepon} contoh={t('boleh kosong', 'optional')} maks={20} onenter={tekan} />
   <div>
-    <Tombol nonaktif={!baru.nama.trim() || sibuk} onklik={simpan}>Simpan pemasok</Tombol>
-    <Tombol ragam="polos" onklik={() => (baru = null)}>Batal</Tombol>
+    <Tombol nonaktif={!baru.nama.trim() || sibuk} onklik={simpan}>{t('Simpan pemasok', 'Save supplier')}</Tombol>
+    <Tombol ragam="polos" onklik={() => (baru = null)}>{t('Batal', 'Cancel')}</Tombol>
   </div>
 {:else}
   <Pilih
-    label="Pemasok"
+    label={t('Pemasok', 'Supplier')}
     bind:nilai={() => id ?? '', (v) => (v === BARU ? (baru = { nama: '', telepon: '' }) : (id = v || undefined))}
-    pilihan={[{ id: '', teks: 'Tanpa nama pemasok' }, ...daftar.map((p) => ({ id: p.id, teks: p.nama })), { id: BARU, teks: 'Pemasok baru...' }]}
+    pilihan={[{ id: '', teks: t('Tanpa pemasok', 'No supplier') }, ...daftar.map((p) => ({ id: p.id, teks: p.nama })), { id: BARU, teks: t('Pemasok baru...', 'New supplier...') }]}
   />
-  {#if utang}<p class="redup angka">Utangmu ke pemasok ini sekarang {rp(utang)}.</p>{/if}
+  {#if utang}<p class="redup angka">{t(`Utangmu ke pemasok ini sekarang ${rp(utang)}.`, `You currently owe this supplier ${rp(utang)}.`)}</p>{/if}
 {/if}
 
 <style>

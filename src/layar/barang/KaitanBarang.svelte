@@ -2,8 +2,9 @@
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import { stokCabang } from '../../aplikasi/usaha.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Barang, Seribu } from '../../inti/jenis.ts'
-  import { jumlah } from '../../inti/uang.ts'
+  import { denganSatuan } from '../../inti/uang.ts'
   import { dipakaiDi } from './resep.ts'
 
   /** Hubungan barang ini dengan yang lain: barang yang dibuat darinya, dan stoknya di tiap cabang. */
@@ -24,23 +25,23 @@
 </script>
 
 {#if cabang.length}
-  <h3>Stok tiap cabang</h3>
+  <h3>{t('Stok tiap cabang', 'Stock by branch')}</h3>
   <ul>
     {#each cabang as c (c.id)}
       <li>
-        <span>{c.nama}{c.id === data.lokal.cabang ? ' (di sini)' : ''}</span>
-        <b class={['angka', { habis: c.jumlah <= 0 }]}>{jumlah(c.jumlah)} {b.satuan}</b>
+        <span>{c.nama}{c.id === data.lokal.cabang ? t(' (di sini)', ' (here)') : ''}</span>
+        <b class={['angka', { habis: c.jumlah <= 0 }]}>{denganSatuan(c.jumlah, b.satuan)}</b>
       </li>
     {/each}
   </ul>
 {/if}
 {#if pemakai.length}
-  <h3>Dipakai di</h3>
+  <h3>{t('Dipakai di', 'Used in')}</h3>
   <ul>
     {#each pemakai as p (p.barang.id)}
       <li>
         <button type="button" onclick={() => kasir.bukaBarang({ id: p.barang.id })}>
-          <span>{p.barang.nama}</span><span class="redup angka">{jumlah(p.jumlah)} {b.satuan} per {p.barang.satuan}</span>
+          <span>{p.barang.nama}</span><span class="redup angka">{denganSatuan(p.jumlah, b.satuan)} per {p.barang.satuan}</span>
         </button>
       </li>
     {/each}

@@ -4,6 +4,7 @@
   import { kodeSeri } from '../../aplikasi/kasir.svelte.ts'
   import { cekSeri } from '../../aplikasi/usaha.ts'
   import Ikon from '../../komponen/Ikon.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { bunyi } from '../../perangkat/pindai.ts'
   import { arahkanSeri, lepasSeri } from './seri.ts'
 
@@ -41,11 +42,11 @@
     const baru = [...new Set(mentah.split(/[\n\r\t,;]+/).map(kodeSeri).filter(Boolean))]
     const ada = baru.filter((k) => nomor.includes(k) || semua.includes(k))
     if (ada.length < baru.length) nomor = [...nomor, ...baru.filter((k) => !ada.includes(k))]
-    salah = ada.length ? `${ada.join(', ')} sudah ada di isian ini.` : ''
+    salah = ada.length ? t(`${ada.join(', ')} sudah ada di daftar ini.`, `${ada.join(', ')} ${ada.length === 1 ? 'is' : 'are'} already on this list.`) : ''
     teks = ''
     return !ada.length
   }
-  const scan = (kode: string) => (bunyi(tambah(kode)), salah || `${kodeSeri(kode)} masuk, sudah ${nomor.length} nomor.`)
+  const scan = (kode: string) => (bunyi(tambah(kode)), salah || t(`${kodeSeri(kode)} masuk, sudah ${nomor.length} nomor.`, `${kodeSeri(kode)} added, ${nomor.length} ${nomor.length === 1 ? 'serial' : 'serials'} so far.`))
   onMount(() => {
     arahkanSeri(scan)
     return () => lepasSeri(scan)
@@ -66,13 +67,13 @@
 </script>
 
 <div class={['isian', { salah }]} onfocusin={() => arahkanSeri(scan)} data-seri>
-  <label for={id}>Nomor seri{nomor.length ? `, ${nomor.length} unit` : ''}</label>
+  <label for={id}>{nomor.length ? t(`Nomor seri, ${nomor.length} unit`, `Serial numbers, ${nomor.length} ${nomor.length === 1 ? 'unit' : 'units'}`) : t('Nomor seri', 'Serial numbers')}</label>
   {#if nomor.length}
     <ul class="gulir">
       {#each nomor as k (k)}
         <li class={{ dobel: diStok.has(k) }}>
           <span class="angka">{k}</span>
-          <button type="button" aria-label="Hapus nomor {k}" onclick={() => (nomor = nomor.filter((x) => x !== k))}><Ikon nama="x" ukuran={16} /></button>
+          <button type="button" aria-label={t(`Hapus nomor ${k}`, `Remove serial ${k}`)} onclick={() => (nomor = nomor.filter((x) => x !== k))}><Ikon nama="x" ukuran={16} /></button>
         </li>
       {/each}
     </ul>
@@ -83,7 +84,7 @@
       {id}
       class="angka"
       bind:value={teks}
-      placeholder={nomor.length ? 'Nomor berikutnya' : 'Scan, ketik, atau tempel daftarnya'}
+      placeholder={nomor.length ? t('Nomor berikutnya', 'Next serial') : t('Scan, ketik, atau tempel daftarnya', 'Scan, type, or paste a list')}
       autocomplete="off"
       autocapitalize="characters"
       aria-describedby="{id}-ket"
@@ -95,7 +96,11 @@
     />
   </span>
   {#if salah || masihAda.length}
-    <p id="{id}-ket" role="alert">{salah || `${masihAda.join(', ')} masih tercatat ada di stok. Periksa lagi nomornya, atau hapus dari isian.`}</p>
+    <p id="{id}-ket" role="alert">{salah ||
+        t(
+          `${masihAda.join(', ')} masih tercatat ada di stok. Cek lagi nomornya, atau hapus dari daftar.`,
+          `${masihAda.join(', ')} ${masihAda.length === 1 ? 'is' : 'are'} still listed in stock. Check the ${masihAda.length === 1 ? 'number' : 'numbers'}, or remove ${masihAda.length === 1 ? 'it' : 'them'} from this list.`,
+        )}</p>
   {/if}
 </div>
 

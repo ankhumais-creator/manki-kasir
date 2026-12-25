@@ -4,6 +4,7 @@
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import { online, type PerangkatToko } from '../../aplikasi/online.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { kapan, tanggal, tulisTanggal } from '../../inti/jam.ts'
   import Isian from '../../komponen/Isian.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
@@ -19,15 +20,15 @@
   const cabang = $derived(data.setelan.cabang.length > 1 ? daftarCabang().find((c) => c.id === p.cabang)?.nama : undefined)
 
   async function simpan() {
-    if (!nama.trim()) throw new Error('Beri nama perangkatnya.')
+    if (!nama.trim()) throw new Error(t('Beri nama perangkatnya.', 'Name this device.'))
     await online.ubahPerangkat(p.id, nama, p.cabang)
-    kasir.kabari('Tersimpan')
+    kasir.kabari(t('Tersimpan', 'Saved'))
     selesai(true)
   }
   async function cabut() {
     const { id, nama } = p
     await online.cabut(id)
-    kasir.kabari(`${nama} sudah dikeluarkan`)
+    kasir.kabari(t(`${nama} sudah dikeluarkan`, `${nama} was removed`))
     mencabut = false
     selesai(true)
   }
@@ -35,27 +36,31 @@
 
 <div class="isi">
   <dl>
-    {#if cabang}<div><dt>Cabang</dt><dd>{cabang}</dd></div>{/if}
-    <div><dt>Nomor struk</dt><dd>berawalan {p.huruf}</dd></div>
-    <div><dt>Disambungkan</dt><dd>{tulisTanggal(tanggal(p.dibuat), true)}</dd></div>
-    <div><dt>Terakhir aktif</dt><dd>{p.tersambung ? 'sekarang' : kapan(tanggal(p.terakhir), tanggal(data.kini()))}</dd></div>
+    {#if cabang}<div><dt>{t('Cabang', 'Branch')}</dt><dd>{cabang}</dd></div>{/if}
+    <div><dt>{t('Nomor struk', 'Receipt no.')}</dt><dd>{t(`berawalan ${p.huruf}`, `starts with ${p.huruf}`)}</dd></div>
+    <div><dt>{t('Disambungkan', 'Connected')}</dt><dd>{tulisTanggal(tanggal(p.dibuat), true)}</dd></div>
+    <div><dt>{t('Terakhir aktif', 'Last active')}</dt><dd>{p.tersambung ? t('sekarang', 'now') : kapan(tanggal(p.terakhir), tanggal(data.kini()))}</dd></div>
   </dl>
-  {#if cabang}<p class="redup catatan">Cabangnya diganti di {sini ? '' : 'perangkat itu sendiri, di '}Pengaturan, Cabang.</p>{/if}
-  <Formulir tombol="Simpan nama" nonaktif={nama.trim() === p.nama} {simpan}>
-    <Isian label="Nama perangkat" bind:nilai={nama} maks={40} />
+  {#if cabang}
+    <p class="redup catatan">
+      {sini ? t('Cabangnya diganti di Pengaturan, Cabang.', 'Change the branch in Settings, Branches.') : t('Cabangnya diganti di perangkat itu sendiri, di Pengaturan, Cabang.', 'Change the branch on that device, in Settings, Branches.')}
+    </p>
+  {/if}
+  <Formulir tombol={t('Simpan nama', 'Save name')} nonaktif={nama.trim() === p.nama} {simpan}>
+    <Isian label={t('Nama perangkat', 'Device name')} bind:nilai={nama} maks={40} />
   </Formulir>
   {#if !sini}
     <div class="akhir">
-      <Tombol ragam="bahaya" onklik={() => (mencabut = true)}>Keluarkan perangkat ini</Tombol>
-      <p class="redup">Buat HP yang hilang, rusak, atau nggak dipakai lagi.</p>
+      <Tombol ragam="bahaya" onklik={() => (mencabut = true)}>{t('Keluarkan perangkat ini', 'Remove this device')}</Tombol>
+      <p class="redup">{t('Buat HP yang hilang, rusak, atau nggak dipakai lagi.', "For phones that are lost, broken, or no longer used.")}</p>
     </div>
   {/if}
 </div>
 
 {#if mencabut}
-  <Yakin judul="Keluarkan {p.nama}?" tombol="Keluarkan" jalankan={cabut} tutup={() => (mencabut = false)}>
-    <p>{p.nama} langsung tertutup dan nggak bisa buka toko ini lagi, kecuali kamu sambungkan ulang.</p>
-    {#if !p.tersambung}<p>Perangkat ini lagi nggak tersambung. Transaksi di sana yang belum terkirim nggak akan masuk.</p>{/if}
+  <Yakin judul={t(`Keluarkan ${p.nama}?`, `Remove ${p.nama}?`)} tombol={t('Keluarkan', 'Remove')} jalankan={cabut} tutup={() => (mencabut = false)}>
+    <p>{t(`${p.nama} langsung terputus dan nggak bisa buka toko ini lagi, kecuali kamu sambungkan ulang.`, `${p.nama} loses access right away and can't open this shop again unless you reconnect it.`)}</p>
+    {#if !p.tersambung}<p>{t('Perangkat ini lagi nggak tersambung. Transaksi di sana yang belum dikirim nggak akan masuk.', "This device isn't connected right now. Unsent sales on it won't sync.")}</p>{/if}
   </Yakin>
 {/if}
 

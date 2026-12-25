@@ -5,6 +5,7 @@
   import { kasir, namaItem, NAMA_METODE } from '../aplikasi/kasir.svelte.ts'
   import { tahanMundur } from '../aplikasi/kembali.ts'
   import { bayarUtang, jatuhTempo, riwayatPemasok, type Tagihan } from '../aplikasi/usaha.ts'
+  import { t } from '../inti/bahasa.ts'
   import { pukul, selisihHari, tulisTanggal } from '../inti/jam.ts'
   import type { Dokumen, Pemasok } from '../inti/jenis.ts'
   import { rp } from '../inti/uang.ts'
@@ -48,7 +49,8 @@
   })
   const kapanTempo = (tgl: string) => {
     const n = selisihHari(data.tgl, tgl)
-    return { lewat: n < 0, teks: n < 0 ? `lewat ${-n} hari` : n ? `${n} hari lagi` : 'hari ini' }
+    const teks = n < 0 ? t(`lewat ${-n} hari`, `${-n} ${n === -1 ? 'day' : 'days'} overdue`) : n ? t(`${n} hari lagi`, `in ${n} ${n === 1 ? 'day' : 'days'}`) : t('hari ini', 'today')
+    return { lewat: n < 0, teks }
   }
   /** Yang paling mendesak per pemasok, untuk ditulis di daftarnya. */
   const terdekat = $derived(new Map([...tempo].reverse().map((t) => [t.pemasok.id, t.tempo!])))
@@ -58,14 +60,14 @@
       ? [
           ...riwayat.beli.map((d) => ({
             id: d.id, waktu: d.waktu, nama: d.isi.baris.map((b) => namaItem({ id: b.sku.split(':')[0], varian: b.sku.split(':')[1], jumlah: 0, pilihan: [], tambah: 0 })).join(', '),
-            ket: `Beli ${tulisTanggal(d.tgl)}${d.isi.utang ? `, utang ${rp(d.isi.utang)}` : ''}`, nilai: d.isi.total,
+            ket: t(`Beli ${tulisTanggal(d.tgl)}${d.isi.utang ? `, utang ${rp(d.isi.utang)}` : ''}`, `Bought ${tulisTanggal(d.tgl)}${d.isi.utang ? `, ${rp(d.isi.utang)} owed` : ''}`), nilai: d.isi.total,
           })),
-          ...riwayat.bayar.map((d) => ({ id: d.id, waktu: d.waktu, nama: 'Bayar utang', ket: `${tulisTanggal(d.tgl)}, ${pukul(d.waktu)}, ${NAMA_METODE[d.isi.metode]}`, nilai: -d.isi.nilai })),
+          ...riwayat.bayar.map((d) => ({ id: d.id, waktu: d.waktu, nama: t('Bayar utang', 'Balance payment'), ket: `${tulisTanggal(d.tgl)}, ${pukul(d.waktu)}, ${NAMA_METODE[d.isi.metode]}`, nilai: -d.isi.nilai })),
         ].sort((a, b) => b.waktu - a.waktu)
       : [],
   )
   const rincian = $derived(
-    kini ? ([['Telepon', kini.telepon], ['Alamat', kini.alamat], ['Catatan', kini.catatan]].filter((x) => x[1]) as [string, string][]) : [],
+    kini ? ([[t('Telepon', 'Phone'), kini.telepon], [t('Alamat', 'Address'), kini.alamat], [t('Catatan', 'Notes'), kini.catatan]].filter((x) => x[1]) as [string, string][]) : [],
   )
 
   const tutup = () => (dibuka = mengubah && dibuka?.id ? { id: dibuka.id } : null)
@@ -74,17 +76,17 @@
   })
 </script>
 
-<DuaBidang judul={kini?.nama ?? 'Pemasok baru'} terbuka={!!dibuka} {tutup}>
+<DuaBidang judul={kini?.nama ?? t('Pemasok baru', 'New supplier')} terbuka={!!dibuka} {tutup}>
   {#snippet kiri()}
     <Kepala />
     <div class="alat">
-      <Cari bind:nilai={cari} label="Cari pemasok" onenter={() => daftar[0] && (dibuka = { id: daftar[0].id })} />
-      <Tombol ikon="plus" onklik={() => (dibuka = { id: null })}>Pemasok</Tombol>
+      <Cari bind:nilai={cari} label={t('Cari pemasok', 'Search suppliers')} onenter={() => daftar[0] && (dibuka = { id: daftar[0].id })} />
+      <Tombol ikon="plus" onklik={() => (dibuka = { id: null })}>{t('Pemasok', 'Supplier')}</Tombol>
     </div>
     <div class="daftar gulir">
       {#if tempo.length && !kata}
         <section class="tempo">
-          <h2>Harus dibayar</h2>
+          <h2>{t('Harus dibayar', 'Balance due')}</h2>
           <ul>
             {#each tempo.slice(0, 5) as t (t.dok.id)}
               {const k = $derived(kapanTempo(t.tempo!))}
@@ -97,28 +99,28 @@
         </section>
       {/if}
       {#if daftar.length}
-        {#if tempo.length && !kata}<h2>Semua pemasok</h2>{/if}
+        {#if tempo.length && !kata}<h2>{t('Semua pemasok', 'All suppliers')}</h2>{/if}
         <ul>
           {#each daftar as p (p.id)}
             {const n = $derived(utangnya(p))}
             <li><button type="button" class={{ pilih: p.id === dibuka?.id }} aria-pressed={p.id === dibuka?.id} onclick={() => (dibuka = { id: p.id })}>
-              <span><b class="potong">{p.nama}</b><span class="redup potong angka">{p.telepon || p.alamat || 'belum ada nomornya'}</span></span>
+              <span><b class="potong">{p.nama}</b><span class="redup potong angka">{p.telepon || p.alamat || t('belum ada nomornya', 'no number yet')}</span></span>
               {#if n > 0}<span class="kanan"><b class="angka">{rp(n)}</b>{#if terdekat.has(p.id)}<span class="redup">{kapanTempo(terdekat.get(p.id)!).teks}</span>{/if}</span>{/if}
             </button></li>
           {/each}
         </ul>
       {:else if kata}
-        <Kosong judul="Nggak ada yang cocok"><Tombol ikon="plus" onklik={() => (dibuka = { id: null, sisa: { nama: cari.trim() } })}>Tambah "{cari.trim()}"</Tombol></Kosong>
+        <Kosong judul={t('Nggak ada yang cocok', 'No matches')}><Tombol ikon="plus" onklik={() => (dibuka = { id: null, sisa: { nama: cari.trim() } })}>{t(`Tambah "${cari.trim()}"`, `Add "${cari.trim()}"`)}</Tombol></Kosong>
       {:else}
-        <Kosong judul="Belum ada pemasok" ket="Catat tempat belanja barang tokomu. Pembelian yang belum dibayar dan jatuh temponya terkumpul di sini.">
-          <Tombol ragam="lempeng" ikon="plus" onklik={() => (dibuka = { id: null })}>Pemasok pertama</Tombol>
+        <Kosong judul={t('Belum ada pemasok', 'No suppliers yet')} ket={t('Catat tempat belanja barang tokomu. Pembelian yang belum dibayar dan jatuh temponya tercatat di sini.', 'Add where you buy stock. You’ll see unpaid purchases and due dates here.')}>
+          <Tombol ragam="lempeng" ikon="plus" onklik={() => (dibuka = { id: null })}>{t('Tambah pemasok pertama', 'Add first supplier')}</Tombol>
         </Kosong>
       {/if}
     </div>
   {/snippet}
 
   {#snippet alat()}
-    {#if kini && !mengubah}<button type="button" class="ubah" onclick={() => (dibuka = { id: kini.id, ubah: true })}><Ikon nama="pencil-simple" /> Ubah</button>{/if}
+    {#if kini && !mengubah}<button type="button" class="ubah" onclick={() => (dibuka = { id: kini.id, ubah: true })}><Ikon nama="pencil-simple" /> {t('Ubah', 'Edit')}</button>{/if}
   {/snippet}
 
   {#snippet panel()}
@@ -126,29 +128,29 @@
       {#key dibuka}<Ubah id={dibuka.id} awal={dibuka.sisa} pulang={(id, sisa) => (dibuka = { id, ubah: true, sisa })} selesai={(id) => (dibuka = { id })} />{/key}
     {:else if kini}
       {#if utang > 0}
-        <p class="redup">Belum dibayar</p>
+        <p class="redup">{t('Belum dibayar', 'Amount due')}</p>
         <Pas teks={rp(utang)} maks={0.2} />
         <ul class="tagihan angka">
-          {#each riwayat?.tagihan ?? [] as t (t.dok.id)}
-            {const k = $derived(t.tempo ? kapanTempo(t.tempo) : null)}
-            <li><span>Beli {tulisTanggal(t.dok.tgl)}{#if k}<span class={k.lewat ? 'lewat' : 'redup'}>Jatuh tempo {tulisTanggal(t.tempo!)}, {k.teks}</span>{/if}</span><b>{rp(t.sisa)}</b></li>
+          {#each riwayat?.tagihan ?? [] as x (x.dok.id)}
+            {const k = $derived(x.tempo ? kapanTempo(x.tempo) : null)}
+            <li><span>{t(`Beli ${tulisTanggal(x.dok.tgl)}`, `Bought ${tulisTanggal(x.dok.tgl)}`)}{#if k}<span class={k.lewat ? 'lewat' : 'redup'}>{t(`Jatuh tempo ${tulisTanggal(x.tempo!)}`, `Due ${tulisTanggal(x.tempo!)}`)}, {k.teks}</span>{/if}</span><b>{rp(x.sisa)}</b></li>
           {/each}
         </ul>
       {/if}
       <dl class="angka">{#each rincian as [nama, isi] (nama)}<div><dt>{nama}</dt><dd>{isi}</dd></div>{/each}</dl>
       {#if kejadian.length}
-        <h3>Riwayat</h3>
+        <h3>{t('Riwayat', 'History')}</h3>
         <ul class="tagihan angka">
           {#each kejadian.slice(0, 60) as k (k.id)}<li><span><b class="potong">{k.nama}</b><span class="redup">{k.ket}</span></span><b>{rp(k.nilai)}</b></li>{/each}
         </ul>
-      {:else if riwayat}<p class="redup">Belum ada pembelian. Pilih pemasok ini saat mencatat barang masuk di Stok.</p>{/if}
+      {:else if riwayat}<p class="redup">{t('Belum ada pembelian. Pilih pemasok ini saat mencatat barang masuk di Stok.', 'No purchases yet. Choose this supplier when you receive items in Stock.')}</p>{/if}
     {/if}
   {/snippet}
 
   {#snippet kaki()}
     {#if kini && !mengubah}
-      {#if kini.telepon}<Tombol ikon="whatsapp-logo" onklik={() => bukaWa(kini.telepon, `Halo ${kini.nama}, saya dari ${data.setelan.nama}.`)}>WhatsApp</Tombol>{/if}
-      {#if utang > 0}<Tombol ragam="aksi" besar onklik={() => (membayar = true)}>Bayar utang</Tombol>{/if}
+      {#if kini.telepon}<Tombol ikon="whatsapp-logo" onklik={() => bukaWa(kini.telepon, t(`Halo ${kini.nama}, saya dari ${data.setelan.nama}.`, `Hello ${kini.nama}, this is ${data.setelan.nama}.`))}>WhatsApp</Tombol>{/if}
+      {#if utang > 0}<Tombol ragam="aksi" besar onklik={() => (membayar = true)}>{t('Bayar utang', 'Pay balance')}</Tombol>{/if}
     {/if}
   {/snippet}
 </DuaBidang>
@@ -156,13 +158,13 @@
 {#if membayar && kini}
   {const { id, nama } = $derived(kini)}
   <IsiUang
-    judul="Bayar ke {nama}" maks={utang} tombol="Bayar" tutup={() => (membayar = false)}
-    awal="Utangnya {rp(utang)}. Boleh dibayar sebagian."
-    sesudah={(sisa) => (sisa ? `Sisa utang ${rp(sisa)}` : 'Utangnya lunas')}
+    judul={t(`Bayar ke ${nama}`, `Pay ${nama}`)} maks={utang} tombol={t('Bayar', 'Pay')} tutup={() => (membayar = false)}
+    awal={t(`Utangnya ${rp(utang)}. Boleh dibayar sebagian.`, `You owe ${rp(utang)}. Partial payment is fine.`)}
+    sesudah={(sisa) => (sisa ? t(`Sisa utang ${rp(sisa)}`, `Balance due ${rp(sisa)}`) : t('Utangnya lunas', 'All paid off'))}
     simpan={async (nilai, metode) => {
       await bayarUtang(id, nilai, metode)
       membayar = false
-      kasir.kabari(`${rp(nilai)} dibayar ke ${nama}`)
+      kasir.kabari(t(`${rp(nilai)} dibayar ke ${nama}`, `Paid ${rp(nilai)} to ${nama}`))
     }}
   />
 {/if}

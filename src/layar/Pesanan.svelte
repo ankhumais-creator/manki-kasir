@@ -6,6 +6,7 @@
   import {
     aturTahap, cariPesanan, cetakNota, hitungPesanan, kabariSiap, ketBayar, kirimNota, pesananLama, semuaTitipan, sisaTagihan, teleponPesanan,
   } from '../aplikasi/usaha.ts'
+  import { t } from '../inti/bahasa.ts'
   import type { Pesanan } from '../inti/jenis.ts'
   import { tanggal, tulisTanggal } from '../inti/jam.ts'
   import { belumDibayar, siapDiambil, tahapBerikut, tahapnya } from '../inti/pesanan.ts'
@@ -62,8 +63,8 @@
   const utama = $derived.by((): { teks: string; onklik: () => void } | null => {
     if (!p || p.selesai || !berikut) return null
     if (siap && belumDibayar(p).length)
-      return { teks: sisa ? `Terima ${rp(sisa)}` : 'Serahkan', onklik: () => void kasir.bukaPesanan(p.id).then(() => kasir.bukaBayar()) }
-    return { teks: siap ? 'Serahkan' : `Tandai ${berikut.nama.toLowerCase()}`, onklik: () => maju(p, berikut.id) }
+      return { teks: sisa ? t(`Terima ${rp(sisa)}`, `Take ${rp(sisa)}`) : t('Serahkan', 'Hand over'), onklik: () => void kasir.bukaPesanan(p.id).then(() => kasir.bukaBayar()) }
+    return { teks: siap ? t('Serahkan', 'Hand over') : t(`Tandai ${berikut.nama.toLowerCase()}`, `Mark as ${berikut.nama.toLowerCase()}`), onklik: () => maju(p, berikut.id) }
   })
   const maju = (p: Pesanan, id: string) => {
     const semula = tahapnya(p, tahap).id
@@ -72,7 +73,7 @@
       const kini = data.pesanan.get(p.id)
       if (!kini) tutup()
       const balik = kini ? () => void kerja.jalankan(() => aturTahap(kini, semula)) : undefined
-      kasir.kabari(kini ? `${judulPesanan(p)}: ${tahap.find((t) => t.id === id)?.nama}` : `${judulPesanan(p)} sudah diserahkan`, balik)
+      kasir.kabari(kini ? `${judulPesanan(p)}: ${tahap.find((t) => t.id === id)?.nama}` : t(`${judulPesanan(p)} sudah diserahkan`, `${judulPesanan(p)} handed over`), balik)
     })
   }
 
@@ -85,28 +86,31 @@
     <span class="atas"><b class="potong">{judulPesanan(p)}</b><span class="redup angka">{p.nomor}</span></span>
     <span class="barang">{isinya(p)}</span>
     <span class="bawah angka">
-      {#if p.selesai}<span class="redup">{p.batal ? 'Dibatalkan' : `Diambil ${tulisTanggal(tanggal(p.selesai))}`}</span>
+      {#if p.selesai}<span class="redup">{p.batal ? t('Dibatalkan', 'Canceled') : t(`Diambil ${tulisTanggal(tanggal(p.selesai))}`, `Picked up ${tulisTanggal(tanggal(p.selesai))}`)}</span>
       {:else}
-        <span class={{ lewat: j?.lewat }}>{j ? j.teks : 'tanpa janji'}</span>
+        <span class={{ lewat: j?.lewat }}>{j ? j.teks : t('tanpa janji', 'no due date')}</span>
         <span class={belumDibayar(p).length ? 'redup' : 'lunas'}>{ketBayar(p)}</span>
       {/if}
     </span>
   </button>
 {/snippet}
 
-<DuaBidang judul={p ? judulPesanan(p) : 'Pesanan'} terbuka={!!p} {tutup}>
+<DuaBidang judul={p ? judulPesanan(p) : t('Pesanan', 'Order')} terbuka={!!p} {tutup}>
   {#snippet kiri()}
     <Kepala />
     <div class="alat">
-      <Cari bind:nilai={cari} label="Nama, telepon, atau nomor nota" />
-      <Tombol onklik={() => (lama = !lama)}>{lama ? 'Yang berjalan' : 'Sudah diambil'}</Tombol>
+      <Cari bind:nilai={cari} label={t('Nama, telepon, atau nomor nota', 'Name, phone, or invoice no.')} />
+      <Tombol onklik={() => (lama = !lama)}>{lama ? t('Yang berjalan', 'Active') : t('Sudah diambil', 'Picked up')}</Tombol>
     </div>
     <div class="papan gulir">
       {#if lama}
-        <div class="lama">{#each selesai as x (x.id)}{@render kartu(x)}{:else}<Kosong judul="Belum ada yang diambil" />{/each}</div>
+        <div class="lama">{#each selesai as x (x.id)}{@render kartu(x)}{:else}<Kosong judul={t('Belum ada yang diambil', 'Nothing picked up yet')} />{/each}</div>
       {:else if !semua.length && !selesai.length}
-        <Kosong judul="Nggak ada titipan yang berjalan" ket="Pilih jasanya di Jual, lalu ketuk Jadikan titipan. Nama, janji selesai, dan uang mukanya tercatat di sini.">
-          <Tombol onklik={() => kasir.pindah('jual')}>Terima titipan</Tombol>
+        <Kosong
+          judul={t('Nggak ada titipan yang berjalan', 'No active drop-offs')}
+          ket={t('Pilih jasanya di Jual, lalu ketuk Jadikan titipan. Nama, janji selesai, dan uang mukanya tercatat di sini.', 'Pick the service in Sell, then tap Save as drop-off. Name, due date, and deposit show here.')}
+        >
+          <Tombol onklik={() => kasir.pindah('jual')}>{t('Terima titipan', 'Take a drop-off')}</Tombol>
         </Kosong>
       {:else}
         <div class="kolom" style:--banyak={kolom.length}>
@@ -117,7 +121,7 @@
             </section>
           {/each}
         </div>
-        {#if selesai.length}<h2>Sudah selesai</h2><div class="lama">{#each selesai as x (x.id)}{@render kartu(x)}{/each}</div>{/if}
+        {#if selesai.length}<h2>{t('Sudah selesai', 'Done')}</h2><div class="lama">{#each selesai as x (x.id)}{@render kartu(x)}{/each}</div>{/if}
       {/if}
     </div>
   {/snippet}
@@ -129,12 +133,12 @@
         <Tindakan
           sibuk={kerja.sibuk}
           isi={[
-            siap && { ikon: 'whatsapp-logo', nama: 'Kabari sudah siap', ket: teleponPesanan(p) ?? 'Nomornya belum diisi', onklik: () => void kerja.jalankan(async () => kabariSiap(p)) },
-            { ikon: 'printer', nama: 'Cetak nota', onklik: () => void kerja.jalankan(() => cetakNota(p)) },
-            { ikon: 'receipt', nama: 'Kirim nota lewat WhatsApp', onklik: () => void kerja.jalankan(async () => kirimNota(p)) },
-            !p.selesai && belumDibayar(p).length > 0 && { ikon: 'hand-coins', nama: 'Tambah uang muka', onklik: () => (dalam = 'dp') },
-            !p.selesai && { ikon: 'note-pencil', nama: 'Ubah isi atau datanya', ket: 'Dibuka di layar Jual', onklik: () => void kasir.bukaPesanan(p.id) },
-            !p.selesai && { ikon: 'trash', nama: 'Batalkan pesanan', bahaya: true, onklik: () => (dalam = 'batal') },
+            siap && { ikon: 'whatsapp-logo', nama: t('Kabari sudah siap', "Tell them it's ready"), ket: teleponPesanan(p) ?? t('Nomornya belum diisi', 'No number yet'), onklik: () => void kerja.jalankan(async () => kabariSiap(p)) },
+            { ikon: 'printer', nama: t('Cetak nota', 'Print invoice'), onklik: () => void kerja.jalankan(() => cetakNota(p)) },
+            { ikon: 'receipt', nama: t('Kirim nota lewat WhatsApp', 'Send invoice on WhatsApp'), onklik: () => void kerja.jalankan(async () => kirimNota(p)) },
+            !p.selesai && belumDibayar(p).length > 0 && { ikon: 'hand-coins', nama: t('Tambah uang muka', 'Add deposit'), onklik: () => (dalam = 'dp') },
+            !p.selesai && { ikon: 'note-pencil', nama: t('Ubah isi atau datanya', 'Edit items or details'), ket: t('Dibuka di layar Jual', 'Opens in Sell'), onklik: () => void kasir.bukaPesanan(p.id) },
+            !p.selesai && { ikon: 'trash', nama: t('Batalkan pesanan', 'Cancel order'), bahaya: true, onklik: () => (dalam = 'batal') },
           ]}
         />
       </div>

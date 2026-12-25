@@ -1,4 +1,6 @@
 /** Membaca barcode dan QR dari kamera atau gambar. Pembaca bawaan browser dipakai kalau ada; sisanya diunduh saat dibutuhkan. */
+import { t } from '../inti/bahasa.ts'
+
 interface Pembaca {
   detect(sumber: ImageBitmapSource): Promise<{ rawValue: string }[]>
 }
@@ -51,7 +53,7 @@ export async function pindaiKamera(video: HTMLVideoElement, dapat: (kode: string
     })
   } catch (e) {
     throw new Error(
-      (e as Error).name === 'NotAllowedError' ? 'Izinkan kamera buat Manki di setelan browser, lalu coba lagi.' : 'Kamera nggak bisa dibuka. Tutup aplikasi lain yang memakainya.',
+      (e as Error).name === 'NotAllowedError' ? t('Izinkan kamera buat Manki di setelan browser, lalu coba lagi.', 'Allow camera access for Manki in your browser settings, then try again.') : t('Kamera nggak bisa dibuka. Tutup aplikasi lain yang memakainya.', "Can't open the camera. Close other apps that are using it."),
       { cause: e },
     )
   }

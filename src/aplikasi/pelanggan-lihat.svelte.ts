@@ -1,3 +1,4 @@
+import { t } from '../inti/bahasa.ts'
 import { asli, diAndroid } from '../perangkat/asli.ts'
 import { data } from './data.svelte.ts'
 import { kasir, NAMA_METODE } from './kasir.svelte.ts'
@@ -30,14 +31,14 @@ function susun(): IsiLayar {
   if (!kasir.keranjang.length) return { ...dasar, tahap: 'kosong', baris: [], rincian: [], total: 0 }
   const { hitungan: h, tagihan, dariDp, poin, cara, diterima } = kasir
   const rincian: [string, number][] = [
-    ['Diskon', -h.potonganStruk], ['Layanan', h.layanan], [setelan.pajak.nama, setelan.pajak.cara === 'tambah' ? h.pajak : 0],
-    ['Uang muka', -dariDp], ['Poin', -(poin?.nilai ?? 0)],
+    [t('Diskon', 'Discount'), -h.potonganStruk], [t('Layanan', 'Service charge'), h.layanan], [setelan.pajak.nama, setelan.pajak.cara === 'tambah' ? h.pajak : 0],
+    [t('Uang muka', 'Deposit'), -dariDp], [t('Poin', 'Points'), -(poin?.nilai ?? 0)],
   ]
   const membayar = kasir.layar === 'bayar'
   return {
     ...dasar, tahap: membayar ? 'bayar' : 'jual', total: tagihan, rincian: rincian.filter(([, n]) => n),
     baris: h.baris.map((b) => ({ nama: b.nama, ket: `${b.jumlah / 1000}`.replace('.', ','), nilai: b.kotor - b.potongan })),
-    ...(membayar && { cara: cara === 'campuran' ? 'Campuran' : NAMA_METODE[cara], ...(cara === 'qris' && setelan.qris && { qris: setelan.qris }), ...(cara === 'tunai' && diterima && { diterima, kembali: Math.max(0, diterima - tagihan) }) }),
+    ...(membayar && { cara: cara === 'campuran' ? t('Campuran', 'Split') : NAMA_METODE[cara], ...(cara === 'qris' && setelan.qris && { qris: setelan.qris }), ...(cara === 'tunai' && diterima && { diterima, kembali: Math.max(0, diterima - tagihan) }) }),
   }
 }
 /** Mulai mengabari layar kedua. Aman dipanggil berkali-kali. */
@@ -64,6 +65,6 @@ export async function bukaLayarPelanggan() {
   localStorage.setItem(INGAT, '1')
   siarkan()
   if (diAndroid) {
-    if (!(await asli('layarKedua', { buka: true })).ada) throw new Error('Layar kedua belum tersambung. Colokkan layarnya dulu, lalu coba lagi.')
-  } else if (!open('./?pelanggan', 'manki-pelanggan', 'popup,width=1024,height=640')) throw new Error('Jendelanya diblokir browser. Izinkan pop-up buat Manki, lalu coba lagi.')
+    if (!(await asli('layarKedua', { buka: true })).ada) throw new Error(t('Layar kedua belum tersambung. Colokkan layarnya dulu, lalu coba lagi.', 'No second screen connected. Plug it in, then try again.'))
+  } else if (!open('./?pelanggan', 'manki-pelanggan', 'popup,width=1024,height=640')) throw new Error(t('Pop-up diblokir browser. Izinkan pop-up buat Manki, lalu coba lagi.', 'Your browser blocked the window. Allow pop-ups for Manki, then try again.'))
 }

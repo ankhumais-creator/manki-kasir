@@ -2,7 +2,8 @@
   import { untrack } from 'svelte'
   import { aturSetelan } from '../../aplikasi/aksi.ts'
   import { data } from '../../aplikasi/data.svelte.ts'
-  import { WARNA } from '../../inti/warna.ts'
+  import { t } from '../../inti/bahasa.ts'
+  import { labelWarna, WARNA } from '../../inti/warna.ts'
   import Etiket from '../../komponen/Etiket.svelte'
   import Ikon from '../../komponen/Ikon.svelte'
   import Isian from '../../komponen/Isian.svelte'
@@ -17,11 +18,11 @@
   })
   let isi = $state(untrack(() => awal ?? { ...asal }))
 
-  const JAM = Array.from({ length: 11 }, (_, i) => ({ id: i, teks: i ? `Jam ${i} pagi` : 'Tengah malam' }))
+  const JAM = Array.from({ length: 11 }, (_, i) => ({ id: i, teks: i ? t(`Jam ${i} pagi`, `${i} AM`) : t('Tengah malam', 'Midnight') }))
 
   async function simpan() {
     isi.nama = isi.nama.trim()
-    if (!isi.nama) throw new Error('Isi nama tokonya.')
+    if (!isi.nama) throw new Error(t('Isi nama tokonya.', 'Enter the shop name.'))
     await aturSetelan($state.snapshot(isi))
     await data.gantiHari()
   }
@@ -30,27 +31,27 @@
 <Isi bagian="toko" {isi} {asal} {simpan}>
   <div>
     <div class="kemasan k-{isi.warna}">
-      <Etiket nama={isi.nama || 'Nama toko'} rasio={0.4} maks={0.2} />
-      <span class="potong">{isi.alamat || 'Alamat belum diisi'}</span>
+      <Etiket nama={isi.nama || t('Nama toko', 'Shop name')} rasio={0.4} maks={0.2} />
+      <span class="potong">{isi.alamat || t('Alamat belum diisi', 'No address yet')}</span>
     </div>
-    <div class="warna" role="group" aria-label="Warna toko">
+    <div class="warna" role="group" aria-label={t('Warna toko', 'Shop color')}>
       {#each WARNA as w (w)}
-        <button type="button" class="k-{w}" aria-label="Warna {w}" aria-pressed={isi.warna === w} onclick={() => (isi.warna = w)}>
+        <button type="button" class="k-{w}" aria-label={labelWarna(w)} aria-pressed={isi.warna === w} onclick={() => (isi.warna = w)}>
           {#if isi.warna === w}<Ikon nama="check" ukuran={16} />{/if}
         </button>
       {/each}
     </div>
   </div>
 
-  <Isian label="Nama toko" bind:nilai={isi.nama} maks={60} />
-  <Isian label="Alamat" bind:nilai={isi.alamat} baris={2} maks={160} contoh="Jl. Melati No. 12, Sleman" ket="Alamat dan nomor telepon tercetak di kepala struk." />
-  <Isian label="Nomor telepon" jenis="telepon" bind:nilai={isi.telepon} maks={24} contoh="0812..." />
+  <Isian label={t('Nama toko', 'Shop name')} bind:nilai={isi.nama} maks={60} />
+  <Isian label={t('Alamat', 'Address')} bind:nilai={isi.alamat} baris={2} maks={160} contoh={t('Jl. Melati No. 12, Sleman', '12 Melati Street, Sleman')} ket={t('Alamat dan nomor telepon dicetak di bagian atas struk.', 'Address and phone are printed at the top of receipts.')} />
+  <Isian label={t('Nomor telepon', 'Phone number')} jenis="telepon" bind:nilai={isi.telepon} maks={24} contoh="0812..." />
   <div class="jam">
-    <Pilih label="Hari usaha dimulai" bind:nilai={isi.hariMulai} pilihan={JAM} />
+    <Pilih label={t('Awal hari penjualan', 'Business day starts')} bind:nilai={isi.hariMulai} pilihan={JAM} />
     <p class="redup catatan">
       {isi.hariMulai
-        ? `Penjualan sebelum jam ${isi.hariMulai} pagi masih dihitung hari sebelumnya.`
-        : 'Kalau tokomu tutup lewat tengah malam, pilih jam sesudah tutup.'}
+        ? t(`Penjualan sebelum jam ${isi.hariMulai} pagi masih dihitung hari sebelumnya.`, `Sales before ${isi.hariMulai} AM count toward the previous day.`)
+        : t('Kalau tokomu tutup lewat tengah malam, pilih jam sesudah tutup.', 'If you close after midnight, pick an hour after closing time.')}
     </p>
   </div>
 </Isi>

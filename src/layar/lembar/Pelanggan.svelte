@@ -3,6 +3,7 @@
   import { simpanPelanggan } from '../../aplikasi/aksi.ts'
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Pelanggan } from '../../inti/jenis.ts'
   import { rp } from '../../inti/uang.ts'
   import Cari from '../../komponen/Cari.svelte'
@@ -60,38 +61,40 @@
   })
 </script>
 
-<Lembar judul={baru ? 'Pelanggan baru' : 'Pelanggan'} {tutup} bind:badan>
+<Lembar judul={baru ? t('Pelanggan baru', 'New customer') : t('Pelanggan', 'Customer')} {tutup} bind:badan>
   {#if baru}
     <div class="isian">
-      <Isian label="Nama" bind:nilai={baru.nama} maks={60} fokus={!baru.nama} onenter={() => void simpan()} />
-      <Isian label="Nomor WhatsApp" bind:nilai={baru.telepon} jenis="telepon" ket="Boleh kosong. Dipakai buat kirim struk." maks={20} fokus={!!baru.nama} onenter={() => void simpan()} />
+      <Isian label={t('Nama', 'Name')} bind:nilai={baru.nama} maks={60} fokus={!baru.nama} onenter={() => void simpan()} />
+      <Isian label={t('Nomor WhatsApp', 'WhatsApp number')} bind:nilai={baru.telepon} jenis="telepon" ket={t('Boleh kosong. Dipakai buat kirim struk.', 'Optional. Used to send receipts.')} maks={20} fokus={!!baru.nama} onenter={() => void simpan()} />
     </div>
   {:else}
-    <div class="cari"><Cari bind:nilai={cari} label="Cari nama atau nomor" onenter={() => (cocok.length ? kata && pilih(cocok[0]) : tambah())} /></div>
+    <div class="cari"><Cari bind:nilai={cari} label={t('Cari nama atau nomor', 'Search name or number')} onenter={() => (cocok.length ? kata && pilih(cocok[0]) : tambah())} /></div>
     {#if baris.length}
       <div class="daftar">
         <Maya isi={baris} wadah={badan} tinggi={60} sela={3} kunci={(p) => p?.id ?? ''}>
           {#snippet satu(p)}
             <button type="button" onclick={() => pilih(p)}>
               <span class="nama">
-                <b class="potong">{p?.nama ?? 'Pembeli umum'}</b>
-                {#if p}<span class="redup angka potong">{[p.telepon || 'Tanpa nomor', p.member && 'member'].filter(Boolean).join(', ')}</span>{/if}
+                <b class="potong">{p?.nama ?? t('Pembeli umum', 'Walk-in customer')}</b>
+                {#if p}<span class="redup angka potong">{[p.telepon || t('Tanpa nomor', 'No number'), p.member && 'member'].filter(Boolean).join(', ')}</span>{/if}
               </span>
-              {#if p && saldo(p)?.utang}<span class="angka utang">utang {rp(saldo(p)!.utang)}</span>{/if}
+              {#if p && saldo(p)?.utang}<span class="angka utang">{t(`utang ${rp(saldo(p)!.utang)}`, `owes ${rp(saldo(p)!.utang)}`)}</span>{/if}
               {#if p?.id === kasir.idPelanggan}<Ikon nama="check" />{/if}
             </button>
           {/snippet}
         </Maya>
       </div>
     {:else}
-      <p class="redup kosong">{kata ? `Belum ada pelanggan bernama “${cari.trim()}”.` : 'Belum ada pelanggan. Tambah yang pertama di bawah.'}</p>
+      <p class="redup kosong">{kata
+        ? t(`Belum ada pelanggan bernama “${cari.trim()}”.`, `No customer named “${cari.trim()}” yet.`)
+        : t('Belum ada pelanggan. Tambah yang pertama di bawah.', 'No customers yet. Add the first one below.')}</p>
     {/if}
   {/if}
   {#snippet kaki()}
     {#if baru}
-      <Tombol ragam="aksi" besar nonaktif={!baru.nama.trim() || kerja.sibuk} onklik={() => void simpan()}>Simpan dan pakai</Tombol>
+      <Tombol ragam="aksi" besar nonaktif={!baru.nama.trim() || kerja.sibuk} onklik={() => void simpan()}>{t('Simpan dan pakai', 'Save and use')}</Tombol>
     {:else}
-      <Tombol besar ikon="plus" onklik={tambah}>{kata && !cocok.length ? `Tambah ${cari.trim()}` : 'Pelanggan baru'}</Tombol>
+      <Tombol besar ikon="plus" onklik={tambah}>{kata && !cocok.length ? t(`Tambah ${cari.trim()}`, `Add ${cari.trim()}`) : t('Pelanggan baru', 'New customer')}</Tombol>
     {/if}
   {/snippet}
 </Lembar>

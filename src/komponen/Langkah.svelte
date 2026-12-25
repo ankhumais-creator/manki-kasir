@@ -1,5 +1,6 @@
 <script lang="ts">
   import Ikon from './Ikon.svelte'
+  import { t } from '../inti/bahasa.ts'
 
   /** Angka kecil yang cukup ditambah dan dikurangi. */
   let { nilai, tulis = String(nilai), min = 0, maks = Infinity, langkah = 1, label, onubah }: {
@@ -15,9 +16,9 @@
 </script>
 
 <span class="langkah" role="group" aria-label={label}>
-  <button type="button" aria-label="Kurangi {label}" disabled={nilai <= min} onclick={() => onubah(Math.max(min, nilai - langkah))}><Ikon nama="minus" /></button>
+  <button type="button" aria-label={t(`Kurangi ${label}`, `Decrease ${label}`)} disabled={nilai <= min} onclick={() => onubah(Math.max(min, nilai - langkah))}><Ikon nama="minus" /></button>
   <output class={['angka', { redup: nilai <= min }]}>{tulis}</output>
-  <button type="button" aria-label="Tambah {label}" disabled={nilai >= maks} onclick={() => onubah(Math.min(maks, nilai + langkah))}><Ikon nama="plus" /></button>
+  <button type="button" aria-label={t(`Tambah ${label}`, `Increase ${label}`)} disabled={nilai >= maks} onclick={() => onubah(Math.min(maks, nilai + langkah))}><Ikon nama="plus" /></button>
 </span>
 
 <style>

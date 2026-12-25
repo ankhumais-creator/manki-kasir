@@ -11,6 +11,7 @@
   import Sakelar from '../../komponen/Sakelar.svelte'
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { bacaUang, susunImpor, tebakKolom, tulisCsv, uraiTabel, type KolomImpor } from '../../inti/csv.ts'
   import { angka } from '../../inti/uang.ts'
   import { pasang } from '../stok/keadaan.svelte.ts'
@@ -23,9 +24,9 @@
   let { opsi, tutup }: { opsi?: Opsi; tutup: () => void } = $props()
 
   const KOLOM: { id: KolomImpor; nama: string }[] = [
-    { id: 'nama', nama: 'Nama barang' }, { id: 'harga', nama: 'Harga jual' }, { id: 'modal', nama: 'Harga modal' }, { id: 'stok', nama: 'Stok' },
-    { id: 'barcode', nama: 'Barcode' }, { id: 'kategori', nama: 'Kategori' }, { id: 'satuan', nama: 'Satuan' }, { id: 'isi', nama: 'Isi kemasan' },
-    { id: 'batasStok', nama: 'Batas stok' },
+    { id: 'nama', nama: t('Nama barang', 'Item name') }, { id: 'harga', nama: t('Harga jual', 'Price') }, { id: 'modal', nama: t('Harga modal', 'Cost') },
+    { id: 'stok', nama: t('Stok', 'Stock') }, { id: 'barcode', nama: 'Barcode' }, { id: 'kategori', nama: t('Kategori', 'Category') },
+    { id: 'satuan', nama: t('Satuan', 'Unit') }, { id: 'isi', nama: t('Isi kemasan', 'Size') }, { id: 'batasStok', nama: t('Batas stok', 'Low stock') },
   ]
   const lebar = new MediaQuery('min-width: 760px')
 
@@ -45,7 +46,7 @@
 
   function olah(mentah: string) {
     const isi = uraiTabel(mentah)
-    if (!isi.length) return void (salah = 'Belum ada isinya. Salin tabelnya dari Excel, lalu tempel di sini.')
+    if (!isi.length) return void (salah = t('Belum ada isinya. Salin tabelnya dari Excel, lalu tempel di sini.', 'Nothing here yet. Copy the table from Excel, then paste it here.'))
     salah = ''
     const tebakan = tebakKolom(isi[0])
     berjudul = Object.keys(tebakan).length > 0
@@ -68,7 +69,7 @@
   function bacaTeks(isi: ArrayBuffer): string {
     const awal = [...new Uint8Array(isi.slice(0, 2))].join()
     if (awal === '80,75' || awal === '208,207')
-      throw new Error('Ini berkas Excel. Di Excel pilih Simpan Sebagai, lalu CSV. Atau lebih cepat: blok tabelnya, salin, dan tempel di sini.')
+      throw new Error(t('Ini berkas Excel. Di Excel pilih Simpan Sebagai, lalu CSV. Atau lebih cepat: blok tabelnya, salin, dan tempel di sini.', 'This is an Excel file. In Excel, pick Save As, then CSV. Or faster: select the table, copy it, and paste it here.'))
     if (awal === '255,254') return new TextDecoder('utf-16le').decode(isi)
     try {
       return new TextDecoder('utf-8', { fatal: true }).decode(isi)
@@ -89,7 +90,13 @@
   const contoh = () =>
     simpanBerkas(
       new File(
-        [tulisCsv([['Nama', 'Isi', 'Kategori', 'Satuan', 'Harga', 'Modal', 'Stok', 'Barcode'], ['Minyak goreng', '1 L', 'Sembako', 'botol', 18500, 16700, 24, '8991001201235|'], ['Beras ramos', '', 'Sembako', 'kg', 14500, 12800, '37,5', '']])],
+        [
+          tulisCsv([
+            [t('Nama', 'Name'), t('Isi', 'Size'), t('Kategori', 'Category'), t('Satuan', 'Unit'), t('Harga', 'Price'), t('Modal', 'Cost'), t('Stok', 'Stock'), 'Barcode'],
+            [t('Minyak goreng', 'Cooking oil'), '1 L', t('Sembako', 'Staples'), t('botol', 'bottle'), 18500, 16700, 24, '8991001201235|'],
+            [t('Beras ramos', 'Ramos rice'), '', t('Sembako', 'Staples'), 'kg', 14500, 12800, '37,5', ''],
+          ]),
+        ],
         'contoh-barang.csv',
         { type: 'text/csv' },
       ),
@@ -101,7 +108,7 @@
     if (!tabel) return []
     const [judul, isi] = berjudul ? [tabel[0], tabel[1]] : [[], tabel[0]]
     const banyak = tabel.slice(0, 50).reduce((n, b) => Math.max(n, b.length), 0)
-    return Array.from({ length: banyak }, (_, i) => ({ id: i, teks: [judul[i]?.trim() || `Kolom ${i + 1}`, isi?.[i]?.trim().slice(0, 24)].filter(Boolean).join(': ') }))
+    return Array.from({ length: banyak }, (_, i) => ({ id: i, teks: [judul[i]?.trim() || t(`Kolom ${i + 1}`, `Column ${i + 1}`), isi?.[i]?.trim().slice(0, 24)].filter(Boolean).join(': ') }))
   })
   const terpetakan = $derived(KOLOM.filter((k) => kolom[k.id] !== undefined).map((k) => k.nama.toLowerCase()))
 
@@ -128,7 +135,10 @@
     try {
       await jalankanImpor(rencana, (n) => (kemajuan = n), opsi)
       kasir.kabari(
-        [rencana.baru.length && `${angka(rencana.baru.length)} barang baru`, rencana.ubah.length && `${angka(rencana.ubah.length)} diperbarui`].filter(Boolean).join(', '),
+        [
+          rencana.baru.length && t(`${angka(rencana.baru.length)} barang baru`, `${angka(rencana.baru.length)} new ${rencana.baru.length === 1 ? 'item' : 'items'}`),
+          rencana.ubah.length && t(`${angka(rencana.ubah.length)} diperbarui`, `${angka(rencana.ubah.length)} updated`),
+        ].filter(Boolean).join(', '),
       )
       kemajuan = null
       tutup()
@@ -148,16 +158,16 @@
   pasang(() => (kembali(), true), () => {})
 </script>
 
-{#snippet kepala()}<KepalaKerja judul={tabel ? 'Cek isinya' : 'Impor barang'} {kembali} nonaktif={kemajuan !== null} />{/snippet}
+{#snippet kepala()}<KepalaKerja judul={tabel ? t('Cek isinya', 'Check the data') : t('Impor barang', 'Import items')} {kembali} nonaktif={kemajuan !== null} />{/snippet}
 
 {#snippet cocokkan()}
   <div class="cocok">
-    <Sakelar nama="Baris pertama adalah judul" ket="Matikan kalau baris pertamanya sudah berisi barang" nyala={berjudul} onubah={(n) => ((berjudul = n), susunUlang())} />
+    <Sakelar nama={t('Baris pertama judul kolom', 'First row is a header')} ket={t('Matikan kalau baris pertamanya sudah berisi barang', 'Turn off if the first row already has an item')} nyala={berjudul} onubah={(n) => ((berjudul = n), susunUlang())} />
     {#each KOLOM as k (k.id)}
       <Pilih
         label={k.nama}
         bind:nilai={() => kolom[k.id] ?? -1, (n) => ((kolom[k.id] = n === -1 ? undefined : n), susunUlang())}
-        pilihan={[{ id: -1, teks: 'Nggak ada' }, ...pilihanKolom]}
+        pilihan={[{ id: -1, teks: t('Nggak ada', 'None') }, ...pilihanKolom]}
       />
     {/each}
   </div>
@@ -166,47 +176,58 @@
 {#snippet isi()}
   {#if !tabel}
     <div class="ambil">
-      <p>Blok tabel barangnya di Excel atau Google Sheets beserta judul kolomnya, salin, lalu tempel di sini.</p>
+      <p>{t('Blok tabel barangnya di Excel atau Google Sheets beserta judul kolomnya, salin, lalu tempel di sini.', 'In Excel or Google Sheets, select your item table with its headers. Copy it, then paste it here.')}</p>
       <label class="tempel">
-        <span class="hanya-pembaca">Tempel tabel barang di sini</span>
-        <textarea bind:value={teks} onpaste={tempel} placeholder={'Nama\tHarga\tModal\tStok\nMinyak goreng\t18500\t16700\t24'} spellcheck="false"></textarea>
+        <span class="hanya-pembaca">{t('Tempel tabel barang di sini', 'Paste your item table here')}</span>
+        <textarea bind:value={teks} onpaste={tempel} placeholder={t('Nama\tHarga\tModal\tStok\nMinyak goreng\t18500\t16700\t24', 'Name\tPrice\tCost\tStock\nCooking oil\t18500\t16700\t24')} spellcheck="false"></textarea>
       </label>
       {#if salah}<p class="galat" role="alert">{salah}</p>{/if}
       <div class="tombol">
-        {#if teks.trim()}<Tombol ragam="lempeng" onklik={() => olah(teks)}>Cek isinya</Tombol>{/if}
+        {#if teks.trim()}<Tombol ragam="lempeng" onklik={() => olah(teks)}>{t('Cek isinya', 'Check data')}</Tombol>{/if}
         <label class="berkas">
           <input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv,text/plain" class="hanya-pembaca" onchange={ambilBerkas} data-berkas />
-          <Ikon nama="file-csv" ukuran={20} />Pilih berkas CSV
+          <Ikon nama="file-csv" ukuran={20} />{t('Pilih berkas CSV', 'Choose CSV file')}
         </label>
-        <Tombol ragam="polos" ikon="download-simple" onklik={contoh}>Contoh berkas</Tombol>
+        <Tombol ragam="polos" ikon="download-simple" onklik={contoh}>{t('Contoh berkas', 'Sample file')}</Tombol>
       </div>
       <p class="redup">
-        Yang wajib cuma nama. Barang yang barcode atau namanya sudah ada diperbarui, sisanya jadi barang baru. Stok, modal, dan kategori ikut kalau kolomnya ada.
+        {t(
+          'Yang wajib cuma nama. Barang yang barcode atau namanya sudah ada diperbarui, sisanya jadi barang baru. Stok, modal, dan kategori ikut kalau kolomnya ada.',
+          'Only the name is required. Items with a matching barcode or name get updated, and the rest are added. Stock, cost, and category are included if those columns exist.',
+        )}
       </p>
     </div>
   {:else if rencana}
     {#if !lebar.current}
       <div class="lipatan">
-        <Lipat judul="Kolom" ringkas={terpetakan.join(', ') || 'belum dicocokkan'} bind:buka={aturKolom}>{@render cocokkan()}</Lipat>
+        <Lipat judul={t('Kolom', 'Columns')} ringkas={terpetakan.join(', ') || t('belum dicocokkan', 'not matched yet')} bind:buka={aturKolom}>{@render cocokkan()}</Lipat>
       </div>
     {/if}
     {#if kolom.nama === undefined}
-      <Kosong judul="Kolom mana yang berisi nama?" ket="Pilih kolom nama barangnya dulu, habis itu isinya langsung terlihat di sini." />
+      <Kosong judul={t('Kolom mana yang berisi nama?', 'Which column has the name?')} ket={t('Pilih kolom nama barangnya dulu, habis itu isinya langsung terlihat di sini.', 'Pick the item name column, and your items show up here.')} />
     {:else}
       <Segmen
-        label="Hasil pemeriksaan"
-        pilihan={[{ id: 'baru', teks: 'Barang baru', ket: angka(rencana.baru.length) }, { id: 'ubah', teks: 'Diperbarui', ket: angka(rencana.ubah.length) }, { id: 'salah', teks: 'Bermasalah', ket: angka(rencana.salah.length) }]}
+        label={t('Hasil pemeriksaan', 'Check results')}
+        pilihan={[
+          { id: 'baru', teks: t('Barang baru', 'New items'), ket: angka(rencana.baru.length) },
+          { id: 'ubah', teks: t('Diperbarui', 'Updates'), ket: angka(rencana.ubah.length) },
+          { id: 'salah', teks: t('Bermasalah', 'Problems'), ket: angka(rencana.salah.length) },
+        ]}
         terpilih={lihat}
         onpilih={(x) => ((lihat = x as typeof lihat), wadah?.scrollTo(0, 0))}
       />
       <p class="ket redup">
         {#if lihat === 'salah' && rencana.salah.length}
-          Baris ini dilewati. Perbaiki di berkasnya lalu impor lagi, yang sudah masuk nggak akan dobel.
+          {t('Baris ini dilewati. Perbaiki di berkasnya lalu impor lagi. Yang sudah masuk nggak akan dobel.', "These rows will be skipped. Fix them in the file and import again. Rows already imported won't be duplicated.")}
         {:else}
           {[
-            rencana.sama && `${angka(rencana.sama)} barang sudah sama persis.`,
-            rencana.kategori.length && `${rencana.kategori.length} kategori baru dibuat: ${rencana.kategori.slice(0, 6).map((k) => k.nama).join(', ')}${rencana.kategori.length > 6 ? ', dan lainnya' : ''}.`,
-            kolom.harga === undefined && 'Kolom harganya belum dipilih, jadi harganya akan kosong.',
+            rencana.sama && t(`${angka(rencana.sama)} barang sudah sama persis.`, rencana.sama === 1 ? '1 item already matches exactly.' : `${angka(rencana.sama)} items already match exactly.`),
+            rencana.kategori.length &&
+              t(
+                `${rencana.kategori.length} kategori baru dibuat: ${rencana.kategori.slice(0, 6).map((k) => k.nama).join(', ')}${rencana.kategori.length > 6 ? ', dan lainnya' : ''}.`,
+                `${rencana.kategori.length} new ${rencana.kategori.length === 1 ? 'category' : 'categories'}: ${rencana.kategori.slice(0, 6).map((k) => k.nama).join(', ')}${rencana.kategori.length > 6 ? ', and more' : ''}.`,
+              ),
+            kolom.harga === undefined && t('Kolom harganya belum dipilih, jadi harganya akan kosong.', 'No price column picked, so prices stay empty.'),
           ].filter(Boolean).join(' ')}
         {/if}
       </p>
@@ -220,32 +241,32 @@
           {/snippet}
         </Maya>
       {:else}
-        <Kosong judul={{ baru: 'Nggak ada barang baru', ubah: 'Nggak ada yang berubah', salah: 'Nggak ada yang bermasalah' }[lihat]} />
+        <Kosong judul={{ baru: t('Nggak ada barang baru', 'No new items'), ubah: t('Nggak ada yang berubah', 'Nothing to update'), salah: t('Nggak ada yang bermasalah', 'No problems') }[lihat]} />
       {/if}
     {/if}
   {/if}
 {/snippet}
 
 {#snippet rincian()}
-  <h3 class="kelompok">Cocokkan kolomnya</h3>
+  <h3 class="kelompok">{t('Cocokkan kolomnya', 'Match the columns')}</h3>
   {@render cocokkan()}
 {/snippet}
 
 {#snippet kaki()}
   {#if kemajuan !== null}
-    <div class="maju" role="progressbar" aria-label="Menyimpan" aria-valuenow={Math.round(kemajuan * 100)}><span style:transform="scaleX({kemajuan})"></span></div>
+    <div class="maju" role="progressbar" aria-label={t('Menyimpan', 'Saving')} aria-valuenow={Math.round(kemajuan * 100)}><span style:transform="scaleX({kemajuan})"></span></div>
   {/if}
   <KakiKerja
-    label={kemajuan === null ? 'Siap disimpan' : 'Menyimpan, jangan ditutup'}
-    nilai={kemajuan === null ? `${angka(banyak)} barang` : `${Math.round(kemajuan * 100)}%`}
+    label={kemajuan === null ? t('Siap disimpan', 'Ready to save') : t('Menyimpan, jangan ditutup', 'Saving, keep this open')}
+    nilai={kemajuan === null ? t(`${angka(banyak)} barang`, `${angka(banyak)} ${banyak === 1 ? 'item' : 'items'}`) : `${Math.round(kemajuan * 100)}%`}
     nonaktif={!banyak || kemajuan !== null}
     onklik={simpan}
   >
-    {kemajuan === null ? 'Simpan semua' : 'Tunggu sebentar'}
+    {kemajuan === null ? t('Simpan semua', 'Save all') : t('Tunggu sebentar', 'One moment')}
   </KakiKerja>
 {/snippet}
 
-<BidangKerja judul="Kolom dan simpan" atas={kepala} {isi} bind:wadah hanyaLebar rincian={tabel ? rincian : undefined} kaki={tabel ? kaki : undefined} />
+<BidangKerja judul={t('Kolom dan simpan', 'Columns and save')} atas={kepala} {isi} bind:wadah hanyaLebar rincian={tabel ? rincian : undefined} kaki={tabel ? kaki : undefined} />
 
 <style>
   .ambil {

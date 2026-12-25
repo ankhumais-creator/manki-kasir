@@ -1,8 +1,9 @@
 <script lang="ts">
   import PapanAngka from './PapanAngka.svelte'
+  import { t } from '../inti/bahasa.ts'
 
   /** Titik PIN dan papan angkanya. `salah` muncul di tempat yang sama dengan petunjuknya, jadi papannya tidak bergeser. */
-  let { teks, ketik, salah = '', ket = '4 sampai 6 angka', besar = false }: {
+  let { teks, ketik, salah = '', ket = t('4 sampai 6 angka', '4 to 6 digits'), besar = false }: {
     teks: string
     ketik: (tombol: string) => void
     salah?: string
@@ -12,7 +13,7 @@
 </script>
 
 <div class="pin">
-  <p class="titik" aria-label="{teks.length} angka terisi">
+  <p class="titik" aria-label={t(`${teks.length} angka terisi`, `${teks.length} ${teks.length === 1 ? 'digit' : 'digits'} entered`)}>
     {#each { length: Math.max(4, teks.length) }, i}<i class={{ isi: i < teks.length }}></i>{/each}
   </p>
   <p class={['ket', { salah }]} role="status">{salah || ket}</p>

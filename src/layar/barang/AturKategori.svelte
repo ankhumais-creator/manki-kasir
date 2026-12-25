@@ -8,6 +8,7 @@
   import Kosong from '../../komponen/Kosong.svelte'
   import Pilih from '../../komponen/Pilih.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Kategori } from '../../inti/jenis.ts'
 
   /** Tambah, ganti nama, urutkan, dan hapus kategori. Tiap perubahan langsung tersimpan. */
@@ -67,7 +68,11 @@
         dok.push(['barang', { barang: pindah.slice(i, i + 200).map((b) => ({ id: b.id, ubah: { kategori: pindahKe } })) }])
       await data.catatSemua([...dok, ['setelan', { ubah: { kategori: daftar.filter((x) => x.id !== k.id) } }]], opsi)
       terbuka = ''
-      kasir.kabari(pindah.length ? `${k.nama} dihapus, ${pindah.length} barangnya pindah ke ${data.kategorinya(pindahKe)}` : `${k.nama} dihapus`)
+      kasir.kabari(
+        pindah.length
+          ? t(`${k.nama} dihapus, ${pindah.length} barangnya pindah ke ${data.kategorinya(pindahKe)}`, `${k.nama} deleted, ${pindah.length} ${pindah.length === 1 ? 'item' : 'items'} moved to ${data.kategorinya(pindahKe)}`)
+          : t(`${k.nama} dihapus`, `${k.nama} deleted`),
+      )
     })
 </script>
 
@@ -79,22 +84,22 @@
         <div class="satu">
           <button type="button" class="pokok" aria-expanded={terbuka === k.id} onclick={() => buka(k)}>
             <b class="potong">{k.nama}</b>
-            <span class="redup">{isi ? `${isi} barang` : 'kosong'}</span>
+            <span class="redup">{isi ? t(`${isi} barang`, `${isi} ${isi === 1 ? 'item' : 'items'}`) : t('kosong', 'empty')}</span>
           </button>
-          <button type="button" class="geser" aria-label="Naikkan {k.nama}" disabled={!i || sibuk} onclick={() => geser(i, -1)}><Ikon nama="arrow-up" ukuran={18} /></button>
-          <button type="button" class="geser" aria-label="Turunkan {k.nama}" disabled={i === daftar.length - 1 || sibuk} onclick={() => geser(i, 1)}><Ikon nama="arrow-down" ukuran={18} /></button>
+          <button type="button" class="geser" aria-label={t(`Naikkan ${k.nama}`, `Move ${k.nama} up`)} disabled={!i || sibuk} onclick={() => geser(i, -1)}><Ikon nama="arrow-up" ukuran={18} /></button>
+          <button type="button" class="geser" aria-label={t(`Turunkan ${k.nama}`, `Move ${k.nama} down`)} disabled={i === daftar.length - 1 || sibuk} onclick={() => geser(i, 1)}><Ikon nama="arrow-down" ukuran={18} /></button>
         </div>
         {#if terbuka === k.id}
           <form class="rinci" onsubmit={(e) => (e.preventDefault(), ganti(k))}>
-            <Isian label="Nama kategori" bind:nilai={nama} maks={30} fokus salah={kembar(nama, k.id) ? 'Nama ini sudah dipakai kategori lain.' : undefined} />
-            <Tombol ragam="lempeng" nonaktif={!nama.trim() || nama.trim() === k.nama || kembar(nama, k.id)} onklik={() => ganti(k)}>Ganti nama</Tombol>
+            <Isian label={t('Nama kategori', 'Category name')} bind:nilai={nama} maks={30} fokus salah={kembar(nama, k.id) ? t('Nama ini sudah dipakai kategori lain.', 'Another category has this name.') : undefined} />
+            <Tombol ragam="lempeng" nonaktif={!nama.trim() || nama.trim() === k.nama || kembar(nama, k.id)} onklik={() => ganti(k)}>{t('Ganti nama', 'Rename')}</Tombol>
             {#if isi && daftar.length > 1}
-              <Pilih label="Kalau dihapus, {isi} barangnya pindah ke" bind:nilai={pindahKe} pilihan={daftar.filter((x) => x.id !== k.id).map((x) => ({ id: x.id, teks: x.nama }))} />
+              <Pilih label={t(`Kalau dihapus, ${isi} barangnya pindah ke`, isi === 1 ? 'If deleted, its 1 item moves to' : `If deleted, its ${isi} items move to`)} bind:nilai={pindahKe} pilihan={daftar.filter((x) => x.id !== k.id).map((x) => ({ id: x.id, teks: x.nama }))} />
             {/if}
             {#if !isi || daftar.length > 1}
-              <Tombol ragam="bahaya" ikon="trash" onklik={() => hapus(k)}>{isi ? 'Pindahkan barangnya, lalu hapus' : 'Hapus kategori'}</Tombol>
+              <Tombol ragam="bahaya" ikon="trash" onklik={() => hapus(k)}>{isi ? t('Pindahkan barangnya, lalu hapus', 'Move items and delete') : t('Hapus kategori', 'Delete category')}</Tombol>
             {:else}
-              <p class="redup">Satu-satunya kategori yang berisi barang belum bisa dihapus. Bikin kategori lain dulu.</p>
+              <p class="redup">{t('Satu-satunya kategori yang berisi barang belum bisa dihapus. Bikin kategori lain dulu.', "You can't delete the only category with items. Add another one first.")}</p>
             {/if}
           </form>
         {/if}
@@ -102,12 +107,12 @@
     {/each}
   </ul>
 {:else}
-  <Kosong judul="Belum ada kategori" ket="Kategori bikin barang lebih cepat ketemu di layar jual." />
+  <Kosong judul={t('Belum ada kategori', 'No categories yet')} ket={t('Kategori bikin barang lebih cepat ketemu di layar jual.', 'Categories help you find items faster on the Sell screen.')} />
 {/if}
 
 <form class="tambah" onsubmit={(e) => (e.preventDefault(), void tambah())}>
-  <Isian label="Kategori baru" bind:nilai={baru} maks={30} contoh="misalnya Alat tulis" salah={kembar(baru) ? 'Kategori ini sudah ada.' : undefined} />
-  <Tombol ikon="plus" nonaktif={!baru.trim() || kembar(baru) || sibuk} onklik={() => void tambah()}>Tambah kategori</Tombol>
+  <Isian label={t('Kategori baru', 'New category')} bind:nilai={baru} maks={30} contoh={t('misalnya Alat tulis', 'e.g. Stationery')} salah={kembar(baru) ? t('Kategori ini sudah ada.', 'This category already exists.') : undefined} />
+  <Tombol ikon="plus" nonaktif={!baru.trim() || kembar(baru) || sibuk} onklik={() => void tambah()}>{t('Tambah kategori', 'Add category')}</Tombol>
 </form>
 
 <style>

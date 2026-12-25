@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { dasar, hargaSatuan } from '../../inti/hitung.ts'
   import { boleh } from '../../inti/izin.ts'
   import { jumlah, kali, rp } from '../../inti/uang.ts'
@@ -71,13 +72,13 @@
 <Lembar judul={varian ? `${barang.nama} ${varian.nama}` : barang.nama} {tutup} tekan={papanKetik(ketik, simpan)}>
   <Kata
     pilihan={[
-      { id: 'jumlah', teks: 'Jumlah' },
-      { id: 'harga', teks: 'Harga' },
-      { id: 'catatan', teks: 'Catatan' },
+      { id: 'jumlah', teks: t('Jumlah', 'Quantity') },
+      { id: 'harga', teks: t('Harga', 'Price') },
+      { id: 'catatan', teks: t('Catatan', 'Note') },
     ]}
     nilai={bagian}
     onpilih={(b) => (bagian = b)}
-    label="Yang diubah"
+    label={t('Yang diubah', 'What to change')}
     peran="pilihan"
   />
   {#if bagian === 'jumlah'}
@@ -87,11 +88,11 @@
     <div class="cepat">
       {#if barang.satuanLain?.length}
         <Segmen
-          label="Satuan"
+          label={t('Satuan', 'Unit')}
           kolom={Math.min(3, barang.satuanLain.length + 1)}
           pilihan={[
             { id: '', teks: barang.satuan, ket: rp(barang.harga) },
-            ...barang.satuanLain.map((s) => ({ id: s.id, teks: s.nama, ket: `isi ${jumlah(s.isi)}, ${rp(s.harga)}` })),
+            ...barang.satuanLain.map((s) => ({ id: s.id, teks: s.nama, ket: t(`isi ${jumlah(s.isi)}, ${rp(s.harga)}`, `holds ${jumlah(s.isi)}, ${rp(s.harga)}`) })),
           ]}
           terpilih={satuan}
           onpilih={gantiSatuan}
@@ -101,23 +102,23 @@
     </div>
   {:else if bagian === 'harga'}
     <Hasil teks={rp(harga)} samar={!khusus.nilai}>
-      {#if khusus.nilai}Harga khusus per {namaSatuan}{:else}<span class="redup">Harga biasa. Ketik angka buat ganti.</span>{/if}
+      {#if khusus.nilai}{t(`Harga khusus per ${namaSatuan}`, `Special price per ${namaSatuan}`)}{:else}<span class="redup">{t('Harga biasa. Ketik angka buat ganti.', 'Regular price. Type a number to change it.')}</span>{/if}
     </Hasil>
     <div class="cepat">
       {#if khusus.nilai && biasa}
-        <Tombol onklik={() => khusus.isi('')}>Kembali ke harga biasa, {rp(biasa)}</Tombol>
+        <Tombol onklik={() => khusus.isi('')}>{t(`Kembali ke harga biasa, ${rp(biasa)}`, `Back to regular price, ${rp(biasa)}`)}</Tombol>
       {:else if !boleh(data.saya!.peran, 'harga')}
-        <p class="redup">Harga khusus disetujui atasan dengan PIN-nya.</p>
+        <p class="redup">{t('Harga khusus disetujui atasan pakai PIN.', 'A manager approves special prices with their PIN.')}</p>
       {/if}
       <PapanAngka onketik={ketik} />
     </div>
   {:else}
     <div class="catatan">
-      <Isian label="Catatan di struk" bind:nilai={catatan} contoh="Misalnya: tanpa gula" maks={60} fokus onenter={() => void simpan()} />
+      <Isian label={t('Catatan di struk', 'Note on receipt')} bind:nilai={catatan} contoh={t('Misalnya: tanpa gula', 'e.g. no sugar')} maks={60} fokus onenter={() => void simpan()} />
     </div>
   {/if}
   {#snippet kaki()}
-    <Tombol ragam="aksi" besar pintas="Enter" onklik={() => void simpan()}>{n ? 'Simpan' : 'Hapus dari keranjang'}</Tombol>
+    <Tombol ragam="aksi" besar pintas="Enter" onklik={() => void simpan()}>{n ? t('Simpan', 'Save') : t('Hapus dari keranjang', 'Remove from cart')}</Tombol>
   {/snippet}
 </Lembar>
 

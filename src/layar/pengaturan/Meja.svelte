@@ -4,6 +4,7 @@
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import { tahanMundur } from '../../aplikasi/kembali.ts'
   import * as db from '../../data/db.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { acak } from '../../inti/jam.ts'
   import type { Meja } from '../../inti/jenis.ts'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -15,7 +16,7 @@
 
   const { meja, cabang } = $derived(data.setelan)
   const banyakCabang = $derived(cabang.length > 1)
-  const PILIH_CABANG = $derived([{ id: '', teks: 'Semua cabang' }, ...cabang.map((c) => ({ id: c.id, teks: c.nama }))])
+  const PILIH_CABANG = $derived([{ id: '', teks: t('Semua cabang', 'All branches') }, ...cabang.map((c) => ({ id: c.id, teks: c.nama }))])
 
   /** Meja menurut ruang dan cabangnya, urut seperti yang dibuat. */
   const ruang = $derived.by(() => {
@@ -64,29 +65,30 @@
     return a > 0 && z >= a && z - a < 200 ? Array.from({ length: z - a + 1 }, (_, i) => String(a + i)) : []
   })
   const baru = $derived(calon.filter((n) => !bentrok(n, isiCabang)))
-  const ringkas = (n: string[]) => (n.length > 4 ? `${n[0]} sampai ${n.at(-1)}` : n.join(', '))
+  const ringkas = (n: string[]) => (n.length > 4 ? t(`${n[0]} sampai ${n.at(-1)}`, `${n[0]} to ${n.at(-1)}`) : n.join(', '))
+  const sebutMeja = (n: string[]) => t(`Meja ${ringkas(n)}`, `${n.length === 1 ? 'Table' : 'Tables'} ${ringkas(n)}`)
 
   const rapi = (m: Meja): Meja => ({ id: m.id, nama: m.nama, ...(m.ruang?.trim() && { ruang: m.ruang.trim() }), ...(m.cabang && { cabang: m.cabang }) })
   async function tambah() {
-    if (!calon.length) throw new Error(cara === 'nama' ? 'Isi nama mejanya.' : 'Isi nomor meja pertama dan terakhirnya.')
-    if (!baru.length) throw new Error(`Meja ${ringkas(calon)} sudah ada.`)
+    if (!calon.length) throw new Error(cara === 'nama' ? t('Isi nama mejanya.', 'Enter the table name.') : t('Isi nomor meja pertama dan terakhirnya.', 'Enter the first and last table numbers.'))
+    if (!baru.length) throw new Error(t(`${sebutMeja(calon)} sudah ada.`, `${sebutMeja(calon)} already ${calon.length === 1 ? 'exists' : 'exist'}.`))
     const lama = meja, n = baru.length
     await aturSetelan({ meja: [...lama, ...baru.map((nama) => rapi({ id: `m${acak(6)}`, nama, ruang: isiRuang, cabang: isiCabang }))] })
-    kasir.kabari(`${n} meja ditambahkan`, () => void aturSetelan({ meja: lama }))
+    kasir.kabari(t(`${n} meja ditambahkan`, `${n} ${n === 1 ? 'table' : 'tables'} added`), () => void aturSetelan({ meja: lama }))
     kembali()
   }
   async function simpanMeja() {
     const id = dalam?.jenis === 'meja' ? dalam.id : ''
-    if (!nama.trim()) throw new Error('Isi nama mejanya.')
-    if (bentrok(nama.trim(), isiCabang, id)) throw new Error(`Meja ${nama.trim()} sudah ada.`)
+    if (!nama.trim()) throw new Error(t('Isi nama mejanya.', 'Enter the table name.'))
+    if (bentrok(nama.trim(), isiCabang, id)) throw new Error(t(`Meja ${nama.trim()} sudah ada.`, `Table ${nama.trim()} already exists.`))
     await aturSetelan({ meja: meja.map((m) => (m.id === id ? rapi({ id, nama: nama.trim(), ruang: isiRuang, cabang: isiCabang }) : m)) })
-    kasir.kabari('Tersimpan')
+    kasir.kabari(t('Tersimpan', 'Saved'))
     kembali()
   }
   async function simpanRuang() {
     const isi = new Set(dalam?.jenis === 'ruang' ? ruang.find((r) => r.kunci === (dalam as { kunci: string }).kunci)!.isi.map((m) => m.id) : [])
     await aturSetelan({ meja: meja.map((m) => (isi.has(m.id) ? rapi({ ...m, ruang: isiRuang }) : m)) })
-    kasir.kabari('Tersimpan')
+    kasir.kabari(t('Tersimpan', 'Saved'))
     kembali()
   }
   async function hapus(id: string) {
@@ -94,9 +96,9 @@
     try {
       // Meja bisa dipakai bersama beberapa cabang, jadi yang dilihat pesanan di semua cabang.
       const dipakai = [...(await db.semuaIsi('pesanan')).values()].some((p) => p.buka && p.meja === id)
-      if (dipakai) return kasir.kabari(`Meja ${nama} masih ada pesanannya. Selesaikan atau pindahkan dulu`)
+      if (dipakai) return kasir.kabari(t(`Meja ${nama} masih ada pesanannya. Selesaikan atau pindahkan dulu`, `Table ${nama} still has an order. Finish or move it first`))
       await aturSetelan({ meja: lama.filter((m) => m.id !== id) })
-      kasir.kabari(`Meja ${nama} dihapus`, () => void aturSetelan({ meja: lama }))
+      kasir.kabari(t(`Meja ${nama} dihapus`, `Table ${nama} deleted`), () => void aturSetelan({ meja: lama }))
       kembali()
     } catch (e) {
       kasir.kabari(pesanSalah(e))
@@ -105,58 +107,58 @@
 </script>
 
 {#if dalam}
-  <button type="button" class="kembali" onclick={kembali}><Ikon nama="arrow-left" ukuran={18} />Semua meja</button>
+  <button type="button" class="kembali" onclick={kembali}><Ikon nama="arrow-left" ukuran={18} />{t('Semua meja', 'All tables')}</button>
   {#if dalam.jenis === 'tambah'}
-    <Formulir tombol={baru.length > 1 ? `Tambah ${baru.length} meja` : 'Tambah meja'} simpan={tambah}>
-      <Segmen label="Cara menamai" pilihan={[{ id: 'nomor', teks: 'Bernomor' }, { id: 'nama', teks: 'Pakai nama' }]} terpilih={cara} onpilih={(c) => (cara = c)} />
+    <Formulir tombol={baru.length > 1 ? t(`Tambah ${baru.length} meja`, `Add ${baru.length} tables`) : t('Tambah meja', 'Add table')} simpan={tambah}>
+      <Segmen label={t('Cara menamai', 'Naming')} pilihan={[{ id: 'nomor', teks: t('Bernomor', 'Numbered') }, { id: 'nama', teks: t('Pakai nama', 'By name') }]} terpilih={cara} onpilih={(c) => (cara = c)} />
       {#if cara === 'nomor'}
         <div class="dua">
-          <Isian label="Dari nomor" jenis="jumlah" bind:nilai={dari} />
-          <Isian label="Sampai nomor" jenis="jumlah" bind:nilai={sampai} />
+          <Isian label={t('Dari nomor', 'From number')} jenis="jumlah" bind:nilai={dari} />
+          <Isian label={t('Sampai nomor', 'To number')} jenis="jumlah" bind:nilai={sampai} />
         </div>
       {:else}
-        <Isian label="Nama meja" bind:nilai={nama} maks={16} contoh="VIP" fokus />
+        <Isian label={t('Nama meja', 'Table name')} bind:nilai={nama} maks={16} contoh="VIP" fokus />
       {/if}
-      <Isian label="Ruang" bind:nilai={isiRuang} maks={24} saran={saranRuang} contoh="Teras" ket="Boleh dikosongkan kalau cuma satu ruang." />
-      {#if banyakCabang}<Pilih label="Ada di" bind:nilai={isiCabang} pilihan={PILIH_CABANG} />{/if}
+      <Isian label={t('Ruang', 'Area')} bind:nilai={isiRuang} maks={24} saran={saranRuang} contoh={t('Teras', 'Patio')} ket={t('Boleh dikosongkan kalau cuma satu ruang.', 'Leave empty if you have just one area.')} />
+      {#if banyakCabang}<Pilih label={t('Cabang', 'Branch')} bind:nilai={isiCabang} pilihan={PILIH_CABANG} />{/if}
       {#if calon.length}
         <p class="redup" aria-live="polite">
-          {baru.length ? `Meja ${ringkas(baru)}${isiRuang.trim() ? ` di ${isiRuang.trim()}` : ''}.` : ''}
-          {baru.length < calon.length ? `${ringkas(calon.filter((n) => !baru.includes(n)))} sudah ada, jadi dilewati.` : ''}
+          {baru.length ? t(`${sebutMeja(baru)}${isiRuang.trim() ? ` di ${isiRuang.trim()}` : ''}.`, `${sebutMeja(baru)}${isiRuang.trim() ? ` in ${isiRuang.trim()}` : ''}.`) : ''}
+          {baru.length < calon.length ? t(`${ringkas(calon.filter((n) => !baru.includes(n)))} sudah ada, jadi dilewati.`, `Skipping ${ringkas(calon.filter((n) => !baru.includes(n)))}, already added.`) : ''}
         </p>
       {/if}
     </Formulir>
   {:else if dalam.jenis === 'meja'}
     {const id = $derived(dalam.id)}
-    <Formulir tombol="Simpan" simpan={simpanMeja}>
-      <Isian label="Nama atau nomor" bind:nilai={nama} maks={16} />
-      <Isian label="Ruang" bind:nilai={isiRuang} maks={24} saran={saranRuang} contoh="Teras" />
-      {#if banyakCabang}<Pilih label="Ada di" bind:nilai={isiCabang} pilihan={PILIH_CABANG} />{/if}
+    <Formulir tombol={t('Simpan', 'Save')} simpan={simpanMeja}>
+      <Isian label={t('Nama atau nomor', 'Name or number')} bind:nilai={nama} maks={16} />
+      <Isian label={t('Ruang', 'Area')} bind:nilai={isiRuang} maks={24} saran={saranRuang} contoh={t('Teras', 'Patio')} />
+      {#if banyakCabang}<Pilih label={t('Cabang', 'Branch')} bind:nilai={isiCabang} pilihan={PILIH_CABANG} />{/if}
     </Formulir>
-    <div class="akhir"><Tombol ragam="bahaya" onklik={() => hapus(id)}>Hapus meja ini</Tombol></div>
+    <div class="akhir"><Tombol ragam="bahaya" onklik={() => hapus(id)}>{t('Hapus meja ini', 'Delete table')}</Tombol></div>
   {:else}
-    <Formulir tombol="Simpan" simpan={simpanRuang}>
-      <Isian label="Nama ruang" bind:nilai={isiRuang} maks={24} contoh="Teras" fokus />
+    <Formulir tombol={t('Simpan', 'Save')} simpan={simpanRuang}>
+      <Isian label={t('Nama ruang', 'Area name')} bind:nilai={isiRuang} maks={24} contoh={t('Teras', 'Patio')} fokus />
     </Formulir>
   {/if}
 {:else}
   {#each ruang as r (r.kunci)}
     <section>
       <header>
-        <h3>{r.ruang || (ruang.length > 1 ? 'Tanpa ruang' : 'Semua meja')}</h3>
-        <span class="redup">{r.isi.length} meja{banyakCabang && r.cabang ? `, ${cabang.find((c) => c.id === r.cabang)?.nama ?? ''}` : ''}</span>
-        <button type="button" onclick={() => buka({ jenis: 'ruang', kunci: r.kunci })}>{r.ruang ? 'Ganti nama' : 'Beri nama'}</button>
+        <h3>{r.ruang || (ruang.length > 1 ? t('Tanpa ruang', 'No area') : t('Semua meja', 'All tables'))}</h3>
+        <span class="redup">{t(`${r.isi.length} meja`, `${r.isi.length} ${r.isi.length === 1 ? 'table' : 'tables'}`)}{banyakCabang && r.cabang ? `, ${cabang.find((c) => c.id === r.cabang)?.nama ?? ''}` : ''}</span>
+        <button type="button" onclick={() => buka({ jenis: 'ruang', kunci: r.kunci })}>{r.ruang ? t('Ganti nama', 'Rename') : t('Beri nama', 'Name it')}</button>
       </header>
       <ul>
         {#each r.isi as m (m.id)}
-          <li><button type="button" aria-label="Meja {m.nama}" onclick={() => buka({ jenis: 'meja', id: m.id })}><span class="potong">{m.nama}</span></button></li>
+          <li><button type="button" aria-label={t(`Meja ${m.nama}`, `Table ${m.nama}`)} onclick={() => buka({ jenis: 'meja', id: m.id })}><span class="potong">{m.nama}</span></button></li>
         {/each}
       </ul>
     </section>
   {:else}
-    <p class="redup">Belum ada meja. Pesanan dicatat per meja, dan bayarnya belakangan.</p>
+    <p class="redup">{t('Belum ada meja. Pesanan dicatat per meja, dan bayarnya belakangan.', 'No tables yet. Orders are tracked per table and paid later.')}</p>
   {/each}
-  <Tombol ikon="plus" onklik={() => buka({ jenis: 'tambah' })}>Tambah meja</Tombol>
+  <Tombol ikon="plus" onklik={() => buka({ jenis: 'tambah' })}>{t('Tambah meja', 'Add table')}</Tombol>
 {/if}
 
 <style>

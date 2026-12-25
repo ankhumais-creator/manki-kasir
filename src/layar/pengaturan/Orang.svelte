@@ -17,6 +17,7 @@
   import { simpanPengguna } from '../../aplikasi/aksi.ts'
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { NAMA_PERAN } from '../../inti/izin.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Isian from '../../komponen/Isian.svelte'
@@ -38,9 +39,9 @@
 
   async function simpan() {
     if (tanpaPin) {
-      if (!isi.nama.trim()) throw new Error('Isi nama penggunanya.')
-      if (!isi.pinBaru && !orang?.pin) throw new Error('Isi PIN-nya, biar tiap orang tercatat atas namanya sendiri.')
-      if (!isi.pinLain) throw new Error(`Isi juga PIN ${tanpaPin.nama}.`)
+      if (!isi.nama.trim()) throw new Error(t('Isi nama penggunanya.', 'Enter the user’s name.'))
+      if (!isi.pinBaru && !orang?.pin) throw new Error(t('Isi PIN-nya, biar tiap orang tercatat atas namanya sendiri.', 'Enter a PIN, so everyone is recorded under their own name.'))
+      if (!isi.pinLain) throw new Error(t(`Isi juga PIN ${tanpaPin.nama}.`, `Enter a PIN for ${tanpaPin.nama} too.`))
       await simpanPengguna(tanpaPin.id, { nama: tanpaPin.nama, peran: tanpaPin.peran, pinBaru: isi.pinLain })
     }
     await simpanPengguna(id, { nama: isi.nama, peran: isi.peran, pinBaru: isi.pinBaru || undefined, nonaktif: orang?.nonaktif })
@@ -53,7 +54,7 @@
     const { id, nama, peran } = orang
     try {
       await simpanPengguna(id, { nama, peran, nonaktif: !aktif })
-      kasir.kabari(aktif ? `${nama} aktif lagi` : `${nama} nggak bisa masuk lagi`, () => void simpanPengguna(id, { nama, peran, nonaktif: aktif }))
+      kasir.kabari(aktif ? t(`${nama} aktif lagi`, `${nama} is active again`) : t(`${nama} nggak bisa masuk lagi`, `${nama} can no longer sign in`), () => void simpanPengguna(id, { nama, peran, nonaktif: aktif }))
       selesai()
     } catch (e) {
       salah = pesanSalah(e)
@@ -62,10 +63,10 @@
 </script>
 
 <Isi bagian="pengguna" {isi} {asal} {simpan}>
-  <Isian label="Nama" bind:nilai={isi.nama} maks={40} fokus={!id} />
+  <Isian label={t('Nama', 'Name')} bind:nilai={isi.nama} maks={40} fokus={!id} />
   <div class="peran">
-    <p>Boleh apa aja</p>
-    <div role="group" aria-label="Peran">
+    <p>{t('Boleh apa aja', 'Permissions')}</p>
+    <div role="group" aria-label={t('Peran', 'Role')}>
       {#each PERAN as [p, { nama, ket }] (p)}
         <button type="button" aria-pressed={isi.peran === p} onclick={() => (isi.peran = p)}>
           <span><b>{nama}</b><span class="redup">{ket}</span></span>
@@ -76,22 +77,22 @@
   </div>
   {#if isi.peran !== 'petugas'}
     <Isian
-      label={orang?.pin ? 'PIN baru' : 'PIN'}
+      label={orang?.pin ? t('PIN baru', 'New PIN') : 'PIN'}
       jenis="pin"
       bind:nilai={isi.pinBaru}
-      ket={orang?.pin ? 'Kosongkan kalau PIN-nya nggak diganti.' : '4 sampai 6 angka, diketik setiap kali masuk.'}
+      ket={orang?.pin ? t('Kosongkan kalau PIN-nya nggak diganti.', 'Leave empty to keep the current PIN.') : t('4 sampai 6 angka, diketik setiap kali masuk.', '4 to 6 digits, typed at every sign-in.')}
     />
   {/if}
   {#if tanpaPin}
-    <Isian label="PIN {tanpaPin.nama}" jenis="pin" bind:nilai={isi.pinLain} ket="{tanpaPin.nama} belum punya PIN. Dengan dua pengguna, tiap orang masuk dengan PIN sendiri." />
+    <Isian label={t(`PIN ${tanpaPin.nama}`, `PIN for ${tanpaPin.nama}`)} jenis="pin" bind:nilai={isi.pinLain} ket={t(`${tanpaPin.nama} belum punya PIN. Kalau ada dua pengguna, tiap orang masuk pakai PIN sendiri.`, `${tanpaPin.nama} has no PIN yet. With two users, each signs in with their own PIN.`)} />
   {/if}
   {#if orang && orang.id !== data.saya?.id}
     <div class="akhir">
       {#if orang.nonaktif}
-        <Tombol onklik={() => aturAktif(true)}>Aktifkan lagi</Tombol>
+        <Tombol onklik={() => aturAktif(true)}>{t('Aktifkan lagi', 'Reactivate')}</Tombol>
       {:else}
-        <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>Nonaktifkan pengguna ini</Tombol>
-        <p class="redup catatan">Nggak bisa masuk lagi. Transaksinya tetap tercatat atas namanya.</p>
+        <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>{t('Nonaktifkan pengguna ini', 'Deactivate user')}</Tombol>
+        <p class="redup catatan">{t('Nggak bisa masuk lagi. Transaksinya tetap tercatat atas namanya.', "They can't sign in anymore. Their sales stay under their name.")}</p>
       {/if}
       {#if salah}<p class="salah" role="alert">{salah}</p>{/if}
     </div>

@@ -11,11 +11,12 @@
   import Sakelar from '../../komponen/Sakelar.svelte'
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Barang } from '../../inti/jenis.ts'
   import { boleh } from '../../inti/izin.ts'
   import { jenisToko } from '../../inti/jenis-toko.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
-  import { WARNA, warnaOtomatis } from '../../inti/warna.ts'
+  import { jumlah, rp, denganSatuan } from '../../inti/uang.ts'
+  import { labelWarna, WARNA, warnaOtomatis } from '../../inti/warna.ts'
   import { bunyi } from '../../perangkat/pindai.ts'
   import BanyakSatuan from './BanyakSatuan.svelte'
   import BanyakVarian from './BanyakVarian.svelte'
@@ -58,7 +59,7 @@
   const lihatModal = $derived(!!data.saya && boleh(data.saya.peran, 'modal'))
   const lama = $derived(barang && data.barangnya(barang.id))
   const gambar = $derived(foto === undefined ? data.foto(lama?.foto) : foto)
-  const satuan = $derived(r.satuan.trim() || 'satuan')
+  const satuan = $derived(r.satuan.trim() || t('satuan', 'unit'))
   /** Yang dibuat saat dijual: modalnya dari bahannya, bukan dari isian. */
   const dariBahan = $derived(!r.lacak && r.resep.bahan.length ? Math.round(modalBahan(perSatu(r.resep))) : undefined)
   const modal = $derived(dariBahan ?? r.modal)
@@ -67,7 +68,7 @@
   /** Varian yang resepnya sedang dibuka; kosong untuk resep barangnya. */
   let varianResep = $state('')
   const vResep = $derived(r.varian.find((v) => v.id === varianResep))
-  const tulisKomisi = (k?: { jenis: string; nilai?: number }) => (!k?.nilai ? 'tanpa komisi' : k.jenis === 'persen' ? `${jumlah(k.nilai * 10)}%` : rp(k.nilai))
+  const tulisKomisi = (k?: { jenis: string; nilai?: number }) => (!k?.nilai ? t('tanpa komisi', 'no commission') : k.jenis === 'persen' ? `${jumlah(k.nilai * 10)}%` : rp(k.nilai))
   const kembar = $derived.by(() => {
     const n = r.nama.trim().toLowerCase(), isi = r.isi.trim().toLowerCase()
     return !!n && data.barang.some((b) => b.id !== barang?.id && !b.nonaktif && b.nama.toLowerCase() === n && (b.isi ?? '').toLowerCase() === isi)
@@ -76,11 +77,11 @@
   const bawaan = jenisToko(data.setelan.jenis).satuan
   const terpakai = [...new Set(data.barang.map((b) => b.satuan))]
   const pilihanSatuan = $derived([...new Set([...bawaan, ...terpakai, ...(satuanDiketik ? [] : [r.satuan])])].map((s) => ({ id: s, teks: s })))
-  const saranSatuan = [...new Set(['Dus', 'Pak', 'Renceng', 'Lusin', 'Karung', ...data.barang.flatMap((b) => b.satuanLain?.map((s) => s.nama) ?? [])])]
+  const saranSatuan = [...new Set([t('Dus', 'Box'), t('Pak', 'Pack'), t('Renceng', 'Strip'), t('Lusin', 'Dozen'), t('Karung', 'Sack'), ...data.barang.flatMap((b) => b.satuanLain?.map((s) => s.nama) ?? [])])]
   const pilihanKategori = $derived([
-    ...(r.kategori ? [] : [{ id: '', teks: 'Tanpa kategori' }]),
+    ...(r.kategori ? [] : [{ id: '', teks: t('Tanpa kategori', 'No category') }]),
     ...data.setelan.kategori.map((k) => ({ id: k.id, teks: k.nama })),
-    { id: BARU, teks: 'Kategori baru...' },
+    { id: BARU, teks: t('Kategori baru...', 'New category...') },
   ])
 
   /** Bagian yang modulnya mati tetap tampil selama barangnya masih punya isinya. */
@@ -105,8 +106,8 @@
   pasangPemakaiKode({
     periksa(kode) {
       const milik = data.indeks.kodenya(kode)?.barang
-      if (milik && milik.id !== barang?.id) return `Barcode ini sudah dipakai ${milik.nama}.`
-      return semuaKode(r).includes(kode) ? 'Barcode ini sudah ada di barang ini.' : null
+      if (milik && milik.id !== barang?.id) return t(`Barcode ini sudah dipakai ${milik.nama}.`, `${milik.nama} already uses this barcode.`)
+      return semuaKode(r).includes(kode) ? t('Barcode ini sudah ada di barang ini.', 'This item already has this barcode.') : null
     },
     arahkan: (tambah) => (tujuan = tambah),
   })
@@ -147,11 +148,11 @@
       const isi = susun(salinan(), barang && dulu, lama, r.kategori)
       if (r.kategori === BARU) {
         if (r.kategoriBaru.trim()) isi.barang.kategori = await kategoriBernama(r.kategoriBaru, opsi)
-        else if (data.setelan.kategori.length) throw new IsianSalah('pokok', 'Isi nama kategori barunya.')
+        else if (data.setelan.kategori.length) throw new IsianSalah('pokok', t('Isi nama kategori barunya.', 'Enter the new category name.'))
         else isi.barang.kategori = ''
       }
       const id = await simpanBarang(barang?.id ?? null, { ...isi, foto: foto ?? (foto === null ? null : undefined) }, opsi)
-      kasir.kabari(`${isi.barang.nama} disimpan`)
+      kasir.kabari(t(`${isi.barang.nama} disimpan`, `${isi.barang.nama} saved`))
       if (barang) (r = rancangan(data.barangnya(id))), (satuanDiketik = false)
       foto = undefined
       dulu = salinan()
@@ -180,33 +181,33 @@
 
 <form bind:this={akar} onsubmit={(e) => (e.preventDefault(), void simpan())} autocomplete="off">
   <!-- Supaya Enter di isian mana pun menyimpan; tombol yang terlihat ada di kaki panel. -->
-  <button hidden aria-hidden="true" tabindex="-1">Simpan</button>
+  <button hidden aria-hidden="true" tabindex="-1">{t('Simpan', 'Save')}</button>
 
   {#if lama?.nonaktif}
     <div class="nonaktif">
-      <p><b>Barang ini nonaktif.</b> Nggak muncul di layar jual, riwayatnya tetap ada.</p>
-      <Tombol onklik={() => aksi.aktif(true)}>Aktifkan lagi</Tombol>
+      <p><b>{t('Barang ini nonaktif.', 'This item is inactive.')}</b> {t('Nggak muncul di layar jual, riwayatnya tetap ada.', "It's off the Sell screen. Its history stays.")}</p>
+      <Tombol onklik={() => aksi.aktif(true)}>{t('Aktifkan lagi', 'Reactivate')}</Tombol>
     </div>
   {/if}
 
   <div class="kemasan">
     <div class={['pratinjau', `k-${r.warna}`, { berfoto: gambar }]}>
-      {#if gambar}<img src={gambar} alt="Foto {r.nama || 'barang'}" />{/if}
+      {#if gambar}<img src={gambar} alt={t(`Foto ${r.nama || 'barang'}`, `Photo of ${r.nama || 'item'}`)} />{/if}
       <div class="tulis">
-        <Etiket nama={r.nama.trim() || 'Nama barang'} rasio={gambar ? 0.9 : 0.42} maks={gambar ? 0.3 : 0.2} />
+        <Etiket nama={r.nama.trim() || t('Nama barang', 'Item name')} rasio={gambar ? 0.9 : 0.42} maks={gambar ? 0.3 : 0.2} />
         <span class="angka">{r.harga ? rp(r.harga) : 'Rp0'} <em>{r.isi.trim() || `/${satuan}`}</em></span>
       </div>
       <div class="foto">
         <label>
           <input type="file" accept="image/*" class="hanya-pembaca" onchange={ambilFoto} data-foto />
-          <Ikon nama="camera" ukuran={18} /><span class={{ 'hanya-pembaca': gambar }}>{gambar ? 'Ganti foto' : 'Foto'}</span>
+          <Ikon nama="camera" ukuran={18} /><span class={{ 'hanya-pembaca': gambar }}>{gambar ? t('Ganti foto', 'Change photo') : t('Foto', 'Photo')}</span>
         </label>
-        {#if gambar}<button type="button" aria-label="Hapus foto" onclick={() => (foto = lama?.foto ? null : undefined)}><Ikon nama="trash" ukuran={18} /></button>{/if}
+        {#if gambar}<button type="button" aria-label={t('Hapus foto', 'Remove photo')} onclick={() => (foto = lama?.foto ? null : undefined)}><Ikon nama="trash" ukuran={18} /></button>{/if}
       </div>
     </div>
-    <div class="warna" role="group" aria-label="Warna kemasan">
+    <div class="warna" role="group" aria-label={t('Warna kemasan', 'Package color')}>
       {#each WARNA as w (w)}
-        <button type="button" class="k-{w}" aria-label="Warna {w}" aria-pressed={r.warna === w} onclick={() => ((r.warna = w), (r.warnaDipilih = true))}>
+        <button type="button" class="k-{w}" aria-label={labelWarna(w)} aria-pressed={r.warna === w} onclick={() => ((r.warna = w), (r.warnaDipilih = true))}>
           {#if r.warna === w}<Ikon nama="check" ukuran={16} />{/if}
         </button>
       {/each}
@@ -216,60 +217,62 @@
   <div class="isian">
     {@render galat('pokok')}
     <div class="penuh" data-nama>
-      <Isian label="Nama" bind:nilai={r.nama} maks={80} onubah={gantiNama} fokus={!barang} ket={kembar ? 'Sudah ada barang dengan nama ini.' : undefined} />
+      <Isian label={t('Nama', 'Name')} bind:nilai={r.nama} maks={80} onubah={gantiNama} fokus={!barang} ket={kembar ? t('Sudah ada barang dengan nama ini.', 'Another item has this name.') : undefined} />
     </div>
-    <div class={{ penuh: !lihatModal }}><Isian label="Harga jual" jenis="uang" bind:nilai={r.harga} contoh="0" /></div>
+    <div class={{ penuh: !lihatModal }}><Isian label={t('Harga jual', 'Price')} jenis="uang" bind:nilai={r.harga} contoh="0" /></div>
     {#if lihatModal && dariBahan !== undefined}
-      <div class="tetap"><span>Harga modal</span><p class="angka">{rp(dariBahan)} <span class="redup">dari bahannya</span></p></div>
+      <div class="tetap"><span>{t('Harga modal', 'Cost')}</span><p class="angka">{rp(dariBahan)} <span class="redup">{t('dari bahannya', 'from ingredients')}</span></p></div>
     {:else if lihatModal}
-      <Isian label="Harga modal" jenis="uang" bind:nilai={r.modal} contoh={r.varian.some((v) => v.modal) ? 'beda tiap varian' : '0'} />
+      <Isian label={t('Harga modal', 'Cost')} jenis="uang" bind:nilai={r.modal} contoh={r.varian.some((v) => v.modal) ? t('beda tiap varian', 'varies by variant') : '0'} />
     {/if}
     <p class={['penuh hasil angka', { rugi: r.harga && modal && untung < 0, redup: !r.harga || !modal }]}>
-      {#if !r.harga}{lama && data.hanyaBahan(lama) ? 'Bahan resep tanpa harga jual, jadi nggak tampil di layar jual.' : 'Tanpa harga, harganya ditanya tiap kali dijual.'}
+      {#if !r.harga}{lama && data.hanyaBahan(lama)
+          ? t('Bahan resep tanpa harga jual, jadi nggak tampil di layar jual.', "A recipe ingredient with no price, so it's not on the Sell screen.")
+          : t('Kalau kosong, harganya diisi tiap kali dijual.', 'No price set. You enter it at each sale.')}
       {:else if !lihatModal}{rp(r.harga)} per {satuan}
-      {:else if !modal}{r.varian.some((v) => v.modal) ? 'Modal tiap varian ada di bagian Varian.' : 'Isi modalnya kalau mau lihat untungnya.'}
-      {:else if untung < 0}Rugi {rp(-untung)} per {satuan}. Harga jual di bawah modal.
-      {:else}Untung {rp(untung)} per {satuan}, {Math.round((untung / r.harga) * 100)}% dari harga jual.{/if}
+      {:else if !modal}{r.varian.some((v) => v.modal) ? t('Modal tiap varian ada di bagian Varian.', 'Variant costs are under Variants.') : t('Isi modalnya kalau mau lihat untungnya.', 'Add the cost to see your margin.')}
+      {:else if untung < 0}{t(`Rugi ${rp(-untung)} per ${satuan}. Harga jual di bawah modal.`, `Loss of ${rp(-untung)} per ${satuan}. The price is below cost.`)}
+      {:else}{t(`Untung ${rp(untung)} per ${satuan}, ${Math.round((untung / r.harga) * 100)}% dari harga jual.`, `Margin ${rp(untung)} per ${satuan}, ${Math.round((untung / r.harga) * 100)}% of the price.`)}{/if}
     </p>
 
     {#if r.kategori === BARU}
       <div>
-        <Isian label="Kategori baru" bind:nilai={r.kategoriBaru} maks={30} fokus={data.setelan.kategori.length > 0} />
+        <Isian label={t('Kategori baru', 'New category')} bind:nilai={r.kategoriBaru} maks={30} fokus={data.setelan.kategori.length > 0} />
         {#if data.setelan.kategori.length}
-          <button type="button" class="tautan" onclick={() => (r.kategori = data.setelan.kategori[0].id)}>Pilih yang sudah ada</button>
+          <button type="button" class="tautan" onclick={() => (r.kategori = data.setelan.kategori[0].id)}>{t('Pilih yang sudah ada', 'Pick an existing one')}</button>
         {/if}
       </div>
     {:else}
-      <Pilih label="Kategori" bind:nilai={r.kategori} pilihan={pilihanKategori} />
+      <Pilih label={t('Kategori', 'Category')} bind:nilai={r.kategori} pilihan={pilihanKategori} />
     {/if}
     {#if satuanDiketik}
       <div>
-        <Isian label="Satuan" bind:nilai={r.satuan} maks={16} contoh="pcs" fokus onubah={gantiSatuan} />
-        <button type="button" class="tautan" onclick={() => ((satuanDiketik = false), (r.satuan = barang?.satuan ?? bawaan[0]), gantiSatuan())}>Pilih dari daftar</button>
+        <Isian label={t('Satuan', 'Unit')} bind:nilai={r.satuan} maks={16} contoh="pcs" fokus onubah={gantiSatuan} />
+        <button type="button" class="tautan" onclick={() => ((satuanDiketik = false), (r.satuan = barang?.satuan ?? bawaan[0]), gantiSatuan())}>{t('Pilih dari daftar', 'Pick from the list')}</button>
       </div>
     {:else}
-      <Pilih label="Satuan" bind:nilai={r.satuan} pilihan={[...pilihanSatuan, { id: BARU, teks: 'Satuan lain...' }]} onubah={gantiSatuan} />
+      <Pilih label={t('Satuan', 'Unit')} bind:nilai={r.satuan} pilihan={[...pilihanSatuan, { id: BARU, teks: t('Satuan lain...', 'Other unit...') }]} onubah={gantiSatuan} />
     {/if}
 
     <div class={{ penuh: !r.lacak || (!lama?.lacak && (r.varian.length || r.seri)) }}>
-      <Isian label="Isi kemasan" bind:nilai={r.isi} contoh="misalnya 1 L" maks={24} />
+      <Isian label={t('Isi kemasan', 'Size')} bind:nilai={r.isi} contoh={t('misalnya 1 L', 'e.g. 1 L')} maks={24} />
     </div>
     {#if r.lacak && lama?.lacak}
       {const kini = $derived(data.jumlahStok(lama) ?? 0)}
       <div class="stok">
-        <span>Stok</span>
-        <button type="button" onclick={aksi.sesuaikan} aria-label="Sesuaikan stok, sekarang {jumlah(kini)} {lama.satuan}">
-          <b class={['angka', { tipis: data.menipis(lama) }]}>{jumlah(kini)} {lama.satuan}</b>
+        <span>{t('Stok', 'Stock')}</span>
+        <button type="button" onclick={aksi.sesuaikan} aria-label={t(`Sesuaikan stok, sekarang ${denganSatuan(kini, lama.satuan)}`, `Adjust stock, now ${denganSatuan(kini, lama.satuan)}`)}>
+          <b class={['angka', { tipis: data.menipis(lama) }]}>{denganSatuan(kini, lama.satuan)}</b>
           <Ikon nama="pencil-simple" ukuran={18} />
         </button>
       </div>
     {:else if r.lacak && r.seri}
-      <p class="penuh redup">Stoknya diisi lewat Stok, Terima, biar nomor seri tiap unitnya tercatat.</p>
+      <p class="penuh redup">{t('Stoknya diisi lewat Stok lalu Terima, biar nomor seri tiap unitnya tercatat.', "Add stock in Stock, then Receive, so each unit's serial number is recorded.")}</p>
     {:else if r.lacak && !r.varian.length}
-      <Isian label="Stok awal" jenis="jumlah" bind:nilai={r.stokAwal} contoh="0" akhiran={satuan} />
+      <Isian label={t('Stok awal', 'Opening stock')} jenis="jumlah" bind:nilai={r.stokAwal} contoh="0" akhiran={satuan} />
     {/if}
     {#if isiStok && r.kedaluwarsa}
-      <div class="penuh"><Isian label="Kedaluwarsa stok awal" jenis="tanggal" bind:nilai={r.expAwal} /></div>
+      <div class="penuh"><Isian label={t('Kedaluwarsa stok awal', 'Opening stock expiry')} jenis="tanggal" bind:nilai={r.expAwal} /></div>
     {/if}
 
     <div class="penuh">
@@ -280,15 +283,18 @@
 
   <div class="lipatan">
     {#if tampil.varian}
-      <Lipat judul="Varian" ringkas={r.varian.length ? `${r.varian.length} varian` : 'Ukuran, warna'} bind:buka={buka.varian}>
+      <Lipat judul={t('Varian', 'Variants')} ringkas={r.varian.length ? t(`${r.varian.length} varian`, `${r.varian.length} ${r.varian.length === 1 ? 'variant' : 'variants'}`) : t('Ukuran, warna', 'Sizes, colors')} bind:buka={buka.varian}>
         {@render galat('varian')}
         <BanyakVarian bind:isi={r.varian} idBarang={barang?.id} {satuan} harga={r.harga} lacak={r.lacak} bernomor={r.seri} {lihatModal} />
       </Lipat>
     {/if}
     {#if tampil.satuan}
       <Lipat
-        judul="Banyak satuan"
-        ringkas={r.satuanLain.map((s) => `${s.nama || 'Satuan baru'}${s.isi ? ` isi ${jumlah(s.isi)}` : ''}`).join(', ') || 'Dus, renceng'}
+        judul={t('Banyak satuan', 'Multiple units')}
+        ringkas={r.satuanLain.map((s) => {
+          const nama = s.nama || t('Satuan baru', 'New unit')
+          return s.isi ? t(`${nama} isi ${jumlah(s.isi)}`, `${nama} of ${jumlah(s.isi)}`) : nama
+        }).join(', ') || t('Dus, renceng', 'Box, strip')}
         bind:buka={buka.satuan}
       >
         {@render galat('satuan')}
@@ -297,8 +303,12 @@
     {/if}
     {#if tampil.grosir}
       <Lipat
-        judul="Harga bertingkat"
-        ringkas={r.grosir.length === 1 && r.grosir[0].mulai ? `Mulai ${jumlah(r.grosir[0].mulai)}, ${rp(r.grosir[0].harga ?? 0)}` : r.grosir.length ? `${r.grosir.length} tingkat` : 'Beli banyak lebih murah'}
+        judul={t('Harga bertingkat', 'Wholesale price')}
+        ringkas={r.grosir.length === 1 && r.grosir[0].mulai
+          ? t(`Mulai ${jumlah(r.grosir[0].mulai)}, ${rp(r.grosir[0].harga ?? 0)}`, `${jumlah(r.grosir[0].mulai)}+, ${rp(r.grosir[0].harga ?? 0)}`)
+          : r.grosir.length
+            ? t(`${r.grosir.length} tingkat`, `${r.grosir.length} ${r.grosir.length === 1 ? 'tier' : 'tiers'}`)
+            : t('Beli banyak lebih murah', 'Buy more, pay less')}
         bind:buka={buka.grosir}
       >
         {@render galat('grosir')}
@@ -306,89 +316,89 @@
       </Lipat>
     {/if}
     {#if tampil.member}
-      <Lipat judul="Harga member" ringkas={r.hargaMember ? rp(r.hargaMember) : 'Sama dengan umum'} bind:buka={buka.member}>
+      <Lipat judul={t('Harga member', 'Member price')} ringkas={r.hargaMember ? rp(r.hargaMember) : t('Sama dengan umum', 'Same as regular')} bind:buka={buka.member}>
         <Isian
-          label="Harga buat member"
+          label={t('Harga buat member', 'Price for members')}
           jenis="uang"
           bind:nilai={r.hargaMember}
-          contoh="sama"
-          salah={r.hargaMember && r.harga && r.hargaMember >= r.harga ? 'Belum lebih murah dari harga biasa.' : undefined}
-          ket="Terpasang sendiri kalau pembelinya member. Kosongkan kalau harganya sama."
+          contoh={t('sama', 'same')}
+          salah={r.hargaMember && r.harga && r.hargaMember >= r.harga ? t('Belum lebih murah dari harga biasa.', "It isn't below the regular price yet.") : undefined}
+          ket={t('Otomatis kepake kalau pembelinya member. Kosongkan kalau harganya sama.', 'Applies automatically for members. Leave empty if the price is the same.')}
         />
       </Lipat>
     {/if}
     {#if tampil.pilihan}
-      <Lipat judul="Pilihan dan topping" ringkas={r.pilihan.map((g) => g.nama || 'Kelompok baru').join(', ') || 'Ukuran gelas, tambahan'} bind:buka={buka.pilihan}>
+      <Lipat judul={t('Pilihan dan topping', 'Options and toppings')} ringkas={r.pilihan.map((g) => g.nama || t('Kelompok baru', 'New group')).join(', ') || t('Ukuran gelas, tambahan', 'Cup size, extras')} bind:buka={buka.pilihan}>
         {@render galat('pilihan')}
         <Pilihan bind:isi={r.pilihan} />
       </Lipat>
     {/if}
     {#if tampil.resep}
-      <Lipat judul="Resep dan paket" ringkas={r.resep.bahan.length ? `${r.resep.bahan.length} bahan` : 'Bahan berkurang sendiri'} bind:buka={buka.resep}>
+      <Lipat judul={t('Resep dan paket', 'Recipes and bundles')} ringkas={r.resep.bahan.length ? t(`${r.resep.bahan.length} bahan`, `${r.resep.bahan.length} ${r.resep.bahan.length === 1 ? 'ingredient' : 'ingredients'}`) : t('Bahan berkurang sendiri', 'Auto-deduct ingredients')} bind:buka={buka.resep}>
         {@render galat('resep')}
         {#if r.varian.length}
-          <Pilih label="Resep buat" bind:nilai={varianResep} pilihan={[{ id: '', teks: 'Semua varian' }, ...r.varian.map((v) => ({ id: v.id, teks: `${v.nama}${v.resep ? ', resep sendiri' : ''}` }))]} />
+          <Pilih label={t('Resep buat', 'Recipe for')} bind:nilai={varianResep} pilihan={[{ id: '', teks: t('Semua varian', 'All variants') }, ...r.varian.map((v) => ({ id: v.id, teks: v.resep ? t(`${v.nama}, resep sendiri`, `${v.nama}, custom recipe`) : v.nama }))]} />
         {/if}
         {#if !vResep}
           <Resep bind:isi={r.resep} idBarang={barang?.id} {satuan} harga={r.harga} lacak={r.lacak} {lihatModal} />
         {:else if vResep.resep}
           {#key vResep}<Resep bind:isi={vResep.resep} idBarang={barang?.id} {satuan} harga={vResep.harga ?? r.harga} lacak={r.lacak} {lihatModal} />{/key}
-          <Tombol onklik={() => (vResep.resep = undefined)}>Pakai resep semua varian</Tombol>
+          <Tombol onklik={() => (vResep.resep = undefined)}>{t('Pakai resep semua varian', 'Use the shared recipe')}</Tombol>
         {:else}
-          <p class="redup">{vResep.nama} pakai resep semua varian.</p>
-          <Tombol onklik={() => (vResep.resep = $state.snapshot(r.resep))}>Buat resep sendiri</Tombol>
+          <p class="redup">{t(`${vResep.nama} pakai resep semua varian.`, `${vResep.nama} uses the shared recipe.`)}</p>
+          <Tombol onklik={() => (vResep.resep = $state.snapshot(r.resep))}>{t('Buat resep sendiri', 'Add custom recipe')}</Tombol>
         {/if}
       </Lipat>
     {/if}
     {#if tampil.stok}
       <Lipat
-        judul="Hitung stok"
-        ringkas={!r.lacak ? 'Nggak dihitung' : r.batasStok !== undefined ? `Menipis di ${jumlah(r.batasStok)} ${satuan}` : 'Menipis otomatis'}
+        judul={t('Hitung stok', 'Track stock')}
+        ringkas={!r.lacak ? t('Nggak dihitung', 'Not tracked') : r.batasStok !== undefined ? t(`Menipis di bawah ${denganSatuan(r.batasStok, satuan)}`, `Low below ${denganSatuan(r.batasStok, satuan)}`) : t('Menipis otomatis', 'Auto low stock')}
         bind:buka={buka.stok}
       >
-        <Sakelar nama="Hitung stok barang ini" ket="Matikan buat jasa atau minuman racikan" nyala={r.lacak} onubah={(n) => (r.lacak = n)} />
+        <Sakelar nama={t('Hitung stok barang ini', 'Track stock for this item')} ket={t('Matikan buat jasa atau minuman racikan', 'Turn off for services or made-to-order drinks')} nyala={r.lacak} onubah={(n) => (r.lacak = n)} />
         {#if r.lacak}
           <Isian
-            label="Dianggap menipis di bawah"
+            label={t('Dianggap menipis di bawah', 'Low when below')}
             jenis="jumlah"
             bind:nilai={r.batasStok}
             akhiran={satuan}
-            contoh="otomatis"
-            ket="Kosongkan biar diperkirakan sendiri dari penjualan sehari-hari."
+            contoh={t('otomatis', 'auto')}
+            ket={t('Kosongkan biar dihitung otomatis dari penjualan sehari-hari.', 'Leave empty to auto-estimate from daily sales.')}
           />
         {/if}
       </Lipat>
     {/if}
     {#if tampil.kedaluwarsa && r.lacak}
       <div class="langsung">
-        <Sakelar nama="Punya tanggal kedaluwarsa" ket="Tanggalnya ditanya tiap barang ini masuk" nyala={r.kedaluwarsa} onubah={(n) => (r.kedaluwarsa = n)} />
+        <Sakelar nama={t('Punya tanggal kedaluwarsa', 'Has an expiry date')} ket={t('Tanggalnya diisi tiap barang ini masuk', 'You enter the date each time it arrives')} nyala={r.kedaluwarsa} onubah={(n) => (r.kedaluwarsa = n)} />
       </div>
     {/if}
     {#if tampil.seri}
-      <Lipat judul="Seri dan garansi" ringkas={[r.seri && 'Bernomor seri', r.garansi && `garansi ${tulisGaransi(r.garansi)}`].filter(Boolean).join(', ') || 'IMEI, masa garansi'} bind:buka={buka.seri}>
-        <Sakelar nama="Tiap unit punya nomor seri" ket="IMEI atau nomor mesin, dicatat waktu masuk dan terjual" nyala={r.seri} onubah={(n) => ((r.seri = n), n && (r.lacak = true))} />
-        <Segmen label="Lama garansi" pilihan={GARANSI} terpilih={r.garansi ?? null} onpilih={(h) => (r.garansi = r.garansi === h ? undefined : h)} />
+      <Lipat judul={t('Seri dan garansi', 'Serials and warranty')} ringkas={[r.seri && t('Bernomor seri', 'Has serials'), r.garansi && t(`garansi ${tulisGaransi(r.garansi)}`, `${tulisGaransi(r.garansi)} warranty`)].filter(Boolean).join(', ') || t('IMEI, masa garansi', 'IMEI, warranty period')} bind:buka={buka.seri}>
+        <Sakelar nama={t('Tiap unit punya nomor seri', 'Each unit has a serial number')} ket={t('IMEI atau nomor mesin, dicatat waktu masuk dan terjual', 'IMEI or engine number, recorded when received and sold')} nyala={r.seri} onubah={(n) => ((r.seri = n), n && (r.lacak = true))} />
+        <Segmen label={t('Lama garansi', 'Warranty length')} pilihan={GARANSI} terpilih={r.garansi ?? null} onpilih={(h) => (r.garansi = r.garansi === h ? undefined : h)} />
         <Isian
-          label="Garansi sejak dibeli"
+          label={t('Garansi sejak dibeli', 'Warranty from purchase')}
           jenis="jumlah"
-          akhiran="hari"
-          contoh="tanpa garansi"
+          akhiran={t('hari', 'days')}
+          contoh={t('tanpa garansi', 'no warranty')}
           bind:nilai={() => r.garansi && r.garansi * 1000, (n) => (r.garansi = Math.round(((n as number | undefined) ?? 0) / 1000) || undefined)}
         />
       </Lipat>
     {/if}
     {#if tampil.komisi}
-      <Lipat judul="Komisi petugas" ringkas={r.komisi ? tulisKomisi(r.komisi) : r.lacak ? 'Nggak ada' : `Ikut toko, ${tulisKomisi(data.setelan.komisi)}`} bind:buka={buka.komisi}>
+      <Lipat judul={t('Komisi petugas', 'Staff commission')} ringkas={r.komisi ? tulisKomisi(r.komisi) : r.lacak ? t('Nggak ada', 'None') : t(`Ikut toko, ${tulisKomisi(data.setelan.komisi)}`, `Shop default, ${tulisKomisi(data.setelan.komisi)}`)} bind:buka={buka.komisi}>
         {@render galat('komisi')}
         <Segmen
-          label="Komisi buat yang mengerjakan"
-          pilihan={[{ id: '', teks: r.lacak ? 'Nggak ada' : 'Ikut toko' }, { id: 'persen', teks: 'Persen' }, { id: 'rupiah', teks: 'Rupiah' }]}
+          label={t('Komisi buat yang mengerjakan', 'Commission for whoever does the work')}
+          pilihan={[{ id: '', teks: r.lacak ? t('Nggak ada', 'None') : t('Ikut toko', 'Shop default') }, { id: 'persen', teks: t('Persen', 'Percent') }, { id: 'rupiah', teks: 'Rupiah' }]}
           terpilih={r.komisi?.jenis ?? ''}
           onpilih={(j) => (r.komisi = j === 'persen' || j === 'rupiah' ? { jenis: j } : undefined)}
         />
         {#if r.komisi?.jenis === 'persen'}
           <Isian
-            label="Persen dari harganya"
+            label={t('Persen dari harganya', 'Percent of the price')}
             jenis="jumlah"
             akhiran="%"
             contoh="0"
@@ -397,17 +407,17 @@
         {:else if r.komisi}
           <Isian label="Rupiah per {satuan}" jenis="uang" contoh="0" bind:nilai={() => r.komisi?.nilai, (n) => (r.komisi = { jenis: 'rupiah', nilai: n as number | undefined })} />
         {:else}
-          <p class="redup">{r.lacak ? 'Barang berstok cuma berkomisi kalau diisi di sini.' : 'Ikut komisi jasa di Pengaturan.'}</p>
+          <p class="redup">{r.lacak ? t('Barang yang stoknya dihitung cuma dapat komisi kalau diisi di sini.', 'Stocked items only earn commission if set here.') : t('Ikut komisi jasa di Pengaturan.', 'Uses the service commission from Settings.')}</p>
         {/if}
       </Lipat>
     {/if}
     {#if tampil.timbang || tampil.pajak}
-      <Lipat judul="Lainnya" ringkas={[r.timbang && 'Ditimbang', r.bebasPajak && 'Bebas pajak'].filter(Boolean).join(', ') || 'Timbang, pajak'} bind:buka={buka.lain}>
+      <Lipat judul={t('Lainnya', 'More')} ringkas={[r.timbang && t('Ditimbang', 'Sold by weight'), r.bebasPajak && t('Bebas pajak', 'Tax-free')].filter(Boolean).join(', ') || t('Timbang, pajak', 'Weight, tax')} bind:buka={buka.lain}>
         {#if tampil.timbang}
-          <Sakelar nama="Dijual per timbang atau ukur" ket="Jumlahnya boleh pecahan, misalnya 1,25 {satuan}" nyala={r.timbang} onubah={(n) => (r.timbang = n)} />
+          <Sakelar nama={t('Dijual dengan ditimbang atau diukur', 'Sold by weight or measure')} ket={t(`Jumlahnya boleh pecahan, misalnya 1,25 ${satuan}`, `Quantities can be decimals, like 1,25 ${satuan}`)} nyala={r.timbang} onubah={(n) => (r.timbang = n)} />
         {/if}
         {#if tampil.pajak}
-          <Sakelar nama="Bebas pajak" ket="{data.setelan.pajak.nama} nggak dihitung buat barang ini" nyala={r.bebasPajak} onubah={(n) => (r.bebasPajak = n)} />
+          <Sakelar nama={t('Bebas pajak', 'Tax-free')} ket={t(`${data.setelan.pajak.nama} nggak dihitung buat barang ini`, `No ${data.setelan.pajak.nama} on this item`)} nyala={r.bebasPajak} onubah={(n) => (r.bebasPajak = n)} />
         {/if}
       </Lipat>
     {/if}
@@ -416,10 +426,10 @@
   {#if lama}
     <KaitanBarang barang={lama} />
     <div class="tindakan">
-      {#if lama.lacak}<Tombol ragam="polos" ikon="clock-counter-clockwise" onklik={aksi.gerak}>Pergerakan stok</Tombol>{/if}
-      <Tombol ragam="polos" ikon="tag" onklik={aksi.label}>Cetak label harga</Tombol>
-      <Tombol ragam="polos" ikon="copy" onklik={() => aksi.gandakan(salinan())}>Gandakan barang</Tombol>
-      {#if !lama.nonaktif}<Tombol ragam="bahaya" ikon="archive" onklik={() => aksi.aktif(false)}>Nonaktifkan</Tombol>{/if}
+      {#if lama.lacak}<Tombol ragam="polos" ikon="clock-counter-clockwise" onklik={aksi.gerak}>{t('Pergerakan stok', 'Stock history')}</Tombol>{/if}
+      <Tombol ragam="polos" ikon="tag" onklik={aksi.label}>{t('Cetak label harga', 'Print price label')}</Tombol>
+      <Tombol ragam="polos" ikon="copy" onklik={() => aksi.gandakan(salinan())}>{t('Gandakan barang', 'Duplicate item')}</Tombol>
+      {#if !lama.nonaktif}<Tombol ragam="bahaya" ikon="archive" onklik={() => aksi.aktif(false)}>{t('Nonaktifkan', 'Deactivate')}</Tombol>{/if}
     </div>
   {/if}
 </form>

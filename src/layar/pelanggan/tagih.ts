@@ -1,4 +1,5 @@
 import { data } from '../../aplikasi/data.svelte.ts'
+import { t } from '../../inti/bahasa.ts'
 import { tulisTanggal } from '../../inti/jam.ts'
 import type { Pelanggan, SembarangDokumen } from '../../inti/jenis.ts'
 import { rp } from '../../inti/uang.ts'
@@ -28,12 +29,12 @@ export function teksTagihan(p: Pelanggan, utang: number, dok: SembarangDokumen[]
   const rinci = kasbonTersisa(dok, utang)
   const lama = rinci.slice(BARIS).reduce((t, r) => t + r.nilai, 0)
   return [
-    `Halo ${p.nama}, ini dari ${nama}.`,
+    t(`Halo ${p.nama}, ini dari ${nama}.`, `Hello ${p.nama}, this is ${nama}.`),
     [
-      `Mau mengingatkan, kasbon yang belum lunas *${rp(utang)}*${rinci.length ? ':' : '.'}`,
+      t(`Mau mengingatkan, kasbon yang belum lunas *${rp(utang)}*${rinci.length ? ':' : '.'}`, `Just a reminder: your unpaid tab is *${rp(utang)}*${rinci.length ? ':' : '.'}`),
       ...rinci.slice(0, BARIS).map((r) => `- ${tulisTanggal(r.tgl)}: ${rp(r.nilai)}`),
-      ...(lama ? [`- sebelumnya: ${rp(lama)}`] : []),
+      ...(lama ? [t(`- sebelumnya: ${rp(lama)}`, `- earlier: ${rp(lama)}`)] : []),
     ].join('\n'),
-    `Bisa dibayar di toko${rekening ? `, atau transfer ke ${rekening}` : ''}. Terima kasih.`,
+    t(`Bisa dibayar di toko${rekening ? `, atau transfer ke ${rekening}` : ''}. Terima kasih.`, `You can pay at the shop${rekening ? `, or transfer to ${rekening}` : ''}. Thank you.`),
   ].join('\n\n')
 }

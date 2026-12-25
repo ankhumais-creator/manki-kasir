@@ -1,5 +1,6 @@
 <script lang="ts">
   import Ikon from './Ikon.svelte'
+  import { t } from '../inti/bahasa.ts'
 
   let {
     onketik,
@@ -19,10 +20,10 @@
 </script>
 
 <div class={['papan', { besar }]}>
-  {#each tombol as t (t)}
-    {#if t}
-      <button type="button" onclick={() => onketik(t)} aria-label={t === 'hapus' ? 'Hapus satu angka' : undefined}>
-        {#if t === 'hapus'}<Ikon nama="backspace" ukuran={26} />{:else}{t}{/if}
+  {#each tombol as k (k)}
+    {#if k}
+      <button type="button" onclick={() => onketik(k)} aria-label={k === 'hapus' ? t('Hapus satu angka', 'Delete one digit') : undefined}>
+        {#if k === 'hapus'}<Ikon nama="backspace" ukuran={26} />{:else}{k}{/if}
       </button>
     {:else}
       <span></span>

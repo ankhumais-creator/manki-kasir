@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../inti/bahasa.ts'
   import type { Harian } from '../../inti/jenis.ts'
   import { biaya, labaBersih, labaKotor, omzet, pajakBersih } from '../../inti/laporan.ts'
   import { KATEGORI_KAS } from '../../inti/modul.ts'
@@ -14,20 +15,20 @@
   /** Nama, nilai, dan apakah ini hasil hitungan. */
   const baris = $derived(
     ([
-      ['Harga barang', h.kotor],
-      ['Potongan', -h.potongan],
-      ['Biaya layanan', h.layanan],
-      ['Pajak ditambahkan', pajakTambah],
-      ['Pembulatan', h.bulat],
+      [t('Harga barang', 'Item prices'), h.kotor],
+      [t('Potongan', 'Discounts'), -h.potongan],
+      [t('Biaya layanan', 'Service charge'), h.layanan],
+      [t('Pajak ditambahkan', 'Tax added'), pajakTambah],
+      [t('Pembulatan', 'Rounding'), h.bulat],
       // Tanpa retur, penjualan dan omzet angkanya sama.
-      ...(h.nilaiRetur ? [['Penjualan', h.total, true]] : []),
-      [`Retur${h.retur ? ` (${h.retur})` : ''}`, batal - h.nilaiRetur],
-      [`Dibatalkan${h.batal ? ` (${h.batal})` : ''}`, -batal],
-      ['Omzet', omzet(h), true],
-      ['Pajak terkumpul', -pajakBersih(h)],
-      ...(laba ? [['Modal barang', h.modalRetur - h.modal], ['Laba kotor', labaKotor(h), true]] : []),
+      ...(h.nilaiRetur ? [[t('Penjualan', 'Sales'), h.total, true]] : []),
+      [`${t('Retur', 'Returns')}${h.retur ? ` (${h.retur})` : ''}`, batal - h.nilaiRetur],
+      [`${t('Dibatalkan', 'Voided')}${h.batal ? ` (${h.batal})` : ''}`, -batal],
+      [t('Omzet', 'Revenue'), omzet(h), true],
+      [t('Pajak terkumpul', 'Tax collected'), -pajakBersih(h)],
+      ...(laba ? [[t('Modal barang', 'Item cost'), h.modalRetur - h.modal], [t('Laba kotor', 'Gross profit'), labaKotor(h), true]] : []),
       ...(laba && labaBersih(h) !== labaKotor(h)
-        ? [['Barang rusak dan hilang', -h.susut], ...biaya(h).map(([k, n]) => [KATEGORI_KAS[k].nama, -n]), ['Laba bersih', labaBersih(h), true]]
+        ? [[t('Barang rusak dan hilang', 'Damaged and lost items'), -h.susut], ...biaya(h).map(([k, n]) => [KATEGORI_KAS[k].nama, -n]), [t('Laba bersih', 'Net profit'), labaBersih(h), true]]
         : []),
     ] as [string, number, boolean?][]).filter(([, n, hasil]) => n || hasil),
   )

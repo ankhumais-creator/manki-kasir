@@ -1,5 +1,6 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { angka, rp } from '../../inti/uang.ts'
   import Cari from '../../komponen/Cari.svelte'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -24,20 +25,20 @@
   </button>
 {/snippet}
 
-<Lembar judul="Pilih barang atau kategori" {tutup}>
-  <div class="cari"><Cari bind:nilai={cari} label="Cari barang" /></div>
+<Lembar judul={t('Pilih barang atau kategori', 'Choose items or categories')} {tutup}>
+  <div class="cari"><Cari bind:nilai={cari} label={t('Cari barang', 'Search items')} /></div>
   {#if !kata && data.kategoriJual.length}
-    <h3>Seluruh isi kategori</h3>
+    <h3>{t('Seluruh isi kategori', 'Whole categories')}</h3>
     <div class="daftar">
       {#each data.kategoriJual as k (k.id)}{@render baris(k.nama, '', kategori.includes(k.id), () => (kategori = balik(kategori, k.id)))}{/each}
     </div>
   {/if}
-  <h3>{kata ? `${angka(semua.length)} barang cocok` : 'Barang satu per satu'}</h3>
+  <h3>{kata ? t(`${angka(semua.length)} barang cocok`, `${angka(semua.length)} matching ${semua.length === 1 ? 'item' : 'items'}`) : t('Barang satu per satu', 'Individual items')}</h3>
   <div class="daftar">
     {#each semua.slice(0, BANYAK) as b (b.id)}{@render baris(b.nama, b.harga ? rp(b.harga) : '', barang.includes(b.id), () => (barang = balik(barang, b.id)))}{/each}
   </div>
-  {#if semua.length > BANYAK}<p class="redup">{angka(semua.length - BANYAK)} barang lagi. Ketik namanya buat cari.</p>{/if}
-  {#snippet kaki()}<Tombol ragam="aksi" besar onklik={tutup}>{dipilih ? `Pakai ${dipilih} pilihan` : 'Semua barang'}</Tombol>{/snippet}
+  {#if semua.length > BANYAK}<p class="redup">{t(`${angka(semua.length - BANYAK)} barang lagi. Ketik namanya kalau mau cari.`, `${angka(semua.length - BANYAK)} more ${semua.length - BANYAK === 1 ? 'item' : 'items'}. Type a name to search.`)}</p>{/if}
+  {#snippet kaki()}<Tombol ragam="aksi" besar onklik={tutup}>{dipilih ? t(`Pakai ${dipilih} pilihan`, `Use ${dipilih} selected`) : t('Semua barang', 'All items')}</Tombol>{/snippet}
 </Lembar>
 
 <style>

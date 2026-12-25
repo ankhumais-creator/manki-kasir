@@ -2,6 +2,7 @@
   import { MediaQuery } from 'svelte/reactivity'
   import { data } from '../aplikasi/data.svelte.ts'
   import { kasir, NAMA_METODE, type CaraBayar } from '../aplikasi/kasir.svelte.ts'
+  import { t } from '../inti/bahasa.ts'
   import { boleh } from '../inti/izin.ts'
   import type { Metode } from '../inti/jenis.ts'
   import { qrisBernominal } from '../inti/qris.ts'
@@ -17,7 +18,7 @@
   const lewat = $derived(kasir.caraTersedia.filter((m): m is Exclude<Metode, 'tunai'> => m !== 'tunai'))
   const cara = $derived<{ id: CaraBayar; teks: string }[]>([
     ...kasir.caraTersedia.map((m) => ({ id: m, teks: NAMA_METODE[m] })),
-    ...(lewat.length && kasir.caraTersedia.includes('tunai') ? [{ id: 'campuran' as const, teks: 'Campur' }] : []),
+    ...(lewat.length && kasir.caraTersedia.includes('tunai') ? [{ id: 'campuran' as const, teks: t('Campur', 'Split') }] : []),
   ])
 
   /** Yang masih harus dibayar: total dikurangi uang muka dan poin. */
@@ -72,59 +73,64 @@
 {#snippet orang()}
   <div class="orang">
     <p>
-      <b>{pelanggan?.nama ?? 'Siapa yang berutang?'}</b>
+      <b>{pelanggan?.nama ?? t('Siapa yang kasbon?', "Whose tab is this?")}</b>
       {#if pelanggan}
         <span class={['angka', lewatBatas ? 'lebih' : 'redup']}>
-          utang {rp(utang(pelanggan.id))}{campur && sisa > 0 && kasir.diterima ? ` jadi ${rp(jadinya)}` : ''}
+          {t(
+            `utang ${rp(utang(pelanggan.id))}${campur && sisa > 0 && kasir.diterima ? ` jadi ${rp(jadinya)}` : ''}`,
+            `owes ${rp(utang(pelanggan.id))}${campur && sisa > 0 && kasir.diterima ? `, will be ${rp(jadinya)}` : ''}`,
+          )}
         </span>
       {/if}
     </p>
-    <Tombol onklik={() => (kasir.lembar = { jenis: 'pelanggan' })}>{pelanggan ? 'Ganti' : 'Pilih'}</Tombol>
+    <Tombol onklik={() => (kasir.lembar = { jenis: 'pelanggan' })}>{pelanggan ? t('Ganti', 'Change') : t('Pilih', 'Choose')}</Tombol>
   </div>
 {/snippet}
 
 {#snippet belumAda(judul: string, ket: string)}
   <div class="isikan">
     <p class="kelompok">{judul}</p>
-    <p class="redup">{bolehAtur ? ket : 'Minta pemilik isi di Pengaturan, sekali aja.'}</p>
-    {#if bolehAtur}<Tombol onklik={() => kasir.pindah('pengaturan')}>Buka Pengaturan</Tombol>{/if}
+    <p class="redup">{bolehAtur ? ket : t('Minta pemilik isi di Pengaturan, sekali aja.', 'Ask the owner to set it up in Settings, just once.')}</p>
+    {#if bolehAtur}<Tombol onklik={() => kasir.pindah('pengaturan')}>{t('Buka Pengaturan', 'Open Settings')}</Tombol>{/if}
   </div>
 {/snippet}
 
 <header class="kepala">
-  <button class="kembali" type="button" aria-label="Kembali ke Jual" onclick={() => kasir.pindah('jual')}>
+  <button class="kembali" type="button" aria-label={t('Kembali ke Jual', 'Back to Sell')} onclick={() => kasir.pindah('jual')}>
     <Ikon nama="arrow-left" ukuran={22} />
   </button>
-  {#if tagihan}<Kata pilihan={cara} nilai={kasir.cara} onpilih={pilihCara} label="Cara bayar" peran="pilihan" rapat />{/if}
+  {#if tagihan}<Kata pilihan={cara} nilai={kasir.cara} onpilih={pilihCara} label={t('Cara bayar', 'Payment method')} peran="pilihan" rapat />{/if}
 </header>
 
 {#if kasir.poin?.bisa}
   {const { bisa, pakai, nilai } = $derived(kasir.poin)}
   <button type="button" class={['poin', { dipakai: pakai }]} aria-pressed={!!pakai} onclick={() => ((kasir.pakaiPoin = !pakai), (kasir.diterima = 0))}>
-    <span class="angka">{pakai ? `${angka(pakai)} poin dipakai, hemat ${rp(nilai)}` : `Punya poin senilai ${rp(bisa * data.setelan.poin.nilai)}`}</span>
-    <b>{pakai ? 'Batal' : 'Pakai'}</b>
+    <span class="angka">{pakai
+      ? t(`${angka(pakai)} poin dipakai, hemat ${rp(nilai)}`, `${angka(pakai)} ${pakai === 1 ? 'point' : 'points'} used, saves ${rp(nilai)}`)
+      : t(`Punya poin senilai ${rp(bisa * data.setelan.poin.nilai)}`, `Has ${rp(bisa * data.setelan.poin.nilai)} in points`)}</span>
+    <b>{pakai ? t('Batal', 'Remove') : t('Pakai', 'Use')}</b>
   </button>
 {/if}
 
 {#if !tagihan}
   <div class="satu">
-    <p class="label">Nggak ada yang perlu dibayar lagi</p>
-    <div class="besar"><Pas teks="Lunas" maks={0.155} /></div>
-    {#if kasir.dpKembali}<p class="ket angka">Uang mukanya lebih. Kembalikan <b>{rp(kasir.dpKembali)}</b> tunai.</p>{/if}
+    <p class="label">{t('Nggak ada yang perlu dibayar lagi', 'Nothing left to pay')}</p>
+    <div class="besar"><Pas teks={t('Lunas', 'Paid')} maks={0.155} /></div>
+    {#if kasir.dpKembali}<p class="ket angka">{t('Uang mukanya lebih. Kembalikan', 'The deposit is more than the bill. Give back')} <b>{rp(kasir.dpKembali)}</b> {t('tunai.', 'in cash.')}</p>{/if}
   </div>
 {:else if kasir.cara === 'tunai' || campur}
   <div class="tunai">
     <div class="uang">
-      <p class="label">{campur ? 'Bagian tunai' : 'Uang diterima'}</p>
+      <p class="label">{campur ? t('Bagian tunai', 'Cash part') : t('Uang diterima', 'Cash received')}</p>
       <div class={['besar', { samar: !kasir.diterima }]}><Pas teks={rp(kasir.diterima || (campur ? 0 : tagihan))} maks={0.155} /></div>
       <p class="ket angka" aria-live="polite">
         {#if campur}
-          {#if !kasir.diterima}Ketik uang tunainya dulu, sisanya lewat cara lain.
-          {:else if sisa > 0}Sisa <b>{rp(sisa)}</b> lewat {NAMA_METODE[kasir.caraSisa]}
-          {:else}Tunainya sudah cukup. Pakai Tunai aja.{/if}
-        {:else if !kasir.diterima || sisa === 0}Uang pas, tanpa kembalian
-        {:else if sisa > 0}Masih kurang <b>{rp(sisa)}</b>
-        {:else}Kembalian <b>{rp(-sisa)}</b>{/if}
+          {#if !kasir.diterima}{t('Ketik uang tunainya dulu, sisanya lewat cara lain.', 'Enter the cash first. Pay the rest another way.')}
+          {:else if sisa > 0}{t('Sisa', 'Remaining:')} <b>{rp(sisa)}</b> {t('lewat', 'via')} {NAMA_METODE[kasir.caraSisa]}
+          {:else}{t('Tunainya sudah cukup. Pakai Tunai aja.', 'The cash covers it. Just use Cash.')}{/if}
+        {:else if !kasir.diterima || sisa === 0}{t('Uang pas, tanpa kembalian', 'Exact amount, no change')}
+        {:else if sisa > 0}{t('Masih kurang', 'Still short')} <b>{rp(sisa)}</b>
+        {:else}{t('Kembalian', 'Change')} <b>{rp(-sisa)}</b>{/if}
       </p>
     </div>
 
@@ -132,7 +138,7 @@
       {#if campur}
         {const bisaQr = $derived(kasir.caraSisa === 'qris' && !!qris && kasir.diterima > 0 && sisa > 0)}
         <div class="sisanya">
-          <p class="label">Sisanya lewat</p>
+          <p class="label">{t('Sisanya lewat', 'Pay the rest with')}</p>
           <div class="lewat" style:--banyak={lewat.length}>
             {#each lewat as l (l)}
               <button type="button" class={{ aktif: kasir.caraSisa === l }} aria-pressed={kasir.caraSisa === l} onclick={() => ((kasir.caraSisa = l), (tampilQr = false))}>
@@ -143,7 +149,7 @@
           {#if kasir.caraSisa === 'kasbon'}{@render orang()}{/if}
           {#if bisaQr}
             {#if hp.current}
-              <Tombol onklik={() => (tampilQr = !tampilQr)}>{tampilQr ? 'Ubah uang tunainya' : `Tampilkan kode QR ${rp(sisa)}`}</Tombol>
+              <Tombol onklik={() => (tampilQr = !tampilQr)}>{tampilQr ? t('Ubah uang tunainya', 'Edit cash amount') : t(`Tampilkan kode QR ${rp(sisa)}`, `Show QR code for ${rp(sisa)}`)}</Tombol>
             {:else}
               <div class="kode kecil"><Qris isi={qrisBernominal(qris, sisa)} /></div>
             {/if}
@@ -157,7 +163,7 @@
       {:else}
         <div class={['saran', { ganjil: saran.length % 2 === 0 }]}>
           <button type="button" class={['k-kunyit', 'uangpas', { pilih: kasir.diterima === tagihan }]} onclick={() => (kasir.diterima = tagihan)}>
-            <Pas teks="Uang pas" maks={hp.current ? 0.36 : 0.2} /><span class="angka">{angka(tagihan)}</span>
+            <Pas teks={t('Uang pas', 'Exact')} maks={hp.current ? 0.36 : 0.2} /><span class="angka">{angka(tagihan)}</span>
           </button>
           {#each saran as n (n)}
             <button
@@ -165,7 +171,7 @@
               class={[`k-${warnaUang(n)}`, { pilih: kasir.diterima === n, panjang: !saranPendek.includes(n) }]}
               onclick={() => (kasir.diterima = n)}
             >
-              <Pas teks={angka(n)} maks={hp.current ? 0.36 : 0.27} /><span class="angka"><i>kembali</i> {angka(n - tagihan)}</span>
+              <Pas teks={angka(n)} maks={hp.current ? 0.36 : 0.27} /><span class="angka"><i>{t('kembali', 'change')}</i> {angka(n - tagihan)}</span>
             </button>
           {/each}
         </div>
@@ -177,19 +183,22 @@
   <div class="qris">
     {#if qris}<div class="kode"><Qris isi={qrisBernominal(qris, tagihan)} /></div>{/if}
     <div class="petunjuk">
-      <p class="label">{qris ? 'Minta pembeli memindai' : 'Minta pembeli bayar lewat QRIS toko'}</p>
+      <p class="label">{qris ? t('Minta pembeli scan', 'Ask the buyer to scan') : t('Minta pembeli bayar lewat QRIS toko', "Ask the buyer to pay with your shop's QRIS")}</p>
       <div class="besar"><Pas teks={rp(tagihan)} maks={0.21} /></div>
       {#if qris}
-        <p>Nominal sudah terisi. Pencet Sudah masuk setelah notifikasinya muncul.</p>
+        <p>{t('Nominal sudah terisi. Pencet Sudah masuk setelah notifikasinya muncul.', 'The amount is filled in. Tap Received once the notification shows up.')}</p>
       {:else}
-        <p>Pakai stiker QRIS di kasir seperti biasa, lalu pencet Sudah masuk setelah notifikasinya muncul.</p>
-        {@render belumAda('Mau kode QR-nya muncul di sini?', 'Unggah gambar QRIS toko sekali aja di Pengaturan. Nanti nominalnya terisi sendiri di tiap transaksi.')}
+        <p>{t('Pakai stiker QRIS di kasir seperti biasa, lalu pencet Sudah masuk setelah notifikasinya muncul.', 'Use your QRIS sticker as usual, then tap Received once the notification shows up.')}</p>
+        {@render belumAda(
+          t('Mau kode QR-nya muncul di sini?', 'Want the QR code to show here?'),
+          t('Unggah gambar QRIS toko sekali aja di Pengaturan. Nanti nominalnya terisi sendiri di tiap transaksi.', "Upload your shop's QRIS image once in Settings. The amount then fills in on every sale."),
+        )}
       {/if}
     </div>
   </div>
 {:else if kasir.cara === 'transfer'}
   <div class="satu">
-    <p class="label">Minta pembeli mentransfer</p>
+    <p class="label">{t('Minta pembeli transfer', 'Ask the buyer to send a transfer')}</p>
     <div class="besar"><Pas teks={rp(tagihan)} maks={0.155} /></div>
     {#if rekening.length}
       <ul class="rekening">
@@ -202,25 +211,34 @@
         {/each}
       </ul>
     {:else}
-      {@render belumAda('Nomor rekeningnya belum diisi', 'Isi sekali di Pengaturan, nanti muncul di sini biar pembeli bisa langsung salin.')}
+      {@render belumAda(
+        t('Nomor rekeningnya belum diisi', 'No bank account yet'),
+        t('Isi sekali di Pengaturan, nanti muncul di sini biar pembeli bisa langsung salin.', 'Add it once in Settings. It shows here so buyers can copy it.'),
+      )}
     {/if}
-    <p class="redup">Cek mutasi rekening dulu, baru pencet Sudah masuk.</p>
+    <p class="redup">{t('Cek mutasi rekening dulu, baru pencet Sudah masuk.', 'Check your bank account first, then tap Received.')}</p>
   </div>
 {:else if kasir.cara === 'kartu'}
   <div class="satu">
-    <p class="label">Gesek atau tempel kartunya di mesin EDC</p>
+    <p class="label">{t('Gesek atau tempel kartunya di mesin EDC', 'Swipe or tap the card on the terminal')}</p>
     <div class="besar"><Pas teks={rp(tagihan)} maks={0.155} /></div>
-    <p class="redup">Ketik angka ini di mesinnya, lalu pencet Sudah masuk setelah struknya keluar.</p>
+    <p class="redup">{t('Ketik angka ini di mesinnya, lalu pencet Sudah masuk setelah struknya keluar.', 'Type this amount on the terminal, then tap Received once the slip prints.')}</p>
   </div>
 {:else}
   <div class="satu">
-    <p class="label">{pelanggan ? 'Utangnya menjadi' : 'Siapa yang berutang?'}</p>
+    <p class="label">{pelanggan ? t('Utangnya jadi', 'Their tab will be') : t('Siapa yang kasbon?', "Whose tab is this?")}</p>
     {#if pelanggan}
       <div class="besar"><Pas teks={rp(jadinya)} maks={0.155} /></div>
       <p class="ket angka">
-        {#if utang(pelanggan.id)}Sebelumnya {rp(utang(pelanggan.id))}, ditambah <b>{rp(tagihan)}</b> sekarang{:else}Belum punya utang sebelumnya{/if}
+        {#if utang(pelanggan.id)}{t('Sebelumnya', 'Was')} {rp(utang(pelanggan.id))}, {t('ditambah', 'plus')} <b>{rp(tagihan)}</b> {t('sekarang', 'now')}{:else}{t('Belum punya utang sebelumnya', 'No tab before this')}{/if}
       </p>
-      {#if lewatBatas}<p class="lebih angka">Melewati batasnya, {rp(pelanggan.batasUtang!)}. {data.saya && boleh(data.saya.peran, 'kasbon.lebih') ? 'Pastikan memang mau diberi.' : 'Perlu PIN atasan.'}</p>{/if}
+      {#if lewatBatas}{const boleh_lebih = $derived(data.saya && boleh(data.saya.peran, 'kasbon.lebih'))}
+        <p class="lebih angka">
+          {t(
+            `Melewati batas ${rp(pelanggan.batasUtang!)}. ${boleh_lebih ? 'Yakin mau tetap dikasih?' : 'Perlu PIN atasan.'}`,
+            `Over their limit of ${rp(pelanggan.batasUtang!)}. ${boleh_lebih ? 'Make sure you want to allow it.' : 'Needs a manager PIN.'}`,
+          )}
+        </p>{/if}
       {@render orang()}
     {:else}
       <ul class="calon">
@@ -228,13 +246,13 @@
           <li>
             <button type="button" onclick={() => (kasir.idPelanggan = p.id)}>
               <b>{p.nama}</b>
-              <span class="redup angka">{utang(p.id) ? `utang ${rp(utang(p.id))}` : 'nggak ada utang'}</span>
+              <span class="redup angka">{utang(p.id) ? t(`utang ${rp(utang(p.id))}`, `owes ${rp(utang(p.id))}`) : t('nggak ada utang', 'no tab')}</span>
             </button>
           </li>
         {/each}
         <li>
           <button type="button" class="cari" onclick={() => (kasir.lembar = { jenis: 'pelanggan' })}>
-            <Ikon nama={calon.length ? 'magnifying-glass' : 'plus'} /><b>{calon.length ? 'Cari atau tambah pelanggan' : 'Tambah pelanggan pertama'}</b>
+            <Ikon nama={calon.length ? 'magnifying-glass' : 'plus'} /><b>{calon.length ? t('Cari atau tambah pelanggan', 'Find or add customer') : t('Tambah pelanggan pertama', 'Add first customer')}</b>
           </button>
         </li>
       </ul>

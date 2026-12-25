@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { t } from '../inti/bahasa.ts'
   import type { Seribu, Warna } from '../inti/jenis.ts'
-  import { jumlah, rp } from '../inti/uang.ts'
+  import { rp, denganSatuan } from '../inti/uang.ts'
   import { bagiBidang } from '../rupa/petak.ts'
   import Etiket from './Etiket.svelte'
 
@@ -33,7 +34,7 @@
     {const sisip = $derived(w > 150 ? 14 : 9)}
     {const bidang = $derived(w - 2 * sisip)}
     {const catatan = $derived(h > 104 && w > 102 ? 40 : h > 64 && w > 102 ? 20 : 0)}
-    {const semua = $derived(`${l.nama}: ${rp(l.omzet)}, ${jumlah(l.jumlah)} ${l.satuan}`)}
+    {const semua = $derived(`${l.nama}: ${rp(l.omzet)}, ${denganSatuan(l.jumlah, l.satuan)}`)}
     <svelte:element
       this={onpilih ? 'button' : 'div'}
       type={onpilih && 'button'}
@@ -52,14 +53,15 @@
       {#if catatan}
         <span class="angka catat">
           <b>{rp(l.omzet)}</b>
-          {#if catatan === 40}<span>{jumlah(l.jumlah)} {l.satuan}</span>{/if}
+          {#if catatan === 40}<span>{denganSatuan(l.jumlah, l.satuan)}</span>{/if}
         </span>
       {/if}
     </svelte:element>
   {/each}
 </div>
 {#if lain.length}
-  <p class="redup angka">{lain.length} barang lain menyumbang {rp(lain.reduce((t, l) => t + l.omzet, 0))}.</p>
+  {const sumbangan = $derived(rp(lain.reduce((n, l) => n + l.omzet, 0)))}
+  <p class="redup angka">{t(`Penjualan dari ${lain.length} barang lain: ${sumbangan}.`, `${lain.length} more ${lain.length === 1 ? 'item' : 'items'} brought in ${sumbangan}.`)}</p>
 {/if}
 
 <style>

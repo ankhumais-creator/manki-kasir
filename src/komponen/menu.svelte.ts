@@ -1,6 +1,7 @@
 import { innerWidth } from 'svelte/reactivity/window'
 import { data } from '../aplikasi/data.svelte.ts'
 import type { Layar } from '../aplikasi/kasir.svelte.ts'
+import { t } from '../inti/bahasa.ts'
 import { boleh, type Izin } from '../inti/izin.ts'
 import type { IdModul } from '../inti/modul.ts'
 import { panjang } from '../rupa/pas.ts'
@@ -13,16 +14,18 @@ export interface Tujuan {
 
 /** Satu sumber untuk Kepala dan Lainnya. Urutannya menentukan siapa yang kebagian tempat di Kepala. */
 const UTAMA: (Tujuan & { modul?: IdModul; izin?: Izin })[] = [
-  { id: 'jual', teks: 'Jual', ket: 'Keranjang dan pembayaran' },
-  { id: 'meja', teks: 'Meja', ket: 'Pesanan tiap meja', modul: 'meja' },
-  { id: 'pesanan', teks: 'Pesanan', ket: 'Titipan yang lagi dikerjakan', modul: 'pesanan' },
-  { id: 'dapur', teks: 'Dapur', ket: 'Yang harus dibuat sekarang', modul: 'dapur' },
-  { id: 'riwayat', teks: 'Riwayat', ket: 'Struk lama, retur, dan cetak ulang' },
-  { id: 'barang', teks: 'Barang', ket: 'Harga, foto, dan barcode', izin: 'barang' },
-  { id: 'hariini', teks: 'Hari ini', ket: 'Penjualan dan laba', izin: 'laporan' },
+  { id: 'jual', teks: t('Jual', 'Sell'), ket: t('Keranjang dan pembayaran', 'Cart and payment') },
+  { id: 'meja', teks: t('Meja', 'Tables'), ket: t('Pesanan tiap meja', 'Orders by table'), modul: 'meja' },
+  { id: 'pesanan', teks: t('Pesanan', 'Orders'), ket: t('Titipan yang lagi dikerjakan', 'Drop-offs in progress'), modul: 'pesanan' },
+  { id: 'dapur', teks: t('Dapur', 'Kitchen'), ket: t('Yang harus dibuat sekarang', 'What to make now'), modul: 'dapur' },
+  { id: 'riwayat', teks: t('Riwayat', 'History'), ket: t('Struk lama, retur, dan cetak ulang', 'Past receipts, returns, reprints') },
+  { id: 'barang', teks: t('Barang', 'Items'), ket: t('Harga, foto, dan barcode', 'Prices, photos, barcodes'), izin: 'barang' },
+  { id: 'hariini', teks: t('Hari ini', 'Today'), ket: t('Penjualan dan laba', 'Sales and profit'), izin: 'laporan' },
 ]
 /** Layar yang selalu dibuka lewat Lainnya. */
-const DALAM: Partial<Record<Layar, string>> = { stok: 'Stok', pelanggan: 'Pelanggan', pemasok: 'Pemasok', shift: 'Shift', pengaturan: 'Pengaturan' }
+const DALAM: Partial<Record<Layar, string>> = {
+  stok: t('Stok', 'Stock'), pelanggan: t('Pelanggan', 'Customers'), pemasok: t('Pemasok', 'Suppliers'), shift: 'Shift', pengaturan: t('Pengaturan', 'Settings'),
+}
 
 const lebarLayar = () => innerWidth.current ?? 1280
 /** Perkiraan lebar tab `Kata` dengan huruf Manki Teks dan logo 34px di kiri. */

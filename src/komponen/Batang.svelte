@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from '../inti/bahasa.ts'
   import { rp, rpRingkas } from '../inti/uang.ts'
 
   /** Grafik batang rupiah satu seri. Angkanya terbaca dengan disentuh, tetikus, atau panah kiri kanan. */
@@ -39,7 +40,7 @@
   const tiap = $derived(Math.max(1, Math.ceil(((Math.max(...isi.map((b) => b.sumbu.length)) * 7.5 + 7) * isi.length) / (lebar || 1))))
 
   const baca = (b: Batang) =>
-    [b.nilai === null ? 'Belum berjalan' : rp(b.nilai), ...b.ket, b.biasa !== undefined && legenda ? `${legenda.biasa} ${rp(b.biasa)}` : ''].filter(Boolean)
+    [b.nilai === null ? t('Belum mulai', 'Not yet') : rp(b.nilai), ...b.ket, b.biasa !== undefined && legenda ? `${legenda.biasa} ${rp(b.biasa)}` : ''].filter(Boolean)
 
   function arahkan(e: PointerEvent & { currentTarget: HTMLElement }) {
     const k = e.currentTarget.getBoundingClientRect()

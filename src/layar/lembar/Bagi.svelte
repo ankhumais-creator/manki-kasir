@@ -1,5 +1,6 @@
 <script lang="ts">
   import { aturan, kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { hitung } from '../../inti/hitung.ts'
   import { jumlah, rp } from '../../inti/uang.ts'
   import Langkah from '../../komponen/Langkah.svelte'
@@ -19,8 +20,8 @@
   const tutup = () => (kasir.lembar = null)
 </script>
 
-<Lembar judul="Bagi tagihan" {tutup}>
-  <p class="redup">Pilih yang dibayar orang ini. Sisanya tetap di {kasir.judul}.</p>
+<Lembar judul={t('Bagi tagihan', 'Split bill')} {tutup}>
+  <p class="redup">{t(`Pilih yang dibayar orang ini. Sisanya tetap di ${kasir.judul}.`, `Pick what this person pays. The rest stays on ${kasir.judul}.`)}</p>
   <ul>
     {#each kasir.isi as b, i (b.kunci)}
       {const h = $derived(kasir.hitungan.baris[i])}
@@ -32,18 +33,18 @@
           <b>{h.nama}</b>
           <span class="redup angka">{jumlah(b.jumlah)} × {rp(h.harga)}{b.pilihan.length ? `, ${b.pilihan.join(', ')}` : ''}</span>
         </button>
-        {#if utuh}<span class="tanda" aria-hidden="true">{n ? 'Dibayar' : ''}</span>
+        {#if utuh}<span class="tanda" aria-hidden="true">{n ? t('Dibayar', 'Paying') : ''}</span>
         {:else}<Langkah nilai={n / 1000} maks={b.jumlah / 1000} label={h.nama} onubah={(x) => (pilih[b.kunci] = x * 1000)} />{/if}
       </li>
     {/each}
   </ul>
   <div class="rata">
-    <span>Atau dibagi rata <b class="angka">{rp(rata)}</b> per orang</span>
-    <Langkah nilai={orang} min={2} maks={50} label="orang" onubah={(n) => (orang = n)} />
+    <span>{t('Atau dibagi rata', 'Or split evenly:')} <b class="angka">{rp(rata)}</b> {t('per orang', 'each')}</span>
+    <Langkah nilai={orang} min={2} maks={50} label={t('orang', 'people')} onubah={(n) => (orang = n)} />
   </div>
   {#snippet kaki()}
     <Tombol ragam="aksi" besar nonaktif={!isi.length || kasir.sibuk} onklik={() => void kasir.bagiTagihan($state.snapshot(pilih))}>
-      {isi.length ? `Bayar ${rp(total)}` : 'Pilih yang dibayar'}
+      {isi.length ? t(`Bayar ${rp(total)}`, `Pay ${rp(total)}`) : t('Pilih yang dibayar', 'Pick what to pay')}
     </Tombol>
   {/snippet}
 </Lembar>

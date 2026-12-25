@@ -1,3 +1,4 @@
+import { t } from '../inti/bahasa.ts'
 import { LEBAR_HURUF } from './lebar-huruf'
 
 /**
@@ -102,7 +103,7 @@ export function susun(nama: string, rasio: number, maks = 0.38): Susunan {
   const kata = nama.trim().split(/[ \t\n]+/).map((k) => k.replaceAll('\u00a0', ' '))
   // Nama satu kata boleh lebih tinggi supaya petaknya tidak kosong.
   if (kata.length === 1) maks *= 1.35
-  let terbaik: Susunan = { ukuran: 0.14, baris: [{ teks: nama || 'Tanpa nama', lebar: SUMBU_MIN }] }
+  let terbaik: Susunan = { ukuran: 0.14, baris: [{ teks: nama || t('Tanpa nama', 'No name'), lebar: SUMBU_MIN }] }
   let nilaiTerbaik = Infinity
 
   for (const baris of kata.length > 6 ? [seimbang(kata, 3), seimbang(kata, 4)] : pecahan(kata)) {

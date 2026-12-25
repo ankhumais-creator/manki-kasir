@@ -1,5 +1,6 @@
 <script lang="ts">
   import { daftarPetugas, kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Lembar from '../../komponen/Lembar.svelte'
 
@@ -19,14 +20,14 @@
   }
 </script>
 
-<Lembar judul="Siapa yang mengerjakan?" tutup={() => (kasir.lembar = null)}>
+<Lembar judul={t('Siapa yang mengerjakan?', 'Who did the work?')} tutup={() => (kasir.lembar = null)}>
   <ul>
     {#each petugas as p (p.id)}
       <li><button type="button" aria-pressed={kini === p.id} onclick={() => void pilih(p.id)}><b class="potong">{p.nama}</b>{#if kini === p.id}<Ikon nama="check" />{/if}</button></li>
     {/each}
-    <li><button type="button" class="redup" aria-pressed={kini === null} onclick={() => void pilih(null)}>Tanpa petugas</button></li>
+    <li><button type="button" class="redup" aria-pressed={kini === null} onclick={() => void pilih(null)}>{t('Tanpa petugas', 'No staff')}</button></li>
   </ul>
-  {#if !petugas.length}<p class="redup">Tambah karyawannya di Pengaturan, bagian Kasir dan PIN.</p>{/if}
+  {#if !petugas.length}<p class="redup">{t('Tambah karyawannya di Pengaturan, Pengguna.', 'Add your staff in Settings, under Users.')}</p>{/if}
 </Lembar>
 
 <style>

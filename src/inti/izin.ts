@@ -1,3 +1,4 @@
+import { t } from './bahasa.ts'
 import type { Peran } from './jenis.ts'
 
 export type Izin =
@@ -11,10 +12,10 @@ export const boleh = (peran: Peran, izin: Izin) =>
   peran === 'pemilik' || (peran === 'admin' ? izin !== 'pengguna' : peran === 'kasir' && KASIR.includes(izin))
 
 export const NAMA_PERAN: Record<Peran, { nama: string; ket: string }> = {
-  pemilik: { nama: 'Pemilik', ket: 'Boleh semuanya' },
-  admin: { nama: 'Admin', ket: 'Semua kecuali mengatur pengguna' },
-  kasir: { nama: 'Kasir', ket: 'Jualan dan catat kas. Batal, retur, dan potongan besar perlu PIN atasan' },
-  petugas: { nama: 'Petugas', ket: 'Nggak pakai kasir, cuma dicatat sebagai yang mengerjakan' },
+  pemilik: { nama: t('Pemilik', 'Owner'), ket: t('Boleh semuanya', 'Can do everything') },
+  admin: { nama: 'Admin', ket: t('Semua kecuali mengatur pengguna', 'Everything except managing users') },
+  kasir: { nama: t('Kasir', 'Cashier'), ket: t('Jualan dan catat kas. Batal, retur, dan potongan besar perlu PIN atasan', 'Sell and log cash. Voids, returns, and big discounts need a manager PIN') },
+  petugas: { nama: t('Petugas', 'Staff'), ket: t('Nggak pakai kasir, cuma dicatat sebagai yang mengerjakan', 'No checkout access, only listed as doing the work') },
 }
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')

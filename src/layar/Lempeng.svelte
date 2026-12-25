@@ -3,11 +3,12 @@
   import { isiStruk } from '../aplikasi/aksi.ts'
   import { data } from '../aplikasi/data.svelte.ts'
   import { kasir, NAMA_METODE, sisaStok, type ItemKeranjang } from '../aplikasi/kasir.svelte.ts'
+  import { t } from '../inti/bahasa.ts'
   import { dasar } from '../inti/hitung.ts'
   import { pukul } from '../inti/jam.ts'
   import type { BarisJual, Dokumen } from '../inti/jenis.ts'
   import { kembalian } from '../inti/struk.ts'
-  import { angka, jumlah, rp, saranUang, warnaUang } from '../inti/uang.ts'
+  import { angka, jumlah, rp, saranUang, denganSatuan, warnaUang } from '../inti/uang.ts'
   import Cip from '../komponen/Cip.svelte'
   import Ikon from '../komponen/Ikon.svelte'
   import Pas from '../komponen/Pas.svelte'
@@ -27,17 +28,17 @@
     const { layar, cara, diterima, sibuk } = kasir
     // Sedang menyimpan: tulisannya jangan sempat berganti.
     const bisa = sibuk || kasir.bisaSelesai
-    if (layar === 'selesai') return { teks: kasir.sisaPesanan ? 'Bayar sisanya' : 'Transaksi baru', bisa: true }
-    if (layar === 'jual') return { teks: 'Bayar', bisa: ada }
-    if (!kasir.tagihan) return { teks: 'Selesaikan', bisa }
-    if (cara === 'tunai') return { teks: !diterima ? 'Uang pas' : bisa ? 'Terima uang' : 'Uang kurang', bisa }
-    if (cara === 'kasbon') return { teks: bisa ? 'Catat kasbon' : 'Pilih pelanggan', bisa: true }
+    if (layar === 'selesai') return { teks: kasir.sisaPesanan ? t('Bayar sisanya', 'Pay the rest') : t('Transaksi baru', 'New sale'), bisa: true }
+    if (layar === 'jual') return { teks: t('Bayar', 'Pay'), bisa: ada }
+    if (!kasir.tagihan) return { teks: t('Selesaikan', 'Finish'), bisa }
+    if (cara === 'tunai') return { teks: !diterima ? t('Uang pas', 'Exact cash') : bisa ? t('Terima uang', 'Take payment') : t('Uang kurang', 'Not enough'), bisa }
+    if (cara === 'kasbon') return { teks: bisa ? t('Catat kasbon', 'Add to tab') : t('Pilih pelanggan', 'Pick customer'), bisa: true }
     if (cara === 'campuran') {
-      if (!diterima) return { teks: 'Isi tunainya', bisa: false }
-      if (diterima >= kasir.tagihan) return { teks: 'Pakai Tunai', bisa: true }
-      return { teks: bisa ? 'Terima uang' : 'Pilih pelanggan', bisa: true }
+      if (!diterima) return { teks: t('Isi tunainya', 'Enter cash'), bisa: false }
+      if (diterima >= kasir.tagihan) return { teks: t('Pakai Tunai', 'Use Cash'), bisa: true }
+      return { teks: bisa ? t('Terima uang', 'Take payment') : t('Pilih pelanggan', 'Pick customer'), bisa: true }
     }
-    return { teks: 'Sudah masuk', bisa: true }
+    return { teks: t('Sudah masuk', 'Mark received'), bisa: true }
   })
 
   /** Layar lebar: satu ketukan dari Jual langsung ke Bayar dengan uang terisi. */
@@ -55,15 +56,15 @@
   const nasib = $derived.by((): [string, string][] => {
     if (selesai) {
       const kembali = kembalian(selesai)
-      if (kembali) return [['Diterima', rp(selesai.isi.diterima!)], ['Kembalian', rp(kembali)]]
+      if (kembali) return [[t('Diterima', 'Received'), rp(selesai.isi.diterima!)], [t('Kembalian', 'Change'), rp(kembali)]]
       return selesai.isi.bayar.map((b) => [NAMA_METODE[b.metode], rp(b.nilai)])
     }
     const { cara, diterima, tagihan, dpKembali } = kasir
-    if (!tagihan) return dpKembali ? [['Uang muka dikembalikan', rp(dpKembali)]] : []
-    if (cara === 'campuran') return [['Tunai', rp(diterima)], [NAMA_METODE[kasir.caraSisa], rp(Math.max(0, tagihan - diterima))]]
+    if (!tagihan) return dpKembali ? [[t('Uang muka dikembalikan', 'Deposit returned'), rp(dpKembali)]] : []
+    if (cara === 'campuran') return [[t('Tunai', 'Cash'), rp(diterima)], [NAMA_METODE[kasir.caraSisa], rp(Math.max(0, tagihan - diterima))]]
     if (cara !== 'tunai') return [[NAMA_METODE[cara], rp(tagihan)]]
     const uang = diterima || tagihan
-    return [['Diterima', rp(uang)], uang < tagihan ? ['Kurang', rp(tagihan - uang)] : ['Kembalian', rp(uang - tagihan)]]
+    return [[t('Diterima', 'Received'), rp(uang)], uang < tagihan ? [t('Kurang', 'Short'), rp(tagihan - uang)] : [t('Kembalian', 'Change'), rp(uang - tagihan)]]
   })
 
   const tulisPersen = (p: number) => `${jumlah(p * 10)}%`
@@ -74,19 +75,19 @@
     const { pajak: aturan, layanan: persenLayanan } = data.setelan
     const p = kasir.potongan
     const hasil: [string, string][] = []
-    if (potonganStruk) hasil.push([p?.jenis === 'persen' ? `Diskon ${tulisPersen(p.nilai)}` : 'Diskon', rp(-potonganStruk)])
-    if (layanan) hasil.push([`Layanan ${tulisPersen(persenLayanan)}`, rp(layanan)])
-    if (pajak) hasil.push([aturan.cara === 'termasuk' ? `Termasuk ${aturan.nama}` : `${aturan.nama} ${tulisPersen(aturan.persen)}`, rp(pajak)])
-    if (bulat) hasil.push(['Pembulatan', rp(bulat)])
-    if (dariDp) hasil.push(['Uang muka', rp(-dariDp)])
-    if (poin?.nilai) hasil.push([`${angka(poin.pakai)} poin`, rp(-poin.nilai)])
-    return hasil.length && subtotal !== tagihan ? [['Jumlah', rp(subtotal)], ...hasil] : hasil
+    if (potonganStruk) hasil.push([p?.jenis === 'persen' ? t(`Diskon ${tulisPersen(p.nilai)}`, `Discount ${tulisPersen(p.nilai)}`) : t('Diskon', 'Discount'), rp(-potonganStruk)])
+    if (layanan) hasil.push([t(`Layanan ${tulisPersen(persenLayanan)}`, `Service ${tulisPersen(persenLayanan)}`), rp(layanan)])
+    if (pajak) hasil.push([aturan.cara === 'termasuk' ? t(`Termasuk ${aturan.nama}`, `Incl. ${aturan.nama}`) : `${aturan.nama} ${tulisPersen(aturan.persen)}`, rp(pajak)])
+    if (bulat) hasil.push([t('Pembulatan', 'Rounding'), rp(bulat)])
+    if (dariDp) hasil.push([t('Uang muka', 'Deposit'), rp(-dariDp)])
+    if (poin?.nilai) hasil.push([t(`${angka(poin.pakai)} poin`, `${angka(poin.pakai)} ${poin.pakai === 1 ? 'point' : 'points'}`), rp(-poin.nilai)])
+    return hasil.length && subtotal !== tagihan ? [[t('Subtotal', 'Subtotal'), rp(subtotal)], ...hasil] : hasil
   })
 
   const keterangan = (h: BarisJual, k: ItemKeranjang, timbang?: boolean) => {
     const banyak = `${jumlah(h.jumlah)}${timbang || k.satuan ? ` ${h.satuan}` : ''}`
-    const pokok = k.seharga ? `${banyak}, beli seharga` : `${banyak} × ${rp(h.harga)}`
-    return h.potongan ? `${pokok}, diskon ${rp(h.potongan)}` : pokok
+    const pokok = k.seharga ? t(`${banyak}, beli seharga`, `${banyak}, by price`) : `${banyak} × ${rp(h.harga)}`
+    return h.potongan ? t(`${pokok}, diskon ${rp(h.potongan)}`, `${pokok}, ${rp(h.potongan)} off`) : pokok
   }
 
   /** Satuan dasar di keranjang menurut kunci stok: dus dan bungkus dari barang yang sama dijumlahkan. */
@@ -100,7 +101,7 @@
 
   /** Baris di atas total: pesanan siapa ini, dan tombol untuk menyimpannya dulu. */
   const p = $derived(kasir.pesanan)
-  const tamu = $derived(p?.tamu ? `, ${p.tamu} orang` : '')
+  const tamu = $derived(p?.tamu ? t(`, ${p.tamu} orang`, `, ${p.tamu} ${p.tamu === 1 ? 'guest' : 'guests'}`) : '')
   const bukaPesanan = () => (kasir.lembar = { jenis: p?.dasar ? 'pesanan' : p?.titip || !data.punya('meja') ? 'titip' : 'meja' })
 
   /** Hanya di HP lempengnya bisa dibuka dan ditutup. */
@@ -123,25 +124,25 @@
 </script>
 
 {#if kasir.terbuka}
-  <button class="tirai" aria-label="Tutup keranjang" onclick={() => (kasir.terbuka = false)}></button>
+  <button class="tirai" aria-label={t('Tutup keranjang', 'Close cart')} onclick={() => (kasir.terbuka = false)}></button>
 {/if}
 
-<aside class={['lempeng', { terbuka: kasir.terbuka }]} aria-label="Keranjang">
+<aside class={['lempeng', { terbuka: kasir.terbuka }]} aria-label={t('Keranjang', 'Cart')}>
   <div class="atas">
     {#if selesai}
-      <p>Struk {selesai.isi.nomor}, jam {pukul(selesai.waktu)}</p>
+      <p>{t(`Struk ${selesai.isi.nomor}, jam ${pukul(selesai.waktu)}`, `Receipt ${selesai.isi.nomor} at ${pukul(selesai.waktu)}`)}</p>
     {:else}
       {#if berpelanggan}
         <button class="pelanggan" type="button" onclick={() => (kasir.lembar = { jenis: 'pelanggan' })}>
           <Ikon nama="user" ukuran={18} />
-          <span class="potong">{kasir.pelanggan?.nama ?? 'Pembeli umum'}</span>
+          <span class="potong">{kasir.pelanggan?.nama ?? t('Pembeli umum', 'Walk-in customer')}</span>
         </button>
       {/if}
       {#if data.punya('potongan')}
-        <button type="button" disabled={!ada} onclick={() => (kasir.lembar = { jenis: 'potongan' })}>Diskon <kbd>F8</kbd></button>
+        <button type="button" disabled={!ada} onclick={() => (kasir.lembar = { jenis: 'potongan' })}>{t('Diskon', 'Discount')} <kbd>F8</kbd></button>
       {/if}
       {#if data.punya('tahan')}
-        <button type="button" disabled={!ada} onclick={() => kasir.tahan()}>Tahan <kbd>F4</kbd></button>
+        <button type="button" disabled={!ada} onclick={() => kasir.tahan()}>{t('Tahan', 'Hold')} <kbd>F4</kbd></button>
       {/if}
     {/if}
   </div>
@@ -149,20 +150,20 @@
   {#if kasir.ditahan.length && !selesai}
     <button class="ditahan" type="button" onclick={() => (kasir.lembar = { jenis: 'ditahan' })}>
       <Ikon nama="pause" ukuran={16} />
-      <span>{kasir.ditahan.length} transaksi ditahan</span>
+      <span>{t(`${kasir.ditahan.length} transaksi ditahan`, `${kasir.ditahan.length} held ${kasir.ditahan.length === 1 ? 'sale' : 'sales'}`)}</span>
       <Ikon nama="caret-right" ukuran={16} />
     </button>
   {/if}
 
   <div class="isi gulir" bind:this={daftar}>
     {#if selesai}
-      <div class="struk" in:geser={{ y: -24 }}><Struk baris={isiStruk(selesai)} label="Struk {selesai.isi.nomor}" /></div>
+      <div class="struk" in:geser={{ y: -24 }}><Struk baris={isiStruk(selesai)} label={t(`Struk ${selesai.isi.nomor}`, `Receipt ${selesai.isi.nomor}`)} /></div>
     {:else if !ada}
       <div class="kosong">
-        <p class="kelompok">Keranjang kosong</p>
-        <p>Ketuk barang di sebelah, atau langsung pindai barcode.</p>
+        <p class="kelompok">{t('Keranjang kosong', 'Cart is empty')}</p>
+        <p>{t('Ketuk barang, atau langsung scan barcode.', 'Tap an item, or just scan a barcode.')}</p>
         {#if kasir.terakhir}
-          <p class="angka">Terakhir {rp(kasir.terakhir.isi.total)}, jam {pukul(kasir.terakhir.waktu)}.</p>
+          <p class="angka">{t(`Terakhir ${rp(kasir.terakhir.isi.total)}, jam ${pukul(kasir.terakhir.waktu)}.`, `Last sale ${rp(kasir.terakhir.isi.total)} at ${pukul(kasir.terakhir.waktu)}.`)}</p>
         {/if}
       </div>
     {:else}
@@ -187,10 +188,10 @@
               {#if k.pilihan.length}<span class="ket">{k.pilihan.join(', ')}</span>{/if}
               {#if k.catatan}<span class="ket">“{k.catatan}”</span>{/if}
               {#if k.seri}<span class="ket angka">{k.seri.join(', ')}</span>{/if}
-              {#if !terbuka && petugasnya(k)}<span class="ket">Oleh {data.namaPengguna(petugasnya(k)!)}</span>{/if}
-              {#if kasir.terkirim(k.kunci)}<span class="ket">Sudah di dapur</span>{/if}
+              {#if !terbuka && petugasnya(k)}<span class="ket">{t(`Oleh ${data.namaPengguna(petugasnya(k)!)}`, `By ${data.namaPengguna(petugasnya(k)!)}`)}</span>{/if}
+              {#if kasir.terkirim(k.kunci)}<span class="ket">{t('Sudah di dapur', 'Sent to kitchen')}</span>{/if}
               {#if stok !== null && perSku[h.sku] > stok}
-                <span class="lewat">{stok > 0 ? `Stok tinggal ${jumlah(stok)} ${barang.satuan}` : 'Stok tercatat habis'}</span>
+                <span class="lewat">{stok > 0 ? t(`Stok tinggal ${denganSatuan(stok, barang.satuan)}`, `Only ${denganSatuan(stok, barang.satuan)} left`) : t('Stok tercatat habis', 'Shows out of stock')}</span>
               {/if}
             </span>
             <b class="angka">{rp(h.kotor - h.potongan)}</b>
@@ -198,27 +199,27 @@
           {#if terbuka}
             <div class="kendali" in:geser={{ y: -8, duration: 160 }}>
               <span>
-                <button type="button" class="bulat" aria-label="Kurangi {h.nama}" onclick={() => kasir.geser(k.kunci, -1)}><Ikon nama="minus" /></button>
+                <button type="button" class="bulat" aria-label={t(`Kurangi ${h.nama}`, `Decrease ${h.nama}`)} onclick={() => kasir.geser(k.kunci, -1)}><Ikon nama="minus" /></button>
                 <button
                   type="button"
                   class="banyak"
-                  aria-label="{timbang ? 'Ubah takaran' : 'Ubah jumlah'}, sekarang {jumlah(k.jumlah)}"
+                  aria-label={t(`${timbang ? 'Ubah berat' : 'Ubah jumlah'}, sekarang ${jumlah(k.jumlah)}`, `${timbang ? 'Change amount' : 'Change quantity'}, now ${jumlah(k.jumlah)}`)}
                   onclick={() => (kasir.lembar = timbang ? { jenis: 'timbang', id: k.id, varian: k.varian, kunci: k.kunci } : { jenis: 'baris', kunci: k.kunci })}
                 >
                   {jumlah(k.jumlah)}{timbang ? ` ${barang.satuan}` : ''}
                 </button>
-                <button type="button" class="bulat" aria-label="Tambah {h.nama}" onclick={() => kasir.geser(k.kunci, 1)}><Ikon nama="plus" /></button>
+                <button type="button" class="bulat" aria-label={t(`Tambah ${h.nama}`, `Increase ${h.nama}`)} onclick={() => kasir.geser(k.kunci, 1)}><Ikon nama="plus" /></button>
               </span>
               <span>
                 {#if data.punya('potongan')}
-                  <button type="button" class="kecil" onclick={() => (kasir.lembar = { jenis: 'potongan', kunci: k.kunci })}>Diskon</button>
+                  <button type="button" class="kecil" onclick={() => (kasir.lembar = { jenis: 'potongan', kunci: k.kunci })}>{t('Diskon', 'Discount')}</button>
                 {/if}
-                <button type="button" class="kecil" onclick={() => (kasir.lembar = { jenis: 'baris', kunci: k.kunci })}>Rincian</button>
-                <button type="button" class="bulat polos" aria-label="Hapus {h.nama}" onclick={() => kasir.hapus(k.kunci)}><Ikon nama="trash" /></button>
+                <button type="button" class="kecil" onclick={() => (kasir.lembar = { jenis: 'baris', kunci: k.kunci })}>{t('Rincian', 'Edit')}</button>
+                <button type="button" class="bulat polos" aria-label={t(`Hapus ${h.nama}`, `Remove ${h.nama}`)} onclick={() => kasir.hapus(k.kunci)}><Ikon nama="trash" /></button>
               </span>
               {#if data.punya('komisi')}
                 <button type="button" class="kecil oleh" onclick={() => (kasir.lembar = { jenis: 'petugas', kunci: k.kunci })}>
-                  <Ikon nama="user" ukuran={18} /> {petugasnya(k) ? data.namaPengguna(petugasnya(k)!) : 'Siapa yang mengerjakan?'}
+                  <Ikon nama="user" ukuran={18} /> {petugasnya(k) ? data.namaPengguna(petugasnya(k)!) : t('Siapa yang mengerjakan?', 'Who did the work?')}
                 </button>
               {/if}
             </div>
@@ -237,15 +238,15 @@
   {#if kasir.berpesanan}
     <div class="pesanan">
       {#if selesai}
-        <button type="button" class="simpan" onclick={() => kasir.tunda()}>Transaksi baru <kbd>F6</kbd></button>
+        <button type="button" class="simpan" onclick={() => kasir.tunda()}>{t('Transaksi baru', 'New sale')} <kbd>F6</kbd></button>
       {:else}
         <button type="button" class="milik" onclick={bukaPesanan}>
-          <span class="potong">{p ? kasir.judul + tamu : data.punya('meja') ? 'Pilih meja' : 'Jadikan titipan'}</span>
+          <span class="potong">{p ? kasir.judul + tamu : data.punya('meja') ? t('Pilih meja', 'Choose table') : t('Jadikan titipan', 'Save as drop-off')}</span>
           <Ikon nama="caret-right" ukuran={16} />
         </button>
         {#if p && (p.dasar || !p.titip)}
           <button type="button" class="simpan" disabled={!kasir.berubah || kasir.sibuk || (!ada && !p.dasar)} onclick={() => kasir.tunda()}>
-            {kasir.untukDapur ? 'Kirim ke dapur' : 'Simpan'} <kbd>F6</kbd>
+            {kasir.untukDapur ? t('Kirim ke dapur', 'Send to kitchen') : t('Simpan', 'Save')} <kbd>F6</kbd>
           </button>
         {/if}
       {/if}
@@ -256,10 +257,13 @@
     <button class="ringkas" type="button" disabled={lapang.current} aria-expanded={kasir.terbuka} onclick={ringkas}>
       <span class="label angka">
         <span class="potong">
-          {#if selesai}{selesai.isi.bayar.some((b) => b.metode === 'kasbon') ? 'Tercatat' : 'Lunas'}
-          {:else if kasir.layar === 'bayar' && p}{kasir.judul}{p.sebagian ? ', sebagian' : ''}
-          {:else if ada}{jumlah(kasir.banyak * 1000)} barang{kasir.hitungan.potonganStruk ? `, diskon ${rp(kasir.hitungan.potonganStruk)}` : ''}
-          {:else if kasir.ditahan.length}{kasir.ditahan.length} ditahan
+          {#if selesai}{selesai.isi.bayar.some((b) => b.metode === 'kasbon') ? t('Masuk kasbon', 'On tab') : t('Lunas', 'Paid')}
+          {:else if kasir.layar === 'bayar' && p}{kasir.judul}{p.sebagian ? t(', sebagian', ', partial') : ''}
+          {:else if ada}{t(
+            `${jumlah(kasir.banyak * 1000)} barang${kasir.hitungan.potonganStruk ? `, diskon ${rp(kasir.hitungan.potonganStruk)}` : ''}`,
+            `${jumlah(kasir.banyak * 1000)} ${kasir.banyak === 1 ? 'item' : 'items'}${kasir.hitungan.potonganStruk ? `, ${rp(kasir.hitungan.potonganStruk)} off` : ''}`,
+          )}
+          {:else if kasir.ditahan.length}{t(`${kasir.ditahan.length} ditahan`, `${kasir.ditahan.length} held`)}
           {:else}Total{/if}
         </span>
         <span class="panah"><Ikon nama="caret-up" ukuran={14} /></span>
@@ -271,8 +275,8 @@
     <div class="uang">
       {#if kasir.layar === 'jual'}
         {#each cepat as n, i (n)}
-          <button type="button" class="k-{i ? warnaUang(n) : 'kunyit'}" aria-label="Bayar tunai {rp(n)}" onclick={() => bayarCepat(n)}>
-            <Pas teks={i ? angka(n) : 'Pas'} maks={0.38} />
+          <button type="button" class="k-{i ? warnaUang(n) : 'kunyit'}" aria-label={t(`Bayar tunai ${rp(n)}`, `Pay cash ${rp(n)}`)} onclick={() => bayarCepat(n)}>
+            <Pas teks={i ? angka(n) : t('Pas', 'Exact')} maks={0.38} />
           </button>
         {/each}
       {:else}

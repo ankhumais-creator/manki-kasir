@@ -14,7 +14,7 @@ setTimeout(() => (console.error('Macet lebih dari 55 detik.'), process.exit(1)),
 
 /** Toko baru di profil browser kosong. */
 async function toko(jenis, barang, ubah = {}) {
-  const page = await (await chrome.newContext()).newPage()
+  const page = await (await chrome.newContext({ locale: 'id-ID', timezoneId: 'Asia/Jakarta' })).newPage()
   page.on('pageerror', (e) => console.error('HALAMAN:', e.message))
   await page.goto(server.resolvedUrls.local[0] + 'tes/kosong.html')
   await page.evaluate(async ([jenis, barang, ubah]) => {

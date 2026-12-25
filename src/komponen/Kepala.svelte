@@ -5,6 +5,7 @@
   import Ikon from './Ikon.svelte'
   import Kata from './Kata.svelte'
   import { kataKepala } from './menu.svelte.ts'
+  import { t } from '../inti/bahasa.ts'
   /** Bayar dan Selesai masih bagian dari Jual. */
   const kini = $derived(kasir.layar === 'bayar' || kasir.layar === 'selesai' ? 'jual' : kasir.layar)
   const putus = $derived(data.sinkron.keadaan === 'luring' || data.sinkron.keadaan === 'berakhir')
@@ -14,11 +15,11 @@
   <button class="logo" type="button" aria-label="Manki" onclick={() => kasir.pindah('jual')}>
     <img src="./ikon.svg" alt="" width="28" height="28" />
   </button>
-  <Kata pilihan={kataKepala(kini)} nilai={kini} onpilih={(l) => kasir.pindah(l)} label="Layar" rapat />
+  <Kata pilihan={kataKepala(kini)} nilai={kini} onpilih={(l) => kasir.pindah(l)} label={t('Layar', 'Screens')} rapat />
   <button
     class={['toko', { aktif: kasir.layar === 'lainnya' }]}
     type="button"
-    aria-label="Lainnya: semua layar dan pengaturan{putus ? '. Lagi nggak tersambung ke server' : ''}"
+    aria-label={t(`Lainnya: semua layar dan pengaturan${putus ? '. Lagi nggak tersambung ke server' : ''}`, `More: all screens and settings${putus ? '. Not connected to the server' : ''}`)}
     aria-current={kasir.layar === 'lainnya' ? 'page' : undefined}
     onclick={() => kasir.pindah('lainnya')}
   >

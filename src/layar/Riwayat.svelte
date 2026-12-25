@@ -4,6 +4,7 @@
   import { kasir, NAMA_METODE } from '../aplikasi/kasir.svelte.ts'
   import { tahanMundur } from '../aplikasi/kembali.ts'
   import { bernomor, dokumen, statusJual, tentangJual } from '../data/db.ts'
+  import { t } from '../inti/bahasa.ts'
   import { boleh } from '../inti/izin.ts'
   import { geserTanggal, namaHari, pukul, tulisTanggal } from '../inti/jam.ts'
   import type { Dokumen, SembarangDokumen, StatusJual } from '../inti/jenis.ts'
@@ -58,7 +59,7 @@
   })
   const barangnya = (d: Satu) => {
     const nama = d.isi.baris.map((b) => b.nama)
-    return nama.length > 2 ? `${nama.slice(0, 2).join(', ')}, dan ${nama.length - 2} lagi` : nama.join(', ')
+    return nama.length > 2 ? t(`${nama.slice(0, 2).join(', ')}, dan ${nama.length - 2} lagi`, `${nama.slice(0, 2).join(', ')}, and ${nama.length - 2} more`) : nama.join(', ')
   }
   const kata = $derived(cari.trim().toLowerCase())
   const baris = $derived.by(() => {
@@ -102,19 +103,19 @@
   <Kepala />
   <div class="alat">
     <div class="hari">
-      <button type="button" aria-label="Hari sebelumnya" onclick={() => keHari(geserTanggal(tgl, -1))}><Ikon nama="caret-right" /></button>
+      <button type="button" aria-label={t('Hari sebelumnya', 'Previous day')} onclick={() => keHari(geserTanggal(tgl, -1))}><Ikon nama="caret-right" /></button>
       <button type="button" class="tanggal" onclick={() => tanggalan.showPicker()}>
-        <b>{hari ? namaHari(tgl) : 'Hari ini'}</b><span class="redup">{tulisTanggal(tgl)}</span>
-        <input bind:this={tanggalan} type="date" tabindex="-1" aria-label="Pilih tanggal" value={tgl} max={data.tgl} onchange={(e) => e.currentTarget.value && keHari(e.currentTarget.value)} />
+        <b>{hari ? namaHari(tgl) : t('Hari ini', 'Today')}</b><span class="redup">{tulisTanggal(tgl)}</span>
+        <input bind:this={tanggalan} type="date" tabindex="-1" aria-label={t('Pilih tanggal', 'Pick a date')} value={tgl} max={data.tgl} onchange={(e) => e.currentTarget.value && keHari(e.currentTarget.value)} />
       </button>
-      <button type="button" aria-label="Hari berikutnya" disabled={!hari} onclick={() => keHari(geserTanggal(tgl, 1))}><Ikon nama="caret-right" /></button>
-      {#if hari}<button type="button" class="pulang" onclick={() => keHari(data.tgl)}>Hari ini</button>{/if}
+      <button type="button" aria-label={t('Hari berikutnya', 'Next day')} disabled={!hari} onclick={() => keHari(geserTanggal(tgl, 1))}><Ikon nama="caret-right" /></button>
+      {#if hari}<button type="button" class="pulang" onclick={() => keHari(data.tgl)}>{t('Hari ini', 'Today')}</button>{/if}
     </div>
-    <Cari bind:nilai={cari} label="Nomor struk, barang, pelanggan" onenter={() => baris[0] && buka(baris[0])} />
+    <Cari bind:nilai={cari} label={t('Nomor struk, barang, pelanggan', 'Receipt no., item, customer')} onenter={() => baris[0] && buka(baris[0])} />
   </div>
   <div class="daftar gulir" bind:this={wadah}>
     {#if isi && semua.length && !kata}
-      <p class="ringkas angka redup">{isi.jual.length} transaksi{melihatUang ? `, ${rp(uang)}` : ''}</p>
+      <p class="ringkas angka redup">{t(`${isi.jual.length} transaksi`, `${isi.jual.length} ${isi.jual.length === 1 ? 'transaction' : 'transactions'}`)}{melihatUang ? `, ${rp(uang)}` : ''}</p>
     {/if}
     {#if baris.length}
       <div class="isi">
@@ -129,16 +130,16 @@
                 {#if d.jenis === 'jual'}
                   <b class="potong">{barangnya(d)}</b>
                   <span class="redup angka potong">
-                    {[d.isi.nomor, d.isi.bayar.map((b) => NAMA_METODE[b.metode]).join(' dan '), pelanggan].filter(Boolean).join(', ')}
+                    {[d.isi.nomor, d.isi.bayar.map((b) => NAMA_METODE[b.metode]).join(t(' dan ', ' and ')), pelanggan].filter(Boolean).join(', ')}
                   </span>
                 {:else}
-                  <b class="potong">{d.isi.batal ? 'Batal' : 'Retur'} {d.isi.nomorJual}</b>
+                  <b class="potong">{d.isi.batal ? t('Batal', 'Void') : t('Retur', 'Return')} {d.isi.nomorJual}</b>
                   <span class="redup angka potong">{[d.isi.nomor, d.isi.alasan, barangnya(d)].join(', ')}</span>
                 {/if}
               </span>
               <span class="uang angka">
                 <b class={{ coret: batal, turun: d.jenis === 'retur' }}>{d.jenis === 'jual' ? rp(d.isi.total) : rp(-d.isi.total)}</b>
-                {#if batal}<span class="tanda">batal</span>{:else if nilaiRetur}<span class="tanda">retur {rp(nilaiRetur)}</span>{/if}
+                {#if batal}<span class="tanda">{t('batal', 'void')}</span>{:else if nilaiRetur}<span class="tanda">{t(`retur ${rp(nilaiRetur)}`, `returned ${rp(nilaiRetur)}`)}</span>{/if}
               </span>
             </button>
           {/snippet}
@@ -146,10 +147,10 @@
       </div>
     {:else if isi}
       {#if kata}
-        <Kosong judul="Nggak ada yang cocok" ket="Barang dan pelanggan dicari di tanggal ini aja. Nomor struk dicari di semua tanggal." />
+        <Kosong judul={t('Nggak ada yang cocok', 'No matches')} ket={t('Barang dan pelanggan dicari di tanggal ini aja. Nomor struk dicari di semua tanggal.', 'Item and customer search only checks this date. Receipt numbers check all dates.')} />
       {:else}
-        <Kosong judul={hari ? 'Nggak ada transaksi di hari itu' : 'Belum ada transaksi hari ini'} ket={hari ? undefined : 'Begitu ada yang bayar, struknya muncul di sini.'}>
-          {#if !hari}<Tombol onklik={() => kasir.pindah('jual')}>Mulai jualan</Tombol>{/if}
+        <Kosong judul={hari ? t('Nggak ada transaksi di hari itu', 'No sales that day') : t('Belum ada transaksi hari ini', 'No sales yet today')} ket={hari ? undefined : t('Begitu ada yang bayar, struknya muncul di sini.', 'Receipts show up here as people pay.')}>
+          {#if !hari}<Tombol onklik={() => kasir.pindah('jual')}>{t('Mulai jualan', 'Start selling')}</Tombol>{/if}
         </Kosong>
       {/if}
     {/if}
@@ -162,15 +163,15 @@
     {#each lalu as r (r.id)}
       <div class="retur">
         <p>
-          <b>{r.isi.batal ? 'Dibatalkan' : 'Diretur'} {r.tgl === d.tgl ? 'jam' : tulisTanggal(r.tgl)} {pukul(r.waktu)}</b>
-          <span class="redup">{r.isi.alasan}, oleh {data.namaPengguna(r.pengguna)}{r.disetujui ? `, disetujui ${data.namaPengguna(r.disetujui)}` : ''}</span>
-          <span class="angka">{r.isi.baris.length} macam barang, {rp(r.isi.total)}</span>
+          <b>{r.isi.batal ? t('Dibatalkan', 'Voided') : t('Diretur', 'Returned')} {r.tgl === d.tgl ? t('jam', 'at') : tulisTanggal(r.tgl)} {pukul(r.waktu)}</b>
+          <span class="redup">{r.isi.alasan}, {t(`oleh ${data.namaPengguna(r.pengguna)}`, `by ${data.namaPengguna(r.pengguna)}`)}{r.disetujui ? t(`, disetujui ${data.namaPengguna(r.disetujui)}`, `, approved by ${data.namaPengguna(r.disetujui)}`) : ''}</span>
+          <span class="angka">{t(`${r.isi.baris.length} macam barang`, `${r.isi.baris.length} ${r.isi.baris.length === 1 ? 'item' : 'items'}`)}, {rp(r.isi.total)}</span>
         </p>
-        <button type="button" aria-label="Cetak bukti {r.isi.nomor}" onclick={() => void kerja.jalankan(() => cetakRetur(r))}><Ikon nama="printer" /></button>
+        <button type="button" aria-label={t(`Cetak bukti ${r.isi.nomor}`, `Print slip ${r.isi.nomor}`)} onclick={() => void kerja.jalankan(() => cetakRetur(r))}><Ikon nama="printer" /></button>
       </div>
     {/each}
-    <Struk baris={isiStruk(d, { batal: status?.batal })} label="Struk {d.isi.nomor}" />
-    {#if d.disetujui}<p class="redup setuju">Diskon atau harganya disetujui {data.namaPengguna(d.disetujui)}.</p>{/if}
+    <Struk baris={isiStruk(d, { batal: status?.batal })} label={t(`Struk ${d.isi.nomor}`, `Receipt ${d.isi.nomor}`)} />
+    {#if d.disetujui}<p class="redup setuju">{t(`Diskon atau harganya disetujui ${data.namaPengguna(d.disetujui)}.`, `Discount or price approved by ${data.namaPengguna(d.disetujui)}.`)}</p>{/if}
   {/if}
 {/snippet}
 
@@ -178,21 +179,21 @@
   {#if rinci}
     {const { d } = $derived(rinci)}
     <div class="tindakan">
-      <Tombol ikon="printer" nonaktif={kerja.sibuk} onklik={() => void kerja.jalankan(() => cetakStruk(d, { salinan: true, batal: rinci?.status?.batal }))}>Cetak ulang</Tombol>
+      <Tombol ikon="printer" nonaktif={kerja.sibuk} onklik={() => void kerja.jalankan(() => cetakStruk(d, { salinan: true, batal: rinci?.status?.batal }))}>{t('Cetak ulang', 'Reprint')}</Tombol>
       <Tombol ikon="whatsapp-logo" onklik={() => kirimStruk(d)}>WhatsApp</Tombol>
       {#if !habis}
-        <Tombol onklik={() => (lembar = 'retur')}>Retur</Tombol>
-        <Tombol onklik={() => (lembar = 'batal')}>Batalkan</Tombol>
+        <Tombol onklik={() => (lembar = 'retur')}>{t('Retur', 'Return')}</Tombol>
+        <Tombol onklik={() => (lembar = 'batal')}>{t('Batalkan', 'Void')}</Tombol>
       {/if}
       {#if data.punya('suratjalan')}
-        <Tombol onklik={() => void kerja.jalankan(async () => (await import('../aplikasi/usaha.ts')).cetakFaktur(d))}>Faktur</Tombol>
-        <Tombol onklik={() => void kerja.jalankan(async () => (await import('../aplikasi/usaha.ts')).cetakSuratJalan(d))}>Surat jalan</Tombol>
+        <Tombol onklik={() => void kerja.jalankan(async () => (await import('../aplikasi/usaha.ts')).cetakFaktur(d))}>{t('Faktur', 'Invoice')}</Tombol>
+        <Tombol onklik={() => void kerja.jalankan(async () => (await import('../aplikasi/usaha.ts')).cetakSuratJalan(d))}>{t('Surat jalan', 'Delivery note')}</Tombol>
       {/if}
     </div>
   {/if}
 {/snippet}
 
-<DuaBidang judul={rinci?.d.isi.nomor ?? 'Struk'} terbuka={!!pilih} {tutup} {kiri} {panel} {kaki} />
+<DuaBidang judul={rinci?.d.isi.nomor ?? t('Struk', 'Receipt')} terbuka={!!pilih} {tutup} {kiri} {panel} {kaki} />
 
 {#if lembar && rinci}
   <Retur d={rinci.d} status={rinci.status} lalu={rinci.lalu} batal={lembar === 'batal'} tutup={() => (lembar = null)} />

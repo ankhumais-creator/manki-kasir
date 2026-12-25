@@ -6,8 +6,9 @@
   import Isian from '../../komponen/Isian.svelte'
   import Pilih from '../../komponen/Pilih.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { tulisTanggal } from '../../inti/jam.ts'
-  import { angka, jumlah, rp } from '../../inti/uang.ts'
+  import { angka, jumlah, rp, denganSatuan } from '../../inti/uang.ts'
   import NomorSeri from './NomorSeri.svelte'
   import { hargaSku } from './sku.ts'
   import { usulJual, type Uraian } from './terima.ts'
@@ -34,8 +35,12 @@
   let akar: HTMLElement
   const penuh = $derived(lebar || terbuka)
   const satuanLain = $derived(u.seri ? [] : (u.s.barang.satuanLain ?? []))
-  const hargaLain = $derived([u.s.barang.grosir?.length && 'harga bertingkat', u.s.barang.hargaMember && 'harga member'].filter(Boolean).join(' dan '))
-  const belum = $derived(!u.masuk ? (u.seri ? 'nomor serinya belum diisi' : 'jumlahnya belum diisi') : u.exp && !b.exp ? 'tanggal kedaluwarsanya belum diisi' : '')
+  const hargaLain = $derived([u.s.barang.grosir?.length && t('harga bertingkat', 'wholesale prices'), u.s.barang.hargaMember && t('harga member', 'a member price')].filter(Boolean).join(t(' dan ', ' and ')))
+  const belum = $derived(
+    !u.masuk
+      ? u.seri ? t('nomor serinya belum diisi', 'no serial numbers yet') : t('jumlahnya belum diisi', 'no quantity yet')
+      : u.exp && !b.exp ? t('tanggal kedaluwarsanya belum diisi', 'no expiry date yet') : '',
+  )
   /** Harga jual yang bisa ikut dinaikkan. Harga varian yang tidak punya harga sendiri berlaku untuk semua varian. */
   const jual = $derived(
     [
@@ -63,13 +68,13 @@
     <span class="nama">
       <b>{u.s.nama}</b>
       {#if penuh}
-        <span class="redup">{lihatModal && u.hargaLama ? `biasanya ${rp(u.hargaLama)} per ${u.satuan}` : (u.s.barang.isi ?? u.s.barang.satuan)}</span>
+        <span class="redup">{lihatModal && u.hargaLama ? t(`biasanya ${rp(u.hargaLama)} per ${u.satuan}`, `usually ${rp(u.hargaLama)} per ${u.satuan}`) : (u.s.barang.isi ?? u.s.barang.satuan)}</span>
       {:else}
-        {#if u.masuk}<span class="redup">{jumlah(u.n)} {u.satuan}{lihatModal ? `, ${rp(u.harga)} per ${u.satuan}` : ''}</span>{/if}
+        {#if u.masuk}<span class="redup">{denganSatuan(u.n, u.satuan)}{lihatModal ? `, ${rp(u.harga)} per ${u.satuan}` : ''}</span>{/if}
         {#if belum}<span class="kurang">{belum}</span>
-        {:else if b.exp}<span class="redup">kedaluwarsa {tulisTanggal(b.exp)}</span>{/if}
+        {:else if b.exp}<span class="redup">{t(`kedaluwarsa ${tulisTanggal(b.exp)}`, `expires ${tulisTanggal(b.exp)}`)}</span>{/if}
       {/if}
-      {#if lihatModal && u.naik && !penuh}<span class="kurang">harga beli naik {Math.round(u.naik * 100) || 1}%</span>{/if}
+      {#if lihatModal && u.naik && !penuh}<span class="kurang">{t(`harga beli naik ${Math.round(u.naik * 100) || 1}%`, `buy price up ${Math.round(u.naik * 100) || 1}%`)}</span>{/if}
     </span>
     {#if !lebar}
       {#if !penuh && lihatModal && u.masuk}<b class="angka">{rp(u.biaya)}</b>{/if}
@@ -80,23 +85,23 @@
   {#if penuh}
     <div class="isian-beli">
       {#if u.seri}
-        <span class="satuan"><span class={{ 'hanya-pembaca': lebar }}>Jumlah</span><b class="angka">{jumlah(u.n)}</b></span>
+        <span class="satuan"><span class={{ 'hanya-pembaca': lebar }}>{t('Jumlah', 'Qty')}</span><b class="angka">{jumlah(u.n)}</b></span>
       {:else}
-        <Isian label="Jumlah" tanpaLabel={lebar} jenis="jumlah" bind:nilai={b.jumlah} contoh="0" onenter={(e) => (e.preventDefault(), keHarga())} />
+        <Isian label={t('Jumlah', 'Qty')} tanpaLabel={lebar} jenis="jumlah" bind:nilai={b.jumlah} contoh="0" onenter={(e) => (e.preventDefault(), keHarga())} />
       {/if}
       {#if satuanLain.length}
         <Pilih
-          label="Satuan"
+          label={t('Satuan', 'Unit')}
           tanpaLabel={lebar}
           bind:nilai={() => b.satuan ?? '', (v) => (b.satuan = v)}
-          pilihan={[{ id: '', teks: u.s.barang.satuan }, ...satuanLain.map((x) => ({ id: x.id, teks: lebar ? x.nama : `${x.nama}, isi ${jumlah(x.isi)}` }))]}
+          pilihan={[{ id: '', teks: u.s.barang.satuan }, ...satuanLain.map((x) => ({ id: x.id, teks: lebar ? x.nama : t(`${x.nama}, isi ${jumlah(x.isi)}`, `${x.nama} of ${jumlah(x.isi)}`) }))]}
         />
       {:else}
-        <span class="satuan"><span class={{ 'hanya-pembaca': lebar }}>Satuan</span><b>{u.s.barang.satuan}</b></span>
+        <span class="satuan"><span class={{ 'hanya-pembaca': lebar }}>{t('Satuan', 'Unit')}</span><b>{u.s.barang.satuan}</b></span>
       {/if}
       {#if lihatModal}
         <div class="harga"><Isian
-          label="Harga per {u.satuan}"
+          label={t(`Harga beli per ${u.satuan}`, `Buy price per ${u.satuan}`)}
           tanpaLabel={lebar}
           jenis="uang"
           bind:nilai={() => b.harga, (n) => ((b.harga = n as number | undefined), (b.total = undefined))}
@@ -113,7 +118,7 @@
         />
       {/if}
       {#if lebar}
-        <button type="button" class="hapus" aria-label="Hapus {u.s.nama} dari isian" onclick={onhapus}><Ikon nama="x" ukuran={18} /></button>
+        <button type="button" class="hapus" aria-label={t(`Hapus ${u.s.nama} dari daftar`, `Remove ${u.s.nama} from the list`)} onclick={onhapus}><Ikon nama="x" ukuran={18} /></button>
       {/if}
     </div>
 
@@ -123,44 +128,50 @@
     {#if u.exp}
       <div class="tambahan exp">
         <Isian
-          label="Tanggal kedaluwarsa"
+          label={t('Tanggal kedaluwarsa', 'Expiry date')}
           jenis="tanggal"
           bind:nilai={b.exp}
-          salah={b.exp && b.exp <= data.tgl ? 'Tanggal ini sudah lewat.' : undefined}
+          salah={b.exp && b.exp <= data.tgl ? t('Tanggal ini sudah lewat.', 'This date has passed.') : undefined}
           onenter={(e) => (e.preventDefault(), selesai())}
         />
-        <Tombol ikon="plus" onklik={ontanggal}>Tanggal lain</Tombol>
+        <Tombol ikon="plus" onklik={ontanggal}>{t('Tanggal lain', 'Another date')}</Tombol>
       </div>
     {/if}
 
     {#if lihatModal && u.naik && u.masuk}
       <div class="naik">
-        <p><b>Harga beli naik {Math.round(u.naik * 100) || 1}%</b>, dari {rp(u.hargaLama)} jadi {rp(u.harga)} per {u.satuan}.</p>
+        <p>
+          <b>{t(`Harga beli naik ${Math.round(u.naik * 100) || 1}%`, `Buy price up ${Math.round(u.naik * 100) || 1}%`)}</b>{t(`, dari ${rp(u.hargaLama)} jadi ${rp(u.harga)} per ${u.satuan}.`, `, from ${rp(u.hargaLama)} to ${rp(u.harga)} per ${u.satuan}.`)}
+        </p>
         {#each jual as j (j.id)}
           {const usul = $derived(usulJual(j.kini, u.naik))}
           {const nilai = $derived(b.jual?.[j.id] || j.kini)}
           {const untung = $derived(Math.round(nilai - (u.beli * j.isi) / 1000))}
           <div class="jual">
             <Isian
-              label="Jual per {j.nama}"
+              label={t(`Jual per ${j.nama}`, `Sell price per ${j.nama}`)}
               jenis="uang"
               contoh={angka(j.kini)}
               bind:nilai={() => b.jual?.[j.id], (n) => naikkan(j.id, n as number | undefined)}
-              ket={untung < 0 ? undefined : `untung ${rp(untung)}${u.s.barang.varian?.length && !u.s.varian?.harga ? ', berlaku buat semua varian' : ''}`}
-              salah={untung < 0 ? `rugi ${rp(-untung)}` : undefined}
+              ket={untung < 0
+                ? undefined
+                : u.s.barang.varian?.length && !u.s.varian?.harga
+                  ? t(`untung ${rp(untung)}, berlaku buat semua varian`, `margin ${rp(untung)}, applies to all variants`)
+                  : t(`untung ${rp(untung)}`, `margin ${rp(untung)}`)}
+              salah={untung < 0 ? t(`rugi ${rp(-untung)}`, `loss ${rp(-untung)}`) : undefined}
             />
-            {#if nilai !== usul}<Tombol onklik={() => naikkan(j.id, usul)}>Jadikan {rp(usul)}</Tombol>{/if}
+            {#if nilai !== usul}<Tombol onklik={() => naikkan(j.id, usul)}>{t(`Jadikan ${rp(usul)}`, `Set to ${rp(usul)}`)}</Tombol>{/if}
           </div>
         {/each}
         {#if hargaLain}
           <div class="lain">
-            <p>Barang ini juga punya {hargaLain}. Yang itu nggak ikut berubah.</p>
-            <Tombol ikon="pencil-simple" onklik={() => kasir.bukaBarang({ id: u.s.barang.id })}>Buka barangnya</Tombol>
+            <p>{t(`Barang ini juga punya ${hargaLain}. Yang itu nggak ikut berubah.`, `This item also has ${hargaLain}, which won't change.`)}</p>
+            <Tombol ikon="pencil-simple" onklik={() => kasir.bukaBarang({ id: u.s.barang.id })}>{t('Buka barangnya', 'Open item')}</Tombol>
           </div>
         {/if}
       </div>
     {/if}
-    {#if !lebar}<Tombol ragam="bahaya" ikon="trash" onklik={onhapus}>Hapus dari isian</Tombol>{/if}
+    {#if !lebar}<Tombol ragam="bahaya" ikon="trash" onklik={onhapus}>{t('Hapus dari daftar', 'Remove from list')}</Tombol>{/if}
   {/if}
 </li>
 

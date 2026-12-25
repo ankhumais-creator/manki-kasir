@@ -3,6 +3,7 @@
   import { data } from './aplikasi/data.svelte.ts'
   import { kasir, type Layar } from './aplikasi/kasir.svelte.ts'
   import { pasangKembali } from './aplikasi/kembali.ts'
+  import { t } from './inti/bahasa.ts'
   import { adaLembar, tutupTeratas } from './komponen/Lembar.svelte'
   import Pesan from './komponen/Pesan.svelte'
   import Tombol from './komponen/Tombol.svelte'
@@ -119,9 +120,9 @@
     <M.default />
   {:catch}
     <div class="tengah">
-      <p class="kelompok">Bagian ini belum terunduh</p>
-      <p class="redup">Sambungkan internet sebentar, lalu buka lagi. Data tokomu aman.</p>
-      <Tombol onklik={() => location.reload()}>Muat ulang</Tombol>
+      <p class="kelompok">{t('Bagian ini belum terunduh', "This part isn't downloaded yet")}</p>
+      <p class="redup">{t('Sambungkan internet sebentar, lalu buka lagi. Data tokomu aman.', 'Connect to the internet, then open it again. Your shop data is safe.')}</p>
+      <Tombol onklik={() => location.reload()}>{t('Muat ulang', 'Reload')}</Tombol>
     </div>
   {/await}
 {/snippet}
@@ -137,20 +138,20 @@
   {@render muat(import('./layar/Kunci.svelte'))}
 {:else if data.tahap === 'tablain'}
   <div class="tengah">
-    <p class="kelompok">Manki sudah terbuka di tab lain</p>
-    <p class="redup">Satu perangkat pakai satu tab aja, biar keranjang dan nomor struk nggak tertukar.</p>
-    <Tombol ragam="aksi" besar onklik={() => location.assign('?pakai')}>Pakai di sini</Tombol>
+    <p class="kelompok">{t('Manki sudah terbuka di tab lain', 'Manki is open in another tab')}</p>
+    <p class="redup">{t('Satu perangkat pakai satu tab aja, biar keranjang dan nomor struk nggak tertukar.', "Use one tab per device so carts and receipt numbers don't get mixed up.")}</p>
+    <Tombol ragam="aksi" besar onklik={() => location.assign('?pakai')}>{t('Pakai di sini', 'Use it here')}</Tombol>
   </div>
 {:else if data.tahap === 'gagal'}
   <div class="tengah">
-    <p class="kelompok">Data toko belum bisa dibuka</p>
+    <p class="kelompok">{t('Data toko belum bisa dibuka', "Can't open the shop data")}</p>
     <p class="redup">{data.salah}</p>
-    <Tombol onklik={() => location.reload()}>Coba lagi</Tombol>
+    <Tombol onklik={() => location.reload()}>{t('Coba lagi', 'Try again')}</Tombol>
   </div>
 {:else if data.kemajuan}
   <div class="tengah">
-    <p class="kelompok">Menyusun ulang data, {Math.round(data.kemajuan * 100)}%</p>
-    <p class="redup">Sekali aja setelah pembaruan. Jangan ditutup dulu.</p>
+    <p class="kelompok">{t(`Menyusun ulang data, ${Math.round(data.kemajuan * 100)}%`, `Rebuilding data, ${Math.round(data.kemajuan * 100)}%`)}</p>
+    <p class="redup">{t('Sekali aja setelah update. Jangan ditutup dulu.', 'Just once after an update. Keep this open.')}</p>
   </div>
 {/if}
 

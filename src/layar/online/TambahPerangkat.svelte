@@ -8,6 +8,7 @@
   import Pilih from '../../komponen/Pilih.svelte'
   import Qris from '../../komponen/Qris.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
 
   /** Kode sekali pakai untuk satu perangkat baru. Lembarnya menutup sendiri begitu perangkatnya masuk. */
   let { ada, tutup, masuk }: {
@@ -49,7 +50,7 @@
     const baru = semua.find((p) => !dulu.has(p.id))
     if (!baru || selesai) return
     selesai = true
-    kasir.kabari(`${baru.nama} sudah tersambung`)
+    kasir.kabari(t(`${baru.nama} sudah tersambung`, `${baru.nama} is connected`))
     masuk(semua)
     tutup()
   }
@@ -66,24 +67,28 @@
   })
 </script>
 
-<Lembar judul="Tambah perangkat" {tutup}>
+<Lembar judul={t('Tambah perangkat', 'Add device')} {tutup}>
   <div class="isi">
     {#if cabang.length > 1}
-      <Pilih label="Dipakai di cabang" bind:nilai={pilih} pilihan={cabang.map((c) => ({ id: c.id, teks: c.nama }))} onubah={buat} />
+      <Pilih label={t('Dipakai di cabang', 'Used at branch')} bind:nilai={pilih} pilihan={cabang.map((c) => ({ id: c.id, teks: c.nama }))} onubah={buat} />
     {/if}
     {#if salah}
       <p class="salah" role="alert">{salah}</p>
-      <Tombol onklik={buat}>Coba lagi</Tombol>
+      <Tombol onklik={buat}>{t('Coba lagi', 'Try again')}</Tombol>
     {:else if kode && !sisa}
-      <p class="kelompok">Kodenya sudah habis</p>
-      <Tombol onklik={buat}>Buat kode baru</Tombol>
+      <p class="kelompok">{t('Kodenya sudah nggak berlaku', 'The code expired')}</p>
+      <Tombol onklik={buat}>{t('Buat kode baru', 'New code')}</Tombol>
     {:else}
-      <div class="qr">{#if kode}<Qris isi={kode.alamat} label="Kode QR buat nyambungin perangkat" />{/if}</div>
+      <div class="qr">{#if kode}<Qris isi={kode.alamat} label={t('Kode QR buat menyambungkan perangkat', 'QR code to connect a device')} />{/if}</div>
       <p class="kode">{kode?.kode ?? '····-····'}</p>
-      <p class="angka sisa">{kode ? `Berlaku ${Math.floor(sisa / 60)}:${String(sisa % 60).padStart(2, '0')} lagi, buat satu perangkat` : 'Membuat kode'}</p>
+      {const jam = $derived(`${Math.floor(sisa / 60)}:${String(sisa % 60).padStart(2, '0')}`)}
+      <p class="angka sisa">{kode ? t(`Berlaku ${jam} lagi, buat satu perangkat`, `Expires in ${jam}, one device only`) : t('Membuat kode', 'Making a code')}</p>
       <ol>
-        <li>Scan QR ini pakai kamera HP baru, atau buka <b>{kode ? new URL(kode.alamat).host : 'Manki'}</b> di sana.</li>
-        <li>Kalau diminta, pilih <b>Sudah punya toko di Manki</b>, lalu ketik kodenya.</li>
+        <li>
+          {t('Scan QR ini pakai kamera HP baru, atau buka', "Scan this QR code with the new phone's camera, or open")}
+          <b>{kode ? new URL(kode.alamat).host : 'Manki'}</b> {t('di sana.', 'on it.')}
+        </li>
+        <li>{t('Kalau diminta, pilih', 'If asked, tap')} <b>{t('Sudah punya toko di Manki', 'I have a Manki shop')}</b>, {t('lalu ketik kodenya.', 'then type the code.')}</li>
       </ol>
     {/if}
   </div>

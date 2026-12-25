@@ -7,10 +7,11 @@
   import Pilih from '../../komponen/Pilih.svelte'
   import Segmen from '../../komponen/Segmen.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Seribu } from '../../inti/jenis.ts'
   import { dasar } from '../../inti/hitung.ts'
   import { boleh } from '../../inti/izin.ts'
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { jumlah, rp, denganSatuan } from '../../inti/uang.ts'
   import NomorSeri from './NomorSeri.svelte'
   import PilihUnit from './PilihUnit.svelte'
   import { bernomor } from './seri.ts'
@@ -64,16 +65,19 @@
     : [{ sku: s.sku, ubah: -dipasang * 1000 }, { sku: s.sku, ubah: nomor.length * 1000, seri: nomor }],
   )
   const rugi = $derived(data.saya && boleh(data.saya.peran, 'modal') && ubah < 0 ? Math.round((modalSku(s.sku) * -ubah) / 1000) : 0)
-  const LABEL: Record<Alasan, string> = { rusak: 'Berapa yang rusak', hilang: 'Berapa yang hilang', dipakai: 'Berapa yang dipakai', koreksi: 'Stok yang benar' }
+  const LABEL: Record<Alasan, string> = {
+    rusak: t('Berapa yang rusak', 'How many are damaged'), hilang: t('Berapa yang hilang', 'How many are lost'),
+    dipakai: t('Berapa yang dipakai', 'How many were used'), koreksi: t('Stok yang benar', 'Correct stock'),
+  }
 
   async function simpan() {
     if (!siap || sibuk) return
     sibuk = true
     try {
-      const izin = await kasir.minta('stok', `Menyesuaikan stok ${s.nama}`)
+      const izin = await kasir.minta('stok', t(`Menyesuaikan stok ${s.nama}`, `Adjust stock of ${s.nama}`))
       if (!izin) return
       await sesuaikanStok(alasan, $state.snapshot(baris), catatan.trim() || undefined, { disetujui: izin.oleh })
-      kasir.kabari(`Stok ${s.nama} jadi ${jumlah(stokSku(s.sku))} ${s.barang.satuan}`)
+      kasir.kabari(t(`Stok ${s.nama} jadi ${denganSatuan(stokSku(s.sku), s.barang.satuan)}`, `${s.nama} stock is now ${denganSatuan(stokSku(s.sku), s.barang.satuan)}`))
       banyak = undefined
       unit = nomor = []
       catatan = ''
@@ -87,39 +91,47 @@
 </script>
 
 <form onsubmit={(e) => (e.preventDefault(), void simpan())}>
-  <button hidden aria-hidden="true" tabindex="-1">Simpan</button>
+  <button hidden aria-hidden="true" tabindex="-1">{t('Simpan', 'Save')}</button>
   {#if pilihan.length > 1}
-    <Pilih label="Varian" bind:nilai={() => s.sku, (v) => ((sku = v ?? ''), (unit = nomor = []))} pilihan={pilihan.map((p) => ({ id: p.sku, teks: `${p.varian?.nama}, stok ${jumlah(stokSku(p.sku))}` }))} />
+    <Pilih label={t('Varian', 'Variant')} bind:nilai={() => s.sku, (v) => ((sku = v ?? ''), (unit = nomor = []))} pilihan={pilihan.map((p) => ({ id: p.sku, teks: t(`${p.varian?.nama}, stok ${jumlah(stokSku(p.sku))}`, `${p.varian?.nama}, stock ${jumlah(stokSku(p.sku))}`) }))} />
   {/if}
   <Segmen
-    label="Sebab"
-    pilihan={[{ id: 'rusak', teks: 'Rusak' }, { id: 'hilang', teks: 'Hilang' }, { id: 'dipakai', teks: 'Dipakai' }, { id: 'koreksi', teks: 'Betulkan' }]}
+    label={t('Sebab', 'Reason')}
+    pilihan={[
+      { id: 'rusak', teks: t('Rusak', 'Damaged') }, { id: 'hilang', teks: t('Hilang', 'Lost') },
+      { id: 'dipakai', teks: t('Dipakai', 'Used') }, { id: 'koreksi', teks: t('Betulkan', 'Correct') },
+    ]}
     terpilih={alasan}
     onpilih={(a) => (alasan = a as Alasan)}
   />
   {#if seri && alasan === 'koreksi'}
     <NomorSeri bind:nomor bind:bermasalah selesai={simpan} />
     <p class="redup">
-      {polos ? `${polos} unit di stok belum punya nomor. Nomor yang kamu isi dipasang ke situ dulu, selebihnya menambah stok.` : 'Tiap nomor yang kamu isi menambah satu unit ke stok.'}
+      {polos
+        ? t(
+            `${polos} unit di stok belum punya nomor. Nomor yang kamu isi dipasang ke situ dulu, selebihnya menambah stok.`,
+            `${polos} ${polos === 1 ? 'unit' : 'units'} in stock ${polos === 1 ? 'has' : 'have'} no serial yet. New serials fill those first, and the rest add to stock.`,
+          )
+        : t('Tiap nomor yang kamu isi menambah satu unit ke stok.', 'Each serial you enter adds one unit to stock.')}
     </p>
   {:else if seri}
     <PilihUnit sku={s.sku} bind:terpilih={unit} />
-    {#if polos}<p class="redup">{polos} unit belum punya nomor. Isi nomornya dulu lewat Betulkan.</p>{/if}
+    {#if polos}<p class="redup">{t(`${polos} unit belum punya nomor. Isi nomornya dulu lewat Betulkan.`, `${polos} ${polos === 1 ? 'unit has' : 'units have'} no serial yet. Add serials under Correct first.`)}</p>{/if}
   {:else}
     <div class="jumlah">
       <Isian label={LABEL[alasan]} jenis="jumlah" bind:nilai={banyak} akhiran={s.barang.satuanLain?.length ? undefined : s.barang.satuan} contoh={alasan === 'koreksi' ? jumlah(kini) : '0'} fokus />
       {#if s.barang.satuanLain?.length}
-        <Pilih label="Satuan" bind:nilai={satuan} pilihan={[{ id: '', teks: s.barang.satuan }, ...s.barang.satuanLain.map((x) => ({ id: x.id, teks: x.nama }))]} />
+        <Pilih label={t('Satuan', 'Unit')} bind:nilai={satuan} pilihan={[{ id: '', teks: s.barang.satuan }, ...s.barang.satuanLain.map((x) => ({ id: x.id, teks: x.nama }))]} />
       {/if}
     </div>
   {/if}
-  <Isian label="Catatan" bind:nilai={catatan} contoh="boleh kosong" maks={80} />
+  <Isian label={t('Catatan', 'Note')} bind:nilai={catatan} contoh={t('boleh kosong', 'optional')} maks={80} />
   <p class="angka">
-    Stok {jumlah(kini)} {s.barang.satuan}{#if ubah}{' '}jadi <b>{jumlah(kini + ubah)} {s.barang.satuan}</b>{/if}.
-    {#if rugi && alasan !== 'koreksi'}<span class="redup">Senilai modal {rp(rugi)}.</span>{/if}
+    {t(`Stok ${denganSatuan(kini, s.barang.satuan)}`, `Stock is ${denganSatuan(kini, s.barang.satuan)}`)}{#if ubah}{' '}{t('jadi', 'and becomes')} <b>{denganSatuan(kini + ubah, s.barang.satuan)}</b>{/if}.
+    {#if rugi && alasan !== 'koreksi'}<span class="redup">{t(`Nilai modalnya ${rp(rugi)}.`, `Cost value ${rp(rugi)}.`)}</span>{/if}
   </p>
   <Tombol ragam="aksi" besar nonaktif={!siap || sibuk} onklik={simpan}>
-    {alasan !== 'koreksi' ? 'Kurangi stok' : seri ? 'Simpan nomornya' : 'Betulkan stok'}
+    {alasan !== 'koreksi' ? t('Kurangi stok', 'Remove stock') : seri ? t('Simpan nomornya', 'Save serials') : t('Betulkan stok', 'Correct stock')}
   </Tombol>
 </form>
 

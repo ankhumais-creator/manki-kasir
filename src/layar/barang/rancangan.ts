@@ -1,5 +1,6 @@
 import type { IsianBarang } from '../../aplikasi/aksi.ts'
 import { data } from '../../aplikasi/data.svelte.ts'
+import { t } from '../../inti/bahasa.ts'
 import type { Bahan, Barang, Seribu, Varian, Warna } from '../../inti/jenis.ts'
 import { kunciStok } from '../../inti/hitung.ts'
 import { acak } from '../../inti/jam.ts'
@@ -79,8 +80,10 @@ export interface Rancangan {
 }
 
 export const BARU = '+'
-export const GARANSI = [{ id: 7, teks: '7 hari' }, { id: 30, teks: '1 bulan' }, { id: 180, teks: '6 bulan' }, { id: 365, teks: '1 tahun' }]
-export const tulisGaransi = (hari: number) => GARANSI.find((g) => g.id === hari)?.teks ?? `${hari} hari`
+export const GARANSI = [
+  { id: 7, teks: t('7 hari', '7 days') }, { id: 30, teks: t('1 bulan', '1 month') }, { id: 180, teks: t('6 bulan', '6 months') }, { id: 365, teks: t('1 tahun', '1 year') },
+]
+export const tulisGaransi = (hari: number) => GARANSI.find((g) => g.id === hari)?.teks ?? t(`${hari} hari`, `${hari} ${hari === 1 ? 'day' : 'days'}`)
 export const idKecil = () => acak(6)
 const modalSku = (sku: string) => Math.round((data.stok.get(sku)?.modal ?? 0) / 1000) || undefined
 
@@ -171,37 +174,37 @@ export function susun(r: Rancangan, dulu: Rancangan | undefined, lama: Barang | 
     throw new IsianSalah(bagian, pesan)
   }
   const nama = r.nama.trim()
-  if (!nama) salah('pokok', 'Isi nama barangnya.')
-  const satuan = r.satuan.trim() || salah('pokok', 'Isi satuannya, misalnya pcs.')
+  if (!nama) salah('pokok', t('Isi nama barangnya.', 'Enter the item name.'))
+  const satuan = r.satuan.trim() || salah('pokok', t('Isi satuannya, misalnya pcs.', 'Enter a unit, like pcs.'))
 
   const satuanLain = r.satuanLain.filter((s) => s.nama.trim() || s.isi || s.harga || s.barcode.length).map((s) => {
-    const n = s.nama.trim() || salah('satuan', 'Isi nama satuannya, misalnya Dus.')
-    if (!s.isi) salah('satuan', `Isi berapa ${satuan} dalam satu ${n}.`)
-    if (!s.harga) salah('satuan', `Isi harga jual per ${n}.`)
+    const n = s.nama.trim() || salah('satuan', t('Isi nama satuannya, misalnya Dus.', 'Enter the unit name, like Box.'))
+    if (!s.isi) salah('satuan', t(`Isi berapa ${satuan} dalam satu ${n}.`, `Enter how many ${satuan} are in one ${n}.`))
+    if (!s.harga) salah('satuan', t(`Isi harga jual per ${n}.`, `Enter the price per ${n}.`))
     return { ...s, nama: n, isi: s.isi!, harga: s.harga!, barcode: isiArray(s.barcode) }
   })
-  if (new Set([satuan, ...satuanLain.map((s) => s.nama)].map((n) => n.toLowerCase())).size <= satuanLain.length) salah('satuan', 'Nama satuannya ada yang sama.')
+  if (new Set([satuan, ...satuanLain.map((s) => s.nama)].map((n) => n.toLowerCase())).size <= satuanLain.length) salah('satuan', t('Nama satuannya ada yang sama.', 'Two units have the same name.'))
 
   const grosir = r.grosir.filter((g) => g.mulai || g.harga).map((g) => {
-    if (!g.mulai) salah('grosir', 'Isi mulai berapa banyak harga ini berlaku.')
-    if (!g.harga) salah('grosir', `Isi harga buat pembelian mulai ${g.mulai! / 1000} ${satuan}.`)
+    if (!g.mulai) salah('grosir', t('Isi mulai berapa banyak harga ini berlaku.', 'Enter the starting quantity for this price.'))
+    if (!g.harga) salah('grosir', t(`Isi harga buat pembelian mulai ${g.mulai! / 1000} ${satuan}.`, `Enter the price for ${g.mulai! / 1000} ${satuan} or more.`))
     return { mulai: g.mulai!, harga: g.harga! }
   }).sort((a, b) => a.mulai - b.mulai)
-  if (new Set(grosir.map((g) => g.mulai)).size < grosir.length) salah('grosir', 'Ada dua harga buat jumlah yang sama.')
+  if (new Set(grosir.map((g) => g.mulai)).size < grosir.length) salah('grosir', t('Ada dua harga buat jumlah yang sama.', 'Two prices use the same quantity.'))
 
   const resepJadi = (x: IsianResep | undefined) => {
     const kosong = x?.bahan.find((b) => !b.jumlah)
-    if (kosong) salah('resep', `Isi berapa ${skunya(kosong.sku)?.nama ?? 'bahan'} yang dipakai.`)
+    if (kosong) salah('resep', t(`Isi berapa ${skunya(kosong.sku)?.nama ?? 'bahan'} yang dipakai.`, `Enter how much ${skunya(kosong.sku)?.nama ?? 'of the ingredient'} is used.`))
     return x && isiArray(perSatu(x).map((b) => ({ ...b, jumlah: Math.max(1, b.jumlah) })))
   }
-  const varian = r.varian.map((v) => ({ ...(lama?.varian?.find((x) => x.id === v.id) ?? v.asal), id: v.id, nama: v.nama.trim() || salah('varian', 'Ada varian yang belum bernama.'), harga: v.harga || undefined, barcode: isiArray(v.barcode), resep: resepJadi(v.resep) }))
-  if (new Set(varian.map((v) => v.nama.toLowerCase())).size < varian.length) salah('varian', 'Ada dua varian yang namanya sama.')
+  const varian = r.varian.map((v) => ({ ...(lama?.varian?.find((x) => x.id === v.id) ?? v.asal), id: v.id, nama: v.nama.trim() || salah('varian', t('Ada varian yang belum ada namanya.', 'A variant has no name.')), harga: v.harga || undefined, barcode: isiArray(v.barcode), resep: resepJadi(v.resep) }))
+  if (new Set(varian.map((v) => v.nama.toLowerCase())).size < varian.length) salah('varian', t('Ada dua varian yang namanya sama.', 'Two variants have the same name.'))
 
   const pilihan = r.pilihan.flatMap((g) => {
-    const isi = g.isi.filter((p) => p.nama.trim() || p.tambah).map((p) => ({ nama: p.nama.trim() || salah('pilihan', 'Ada pilihan yang belum bernama.'), tambah: p.tambah ?? 0 }))
+    const isi = g.isi.filter((p) => p.nama.trim() || p.tambah).map((p) => ({ nama: p.nama.trim() || salah('pilihan', t('Ada pilihan yang belum ada namanya.', 'An option has no name.')), tambah: p.tambah ?? 0 }))
     if (!isi.length && !g.nama.trim()) return []
-    const n = g.nama.trim() || salah('pilihan', 'Isi nama kelompok pilihannya, misalnya Ukuran.')
-    if (!isi.length) salah('pilihan', `Isi pilihan di kelompok ${n}.`)
+    const n = g.nama.trim() || salah('pilihan', t('Isi nama kelompok pilihannya, misalnya Ukuran.', 'Enter the option group name, like Size.'))
+    if (!isi.length) salah('pilihan', t(`Isi pilihan di kelompok ${n}.`, `Add options to the ${n} group.`))
     return [{ id: g.id, nama: n, banyak: g.banyak || undefined, isi }]
   })
 
@@ -221,7 +224,7 @@ export function susun(r: Rancangan, dulu: Rancangan | undefined, lama: Barang | 
     if (r.lacak && !r.seri && !lama?.lacak && r.stokAwal !== undefined) stok[''] = r.stokAwal - (lama ? (data.stok.get(lama.id)?.jumlah ?? 0) : 0)
   }
 
-  if (r.kedaluwarsa && !r.expAwal && Object.values(stok).some((n) => n > 0)) salah('pokok', 'Isi tanggal kedaluwarsa stok awalnya.')
+  if (r.kedaluwarsa && !r.expAwal && Object.values(stok).some((n) => n > 0)) salah('pokok', t('Isi tanggal kedaluwarsa stok awalnya.', 'Enter the expiry date for the opening stock.'))
 
   const barang: Omit<Barang, 'id'> = {
     ...(lama ?? r.asal),
@@ -240,7 +243,7 @@ export function susun(r: Rancangan, dulu: Rancangan | undefined, lama: Barang | 
     seri: r.seri || undefined,
     garansi: r.garansi || undefined,
     kedaluwarsa: r.kedaluwarsa || undefined,
-    komisi: r.komisi && { jenis: r.komisi.jenis, nilai: r.komisi.nilai ?? salah('komisi', 'Isi komisinya, atau balikin ke pilihan pertama.') },
+    komisi: r.komisi && { jenis: r.komisi.jenis, nilai: r.komisi.nilai ?? salah('komisi', t('Isi komisinya, atau balikin ke pilihan pertama.', 'Enter the commission, or switch back to the first choice.')) },
     nonaktif: lama?.nonaktif,
   }
   if (lama && dulu) {

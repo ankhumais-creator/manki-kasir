@@ -2,6 +2,7 @@
   import { cetakShift, tutupShift } from '../../aplikasi/aksi.ts'
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { boleh } from '../../inti/izin.ts'
   import type { Shift } from '../../inti/jenis.ts'
   import { angka, PECAHAN, rp } from '../../inti/uang.ts'
@@ -46,49 +47,57 @@
   }
 </script>
 
-<Lembar judul={shift ? 'Shift ditutup' : 'Tutup shift'} {tutup} tekan={papanKetik(ketik, enter)}>
+<Lembar judul={shift ? t('Shift ditutup', 'Shift closed') : t('Tutup shift', 'Close shift')} {tutup} tekan={papanKetik(ketik, enter)}>
   {#if shift}
     <div class={{ cocok: melihat && !selisih, beda: melihat && selisih }}>
-      <Hasil teks={!melihat ? rp(shift.tutup!.hitung) : !selisih ? 'Cocok' : `${selisih < 0 ? 'Kurang' : 'Lebih'} ${rp(Math.abs(selisih))}`}>
-        {#if melihat}Dihitung {rp(shift.tutup!.hitung)}, seharusnya {rp(shift.tutup!.sistem)}.
-        {:else}<span class="redup">Uang yang kamu hitung sudah dicatat. Pemilik bisa lihat hasilnya.</span>{/if}
+      <Hasil
+        teks={!melihat
+          ? rp(shift.tutup!.hitung)
+          : !selisih ? t('Cocok', 'Matches') : `${selisih < 0 ? t('Kurang', 'Short') : t('Lebih', 'Over')} ${rp(Math.abs(selisih))}`}
+      >
+        {#if melihat}{t(`Dihitung ${rp(shift.tutup!.hitung)}, seharusnya ${rp(shift.tutup!.sistem)}.`, `Counted ${rp(shift.tutup!.hitung)}, expected ${rp(shift.tutup!.sistem)}.`)}
+        {:else}<span class="redup">{t('Uang yang kamu hitung sudah dicatat. Pemilik bisa lihat hasilnya.', 'Your count is saved. The owner can see the result.')}</span>{/if}
       </Hasil>
     </div>
   {:else}
     <Kata
       pilihan={[
-        { id: 'total', teks: 'Ketik jumlah' },
-        { id: 'lembar', teks: 'Per lembar' },
+        { id: 'total', teks: t('Ketik jumlah', 'Type total') },
+        { id: 'lembar', teks: t('Per lembar', 'By bill') },
       ]}
       nilai={cara}
       onpilih={(c) => (cara = c)}
-      label="Cara menghitung"
+      label={t('Cara menghitung', 'How to count')}
       peran="pilihan"
     />
     <Hasil teks={rp(hitung)} samar={!hitung}>
-      {#if cara === 'total'}<span class="redup">Hitung semua uang di laci, lalu ketik jumlahnya.</span>
-      {:else if !terisi}<span class="redup">Ketuk uangnya, lalu ketik ada berapa.</span>{/if}
+      {#if cara === 'total'}<span class="redup">{t('Hitung semua uang di laci, lalu ketik jumlahnya.', 'Count all the cash in the drawer, then type the total.')}</span>
+      {:else if !terisi}<span class="redup">{t('Ketuk uangnya, lalu ketik ada berapa.', 'Tap a bill or coin, then type how many.')}</span>{/if}
     </Hasil>
     {#if cara === 'lembar'}
       <div class="uang">
         {#each PECAHAN as p, i (p.nilai)}
           <button type="button" class="k-{p.warna}" aria-pressed={i === pilih} onclick={() => (pilih = i)}>
             <Pas teks={angka(p.nilai)} maks={0.3} />
-            <span class="angka">{lembar[i].teks ? `${lembar[i].teks} ${p.koin ? 'keping' : 'lembar'}` : p.koin ? 'koin' : ''}</span>
+            <span class="angka">
+              {lembar[i].teks
+                ? t(`${lembar[i].teks} ${p.koin ? 'keping' : 'lembar'}`, `${lembar[i].teks} ${p.koin ? 'coin' : 'bill'}${lembar[i].nilai === 1 ? '' : 's'}`)
+                : p.koin ? t('koin', 'coin') : ''}
+            </span>
           </button>
         {/each}
       </div>
     {/if}
     <PapanAngka onketik={ketik} />
-    {#if kasir.ditahan.length}<p class="redup tahan">{kasir.ditahan.length} transaksi masih ditahan, dan tetap bisa dilanjutkan di shift berikutnya.</p>{/if}
+    {#if kasir.ditahan.length}<p class="redup tahan">{t(`${kasir.ditahan.length} transaksi masih ditahan, dan tetap bisa dilanjutkan di shift berikutnya.`, `${kasir.ditahan.length} held ${kasir.ditahan.length === 1 ? 'sale' : 'sales'} can still be resumed next shift.`)}</p>{/if}
   {/if}
   {#snippet kaki()}
     <div class="kaki">
       {#if !shift}
-        <Tombol ragam="aksi" besar nonaktif={!terisi || kerja.sibuk} onklik={selesai}>Tutup shift</Tombol>
+        <Tombol ragam="aksi" besar nonaktif={!terisi || kerja.sibuk} onklik={selesai}>{t('Tutup shift', 'Close shift')}</Tombol>
       {:else}
-        {#if melihat}<Tombol ikon="printer" onklik={() => void kerja.jalankan(() => cetakShift(shift!))}>Cetak laporan shift</Tombol>{/if}
-        <Tombol ragam="aksi" besar pintas="Enter" onklik={tutup}>Selesai</Tombol>
+        {#if melihat}<Tombol ikon="printer" onklik={() => void kerja.jalankan(() => cetakShift(shift!))}>{t('Cetak laporan shift', 'Print shift report')}</Tombol>{/if}
+        <Tombol ragam="aksi" besar pintas="Enter" onklik={tutup}>{t('Selesai', 'Done')}</Tombol>
       {/if}
     </div>
   {/snippet}

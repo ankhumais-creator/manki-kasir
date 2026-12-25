@@ -1,4 +1,5 @@
 /** Mengirim struk ke printer milik perangkat ini. */
+import { t } from '../inti/bahasa.ts'
 import type { Printer } from '../inti/jenis.ts'
 import { keEscpos, keHtml } from '../inti/cetakan.ts'
 import { kolomCetak, type BarisCetak } from '../inti/struk.ts'
@@ -75,10 +76,10 @@ const LAYANAN_BLE: [string, string][] = [
   ['49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'],
 ]
 
-const TIDAK_MENJAWAB = 'Printer nggak jawab. Nyalakan printernya lalu coba lagi.'
-const PILIH_ULANG = 'Printer belum dikenali di perangkat ini. Buka Pengaturan lalu pilih printernya lagi.'
-const HANYA_ANDROID = 'Printer jaringan cuma bisa dipakai dari aplikasi Android.'
-const TIDAK_DIDUKUNG = 'Browser ini nggak mendukung jalur printer itu. Pakai Chrome atau ganti jalurnya di Pengaturan.'
+const TIDAK_MENJAWAB = t('Printer nggak jawab. Nyalakan printernya lalu coba lagi.', "The printer isn't responding. Turn it on, then try again.")
+const PILIH_ULANG = t('Printer belum dikenali di perangkat ini. Buka Pengaturan lalu pilih printernya lagi.', "This device doesn't recognize the printer yet. Pick it again in Settings.")
+const HANYA_ANDROID = t('Printer jaringan cuma bisa dipakai dari aplikasi Android.', 'Network printers only work in the Android app.')
+const TIDAK_DIDUKUNG = t('Jalur printer itu nggak bisa dipakai di browser ini. Pakai Chrome atau ganti jalurnya di Pengaturan.', "This browser can't use that printer connection. Use Chrome or change the connection in Settings.")
 
 /** Galat yang pesannya sudah siap dibaca pengguna. */
 class GalatCetak extends Error {}
@@ -112,26 +113,26 @@ export const cariPrinter = (jalur: Jalur) => asli('printer.cari', { jalur })
 export const setelanBluetooth = () => asli('bluetooth.setelan')
 
 export async function pilihPrinter(jalur: Jalur): Promise<{ nama: string; alamat?: string } | null> {
-  if (jalur === 'browser') return { nama: 'Dialog cetak browser' }
+  if (jalur === 'browser') return { nama: t('Dialog cetak browser', 'Browser print dialog') }
   if (jalur === 'lan') throw new GalatCetak(HANYA_ANDROID)
   if (!(jalur in navigator)) throw new GalatCetak(TIDAK_DIDUKUNG)
   try {
     if (jalur === 'serial') {
       const port = await alat().serial.requestPort({ allowedBluetoothServiceClassIds: [SPP] })
       const alamat = alamatSerial(port)
-      return { nama: alamat === 'spp' ? 'Printer Bluetooth (serial)' : 'Printer serial', alamat }
+      return { nama: alamat === 'spp' ? t('Printer Bluetooth (serial)', 'Bluetooth printer (serial)') : t('Printer serial', 'Serial printer'), alamat }
     }
     if (jalur === 'bluetooth') {
       // Banyak printer murah tidak mengiklankan layanannya, jadi semua perangkat ditampilkan.
       const d = await alat().bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: LAYANAN_BLE.map(([l]) => l) })
       perangkatBle.set(d.id, d)
-      return { nama: d.name || 'Printer Bluetooth', alamat: d.id }
+      return { nama: d.name || t('Printer Bluetooth', 'Bluetooth printer'), alamat: d.id }
     }
     const d = await alat().usb.requestDevice({ filters: [{ classCode: 7 }] })
-    return { nama: d.productName || 'Printer USB', alamat: alamatUsb(d) }
+    return { nama: d.productName || t('Printer USB', 'USB printer'), alamat: alamatUsb(d) }
   } catch (e) {
     if ((e as Error).name === 'NotFoundError') return null
-    throw new GalatCetak('Daftar printer nggak bisa dibuka. Izinkan aksesnya lalu pencet tombol pilih printer lagi.', { cause: e })
+    throw new GalatCetak(t('Daftar printer nggak bisa dibuka. Izinkan aksesnya lalu pencet tombol pilih printer lagi.', "Can't open the printer list. Allow access, then pick a printer again."), { cause: e })
   }
 }
 
@@ -172,7 +173,7 @@ async function sambungBle(alamat: string): Promise<Karakteristik> {
     }
   }
   d.gatt.disconnect()
-  throw new GalatCetak('Perangkat ini bukan printer yang dikenali. Pilih perangkat lain di Pengaturan.')
+  throw new GalatCetak(t('Perangkat ini bukan printer yang dikenali. Pilih perangkat lain di Pengaturan.', "That device isn't a recognized printer. Pick another device in Settings."))
 }
 
 async function lewatBle(p: Printer, data: Uint8Array<ArrayBuffer>) {
@@ -209,7 +210,7 @@ async function lewatUsb(p: Printer, data: Uint8Array<ArrayBuffer>) {
         }
         return
       }
-    throw new GalatCetak('Perangkat USB ini bukan printer. Pilih printer lain di Pengaturan.')
+    throw new GalatCetak(t('Perangkat USB ini bukan printer. Pilih printer lain di Pengaturan.', "That USB device isn't a printer. Pick another printer in Settings."))
   } finally {
     await d.close().catch(() => {})
   }
@@ -234,7 +235,7 @@ export function lewatBrowser(html: string): Promise<void> {
         selesai()
       } catch (e) {
         buang()
-        gagal(new GalatCetak('Dialog cetak nggak bisa dibuka. Muat ulang halaman lalu coba lagi.', { cause: e }))
+        gagal(new GalatCetak(t('Dialog cetak nggak bisa dibuka. Muat ulang halaman lalu coba lagi.', "Can't open the print dialog. Reload the page, then try again."), { cause: e }))
       }
     }
     bingkai.srcdoc = html

@@ -3,6 +3,7 @@
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir, kodeSeri } from '../../aplikasi/kasir.svelte.ts'
   import { unitAda } from '../../aplikasi/usaha.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { kunciStok } from '../../inti/hitung.ts'
   import { tulisTanggal } from '../../inti/jam.ts'
   import type { Seri } from '../../inti/jenis.ts'
@@ -52,29 +53,31 @@
 </script>
 
 <Lembar judul={nama} {tutup}>
-  <div class="cari"><Cari bind:nilai={cari} label="Scan atau ketik nomor serinya" onenter={() => (unit[0] ? ketuk(unit[0].kode) : asing && ketuk(kata))} /></div>
+  <div class="cari"><Cari bind:nilai={cari} label={t('Scan atau ketik nomor serinya', 'Scan or type the serial number')} onenter={() => (unit[0] ? ketuk(unit[0].kode) : asing && ketuk(kata))} /></div>
   {#if unit.length}
     <ul>
       {#each unit.slice(0, 60) as s (s.kode)}
         {const nyala = $derived(pilih.includes(s.kode))}
         <li>
           <button type="button" aria-pressed={kunci ? nyala : undefined} onclick={() => ketuk(s.kode)}>
-            <span><b class="angka">{s.kode}</b><span class="redup">Masuk {tulisTanggal(s.tgl)}</span></span>
+            <span><b class="angka">{s.kode}</b><span class="redup">{t(`Masuk ${tulisTanggal(s.tgl)}`, `Received ${tulisTanggal(s.tgl)}`)}</span></span>
             {#if nyala}<Ikon nama="check" />{/if}
           </button>
         </li>
       {/each}
     </ul>
-    {#if unit.length > 60}<p class="redup">Masih ada {unit.length - 60} unit lagi. Ketik beberapa angka nomornya.</p>{/if}
+    {#if unit.length > 60}<p class="redup">{t(`Masih ada ${unit.length - 60} unit lagi. Ketik sebagian nomornya.`, `${unit.length - 60} more ${unit.length - 60 === 1 ? 'unit' : 'units'}. Type a few digits of the number.`)}</p>{/if}
   {:else if asing}
-    <p class="redup">Nomor ini belum tercatat masuk stok.</p>
-    <Tombol onklik={() => ketuk(kata)}>Tetap jual {kata}</Tombol>
+    <p class="redup">{t('Nomor ini belum tercatat masuk stok.', "This number isn't recorded in stock yet.")}</p>
+    <Tombol onklik={() => ketuk(kata)}>{t(`Tetap jual ${kata}`, `Sell ${kata} anyway`)}</Tombol>
   {:else if semua}
-    <p class="redup">{semua.length ? 'Semua unitnya sudah ada di keranjang.' : 'Belum ada unit yang tercatat. Scan atau ketik nomornya buat tetap jual.'}</p>
+    <p class="redup">{semua.length
+        ? t('Semua unitnya sudah ada di keranjang.', 'All units are already in the cart.')
+        : t('Belum ada unit yang tercatat. Scan atau ketik nomornya kalau mau tetap jual.', 'No units recorded. Scan or type the number to sell it anyway.')}</p>
   {/if}
   {#snippet kaki()}
     {#if kunci}
-      <Tombol ragam="aksi" besar onklik={() => void simpan()}>{pilih.length ? `Pakai ${pilih.length} unit` : 'Hapus dari keranjang'}</Tombol>
+      <Tombol ragam="aksi" besar onklik={() => void simpan()}>{pilih.length ? t(`Pakai ${pilih.length} unit`, `Use ${pilih.length} ${pilih.length === 1 ? 'unit' : 'units'}`) : t('Hapus dari keranjang', 'Remove from cart')}</Tombol>
     {/if}
   {/snippet}
 </Lembar>

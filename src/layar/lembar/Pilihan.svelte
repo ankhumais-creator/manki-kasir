@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { dasar, hargaSatuan } from '../../inti/hitung.ts'
   import { rp } from '../../inti/uang.ts'
   import Ikon from '../../komponen/Ikon.svelte'
@@ -57,7 +58,7 @@
 <Lembar judul={[barang.nama, isiVarian?.nama, isiSatuan?.nama].filter(Boolean).join(' ')} {tutup} {tekan}>
   {#each grup as g, i (g.id)}
     <section>
-      <h3>{g.nama}{#if g.banyak}<span class="redup">boleh lebih dari satu</span>{/if}</h3>
+      <h3>{g.nama}{#if g.banyak}<span class="redup">{t('boleh lebih dari satu', 'pick more than one')}</span>{/if}</h3>
       <Segmen
         label={g.nama}
         kolom={g.isi.length > 3 ? 2 : g.isi.length}
@@ -69,15 +70,17 @@
   {/each}
   {#if !ditimbang}
     <section class="banyak">
-      <h3>Jumlah</h3>
-      <button type="button" aria-label="Kurangi" disabled={banyak === 1} onclick={() => banyak--}><Ikon nama="minus" /></button>
+      <h3>{t('Jumlah', 'Quantity')}</h3>
+      <button type="button" aria-label={t('Kurangi', 'Decrease')} disabled={banyak === 1} onclick={() => banyak--}><Ikon nama="minus" /></button>
       <output>{banyak}</output>
-      <button type="button" aria-label="Tambah" onclick={() => banyak++}><Ikon nama="plus" /></button>
+      <button type="button" aria-label={t('Tambah', 'Increase')} onclick={() => banyak++}><Ikon nama="plus" /></button>
     </section>
   {/if}
   {#snippet kaki()}
     <Tombol ragam="aksi" besar pintas="Enter" onklik={simpan}>
-      {ditimbang ? 'Lanjut menakar' : !pokok ? 'Lanjut isi harga' : `Masukkan ${rp((pokok + tambah) * banyak)}`}
+      {ditimbang
+        ? t('Lanjut isi jumlah', 'Next: amount')
+        : !pokok ? t('Lanjut isi harga', 'Next: price') : t(`Masukkan ${rp((pokok + tambah) * banyak)}`, `Add ${rp((pokok + tambah) * banyak)}`)}
     </Tombol>
   {/snippet}
 </Lembar>

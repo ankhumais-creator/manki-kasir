@@ -3,6 +3,7 @@
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { bacaCadangan, type Cadangan } from '../../data/cadangan.ts'
   import * as db from '../../data/db.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { angka } from '../../inti/uang.ts'
   import Ikon from '../../komponen/Ikon.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
@@ -40,7 +41,9 @@
     hasil = ''
     try {
       const [beda, semua] = [await periksaData((n) => (periksa = n)), await db.banyakDokumen()]
-      hasil = beda ? `${angka(beda)} angka nggak cocok dan sudah dihitung ulang dari catatannya.` : `Semuanya cocok. ${angka(semua)} catatan diperiksa.`
+      hasil = beda
+        ? t(`${angka(beda)} angka nggak cocok dan sudah dihitung ulang dari catatannya.`, beda === 1 ? "1 number didn't match and was recalculated from the records." : `${angka(beda)} numbers didn't match and were recalculated from the records.`)
+        : t(`Semuanya cocok. ${angka(semua)} catatan diperiksa.`, `Everything matches. ${angka(semua)} ${semua === 1 ? 'record' : 'records'} checked.`)
     } catch (e) {
       hasil = pesanSalah(e)
     } finally {
@@ -58,7 +61,7 @@
   async function lihatPenyimpanan() {
     permanen = (await navigator.storage?.persisted?.()) ?? null
     const e = await navigator.storage?.estimate?.()
-    if (e?.quota) terpakai = `${ukuran(e.usage ?? 0)} terpakai, masih muat ${ukuran(e.quota - (e.usage ?? 0))}`
+    if (e?.quota) terpakai = t(`${ukuran(e.usage ?? 0)} terpakai, masih muat ${ukuran(e.quota - (e.usage ?? 0))}`, `${ukuran(e.usage ?? 0)} used, ${ukuran(e.quota - (e.usage ?? 0))} free`)
   }
   void lihatPenyimpanan()
   async function mintaPermanen() {
@@ -68,45 +71,47 @@
 </script>
 
 <section>
-  <h3>Cadangan</h3>
+  <h3>{t('Cadangan', 'Backup')}</h3>
   <p class={perangkat.rawan ? 'rawan' : ''}>{perangkat.tulisan}.</p>
   <p class="redup">
-    Kalau perangkat ini hilang atau rusak, cuma berkas cadangan yang bisa balikin data {data.setelan.nama}. Simpan di
-    luar perangkat ini: Google Drive, WhatsApp, atau flashdisk.
+    {t(
+      `Kalau perangkat ini hilang atau rusak, cuma berkas cadangan yang bisa balikin data ${data.setelan.nama}. Simpan di luar perangkat ini: Google Drive, WhatsApp, atau flashdisk.`,
+      `If this device is lost or broken, only a backup file can bring back the data for ${data.setelan.nama}. Keep it off this device: Google Drive, WhatsApp, or a USB drive.`,
+    )}
   </p>
   <Tombol ragam={perangkat.rawan ? 'aksi' : 'biasa'} ikon="cloud-arrow-up" nonaktif={perangkat.kemajuan !== null} onklik={perangkat.cadangkan}>
-    {perangkat.kemajuan === null ? 'Cadangkan sekarang' : `Menyusun berkas, ${persen(perangkat.kemajuan)}`}
+    {perangkat.kemajuan === null ? t('Cadangkan sekarang', 'Back up now') : t(`Menyusun berkas, ${persen(perangkat.kemajuan)}`, `Building file, ${persen(perangkat.kemajuan)}`)}
   </Tombol>
 </section>
 
 <section>
-  <h3>Pulihkan</h3>
-  <p class="redup">Buka berkas cadangan Manki (.manki). Isinya diperiksa dulu, dan belum ada yang berubah sebelum kamu setujui.</p>
+  <h3>{t('Pulihkan', 'Restore')}</h3>
+  <p class="redup">{t('Buka berkas cadangan Manki (.manki). Isinya diperiksa dulu, dan belum ada yang berubah sebelum kamu setujui.', 'Open a Manki backup file (.manki). It gets checked first, and nothing changes until you confirm.')}</p>
   <label class={{ sibuk: membaca }}>
     <Ikon nama="cloud-arrow-down" />
-    {membaca ? 'Memeriksa berkas' : 'Pilih berkas cadangan'}
+    {membaca ? t('Memeriksa berkas', 'Checking file') : t('Pilih berkas cadangan', 'Choose backup file')}
     <input type="file" accept=".manki,application/gzip,application/octet-stream" disabled={membaca} onchange={pilihBerkas} />
   </label>
   {#if salah}<p class="salah" role="alert">{salah}</p>{/if}
 </section>
 
 <section>
-  <h3>Periksa data</h3>
-  <p class="redup">Hitung ulang stok, utang, dan laporan dari semua catatan, lalu bandingkan dengan yang tampil.</p>
+  <h3>{t('Periksa data', 'Check data')}</h3>
+  <p class="redup">{t('Hitung ulang stok, utang, dan laporan dari semua catatan, lalu bandingkan dengan yang tampil.', "Recalculates stock, debts, and reports from all records, then compares them with what's shown.")}</p>
   <Tombol ikon="arrows-clockwise" nonaktif={periksa !== null} onklik={jalankanPeriksa}>
-    {periksa === null ? 'Periksa sekarang' : `Memeriksa, ${persen(periksa)}`}
+    {periksa === null ? t('Periksa sekarang', 'Check now') : t(`Memeriksa, ${persen(periksa)}`, `Checking, ${persen(periksa)}`)}
   </Tombol>
   {#if hasil}<p role="status">{hasil}</p>{/if}
 </section>
 
 {#if permanen !== null}
   <section>
-    <h3>Penyimpanan</h3>
-    <p>{permanen ? 'Data toko disimpan permanen di perangkat ini.' : 'Browser masih boleh menghapus data ini kalau penyimpanan penuh.'}</p>
+    <h3>{t('Penyimpanan', 'Storage')}</h3>
+    <p>{permanen ? t('Data toko disimpan permanen di perangkat ini.', 'Shop data is kept permanently on this device.') : t('Browser masih boleh menghapus data ini kalau penyimpanan penuh.', 'The browser can still delete this data if storage fills up.')}</p>
     {#if terpakai}<p class="redup angka">{terpakai}.</p>{/if}
     {#if !permanen}
-      <Tombol onklik={mintaPermanen}>Simpan permanen</Tombol>
-      {#if ditolak}<p class="salah" role="alert">Browser belum mengizinkan. Pasang Manki ke layar depan dulu, lalu coba lagi.</p>{/if}
+      <Tombol onklik={mintaPermanen}>{t('Simpan permanen', 'Keep permanently')}</Tombol>
+      {#if ditolak}<p class="salah" role="alert">{t('Browser belum mengizinkan. Pasang Manki di layar utama dulu, lalu coba lagi.', "The browser didn't allow it. Add Manki to your home screen first, then try again.")}</p>{/if}
     {/if}
   </section>
 {/if}

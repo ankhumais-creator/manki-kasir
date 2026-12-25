@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import Ikon from '../../komponen/Ikon.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import { adaKamera } from '../../perangkat/kamera.ts'
   import Kamera from './Kamera.svelte'
   import { ambilPemakaiKode } from './kode.ts'
@@ -34,7 +35,7 @@
       {#each kode as k, i (k)}
         <li>
           <span class="angka">{k}</span>
-          <button type="button" aria-label="Hapus barcode {k}" onclick={() => kode.splice(i, 1)}><Ikon nama="x" ukuran={16} /></button>
+          <button type="button" aria-label={t(`Hapus barcode ${k}`, `Remove barcode ${k}`)} onclick={() => kode.splice(i, 1)}><Ikon nama="x" ukuran={16} /></button>
         </li>
       {/each}
     </ul>
@@ -45,7 +46,7 @@
       {id}
       class="angka"
       bind:value={teks}
-      placeholder={kode.length ? 'Tambah yang lain' : 'Ketik atau scan'}
+      placeholder={kode.length ? t('Tambah yang lain', 'Add another') : t('Ketik atau scan', 'Type or scan')}
       autocomplete="off"
       maxlength="48"
       aria-describedby="{id}-ket"
@@ -59,7 +60,7 @@
       onblur={ketikan}
     />
     {#if adaKamera()}
-      <button type="button" aria-label="Scan barcode dengan kamera" onclick={() => (kamera = true)}><Ikon nama="camera" /></button>
+      <button type="button" aria-label={t('Scan barcode dengan kamera', 'Scan barcode with camera')} onclick={() => (kamera = true)}><Ikon nama="camera" /></button>
     {/if}
   </span>
   {#if salah}<p id="{id}-ket" role="alert">{salah}</p>{/if}

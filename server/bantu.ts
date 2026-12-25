@@ -54,13 +54,19 @@ export async function bacaToken(teks: string | null | undefined, env: Env): Prom
   return { usaha, perangkat, rahasia }
 }
 
-export const BERAKHIR = 'Langganan mode online toko ini sudah berakhir. Perpanjang lewat support@kodokapp.com.'
+/** Pesan ke pengguna selalu dua bahasa: aplikasinya memilih sendiri, dan aplikasi lama membaca `pesan`. */
+export const BERAKHIR = {
+  pesan: 'Langganan mode online toko ini sudah berakhir. Perpanjang lewat support@kodokapp.com.',
+  pesan_en: "This shop's online subscription has ended. Renew it through support@kodokapp.com.",
+}
 
 /** Kesalahan yang pesannya boleh dibaca pengguna. */
 export class Tolak extends Error {
+  pesan_en: string
   status: number
-  constructor(pesan: string, status = 400) {
+  constructor(pesan: string, pesan_en: string, status = 400) {
     super(pesan)
+    this.pesan_en = pesan_en
     this.status = status
   }
 }

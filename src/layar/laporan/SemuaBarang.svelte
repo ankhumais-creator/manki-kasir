@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { jumlah, rp } from '../../inti/uang.ts'
+  import { t } from '../../inti/bahasa.ts'
+  import { rp, denganSatuan } from '../../inti/uang.ts'
   import Cip from '../../komponen/Cip.svelte'
   import Ikon from '../../komponen/Ikon.svelte'
   import Maya from '../../komponen/Maya.svelte'
@@ -18,9 +19,9 @@
   type Urut = 'omzet' | 'jumlah' | 'laba'
   let urut = $state<Urut>('omzet')
   const PILIHAN: { id: Urut; teks: string }[] = [
-    { id: 'omzet', teks: 'Omzet' },
-    { id: 'jumlah', teks: 'Banyaknya' },
-    { id: 'laba', teks: 'Laba' },
+    { id: 'omzet', teks: t('Omzet', 'Revenue') },
+    { id: 'jumlah', teks: t('Banyaknya', 'Units') },
+    { id: 'laba', teks: t('Laba', 'Profit') },
   ]
   const nilai = (l: BarisLaku) => (urut === 'laba' ? l.omzet - l.modal : l[urut])
   const isi = $derived([...laku].sort((a, b) => nilai(b) - nilai(a)))
@@ -29,11 +30,11 @@
 
 <div class="semua">
   <header>
-    <button type="button" aria-label="Kembali ke laporan" onclick={tutup}><Ikon nama="arrow-left" ukuran={22} /></button>
-    <h2 class="potong">{laku.length} barang terjual</h2>
+    <button type="button" aria-label={t('Kembali ke laporan', 'Back to reports')} onclick={tutup}><Ikon nama="arrow-left" ukuran={22} /></button>
+    <h2 class="potong">{t(`${laku.length} barang terjual`, `${laku.length} ${laku.length === 1 ? 'item' : 'items'} sold`)}</h2>
     <span class="redup potong">{judul}</span>
   </header>
-  <div class="urut"><Segmen label="Urutkan menurut" pilihan={laba ? PILIHAN : PILIHAN.slice(0, 2)} terpilih={urut} onpilih={(u) => (urut = u)} /></div>
+  <div class="urut"><Segmen label={t('Urutkan menurut', 'Sort by')} pilihan={laba ? PILIHAN : PILIHAN.slice(0, 2)} terpilih={urut} onpilih={(u) => (urut = u)} /></div>
   <div class="isi gulir" bind:this={wadah}>
     <Maya {isi} {wadah} tinggi={62} kunci={(l) => l.sku}>
       {#snippet satu(l)}
@@ -41,11 +42,11 @@
           <Cip barang={l} sisi={44} />
           <span class="nama">
             <b class="potong">{l.nama}</b>
-            <span class="redup potong angka">{jumlah(l.jumlah)} {l.satuan}</span>
+            <span class="redup potong angka">{denganSatuan(l.jumlah, l.satuan)}</span>
           </span>
           <span class="nama uang angka">
             <b>{rp(l.omzet)}</b>
-            {#if laba}<span class="redup">laba {rp(l.omzet - l.modal)}</span>{/if}
+            {#if laba}<span class="redup">{t(`laba ${rp(l.omzet - l.modal)}`, `profit ${rp(l.omzet - l.modal)}`)}</span>{/if}
           </span>
         </svelte:element>
       {/snippet}

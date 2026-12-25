@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { hitungPesanan, pesananMeja } from '../../aplikasi/usaha.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Meja } from '../../inti/jenis.ts'
   import { belumDibayar, keadaanDapur } from '../../inti/pesanan.ts'
   import { angka } from '../../inti/uang.ts'
@@ -24,7 +25,11 @@
     const lunas = isi.every((p) => !belumDibayar(p).length)
     return {
       warna: lunas ? 'batu' : menunggu ? 'kunyit' : 'toska',
-      teks: lunas ? 'Lunas' : menunggu ? (dapur.includes('dimasak') ? 'Sebagian siap' : 'Menunggu dapur') : dapur.includes('siap') ? 'Sudah disajikan' : '',
+      teks: lunas
+        ? t('Lunas', 'Paid')
+        : menunggu
+          ? dapur.includes('dimasak') ? t('Sebagian siap', 'Partly ready') : t('Menunggu dapur', 'Waiting on kitchen')
+          : dapur.includes('siap') ? t('Sudah disajikan', 'Served') : '',
       total: isi.reduce((t, p) => t + hitungPesanan(p).total, 0),
       lama: lamanya(Math.min(...isi.map((p) => p.dibuat)), data.waktu),
       banyak: isi.length,
@@ -39,13 +44,13 @@
       {#each isi as m (m.id)}
         {const k = $derived(keadaan(m))}
         <button type="button" class={[k && `k-${k.warna}`, { kosong: !k, kini: m.id === kini }]} aria-pressed={m.id === kini} onclick={() => onpilih(m)}>
-          <span class="hanya-pembaca">Meja</span>
+          <span class="hanya-pembaca">{t('Meja', 'Table')}</span>
           <span class="nama"><Etiket nama={m.nama} rasio={0.5} maks={0.42} /></span>
           <span class="ket angka">
             {#if k}
               <b>{k.total ? angka(k.total) : k.teks}</b>
-              <span>{k.lama}{k.banyak > 1 ? `, ${k.banyak} pesanan` : k.total && k.teks ? `, ${k.teks.toLowerCase()}` : ''}</span>
-            {:else}Kosong{/if}
+              <span>{k.lama}{k.banyak > 1 ? t(`, ${k.banyak} pesanan`, `, ${k.banyak} orders`) : k.total && k.teks ? `, ${k.teks.toLowerCase()}` : ''}</span>
+            {:else}{t('Kosong', 'Free')}{/if}
           </span>
         </button>
       {/each}

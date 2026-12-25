@@ -2,6 +2,7 @@
   import { simpanBarang } from '../../aplikasi/aksi.ts'
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { boleh } from '../../inti/izin.ts'
   import type { Barang } from '../../inti/jenis.ts'
   import { jumlah, rp } from '../../inti/uang.ts'
@@ -29,7 +30,7 @@
     : barang.varian?.length ? barang.varian.map((v) => ({ id: v.id, nama: v.nama, ket: rp(v.harga ?? barang!.harga) }))
     : [
         { id: '', nama: barang.satuan, ket: rp(barang.harga) },
-        ...(barang.satuanLain ?? []).map((s) => ({ id: s.id, nama: s.nama, ket: `isi ${jumlah(s.isi)}, ${rp(s.harga)}` })),
+        ...(barang.satuanLain ?? []).map((s) => ({ id: s.id, nama: s.nama, ket: t(`isi ${jumlah(s.isi)}, ${rp(s.harga)}`, `holds ${jumlah(s.isi)}, ${rp(s.harga)}`) })),
       ],
   )
 
@@ -41,7 +42,7 @@
 
   const pasangkan = (b: Barang, bagian: string) =>
     kerja.jalankan(async () => {
-      const izin = await kasir.minta('barang', `Memasangkan barcode ke ${b.nama}`)
+      const izin = await kasir.minta('barang', t(`Sambungkan barcode ke ${b.nama}`, `Link the barcode to ${b.nama}`))
       if (!izin) return
       const { id, ...isi } = b
       const beri = <T extends { barcode?: string[] }>(x: T): T => ({ ...x, barcode: [...(x.barcode ?? []), kode] })
@@ -56,10 +57,10 @@
     })
 </script>
 
-<Lembar judul={barang ? barang.nama : 'Barcode belum dikenal'} {tutup} bind:badan>
+<Lembar judul={barang ? barang.nama : t('Barcode belum dikenal', 'Unknown barcode')} {tutup} bind:badan>
   <div class="kode angka"><Pas teks={kode} maks={0.15} /></div>
   {#if barang}
-    <p class="ket">Barcode ini ada di kemasan yang mana?</p>
+    <p class="ket">{t('Barcode ini ada di kemasan yang mana?', 'Which package has this barcode?')}</p>
     <div class="daftar">
       {#each bagian as b (b.id)}
         <button class="satu" type="button" disabled={kerja.sibuk} onclick={() => void pasangkan(barang!, b.id)}>
@@ -69,9 +70,11 @@
     </div>
   {:else}
     <p class="ket">
-      {berizin ? 'Barang lama yang kemasannya ganti? Pasangkan barcode ini ke barangnya.' : 'Pasangkan ke barangnya dengan PIN atasan, atau tutup lembar ini lalu cari namanya.'}
+      {berizin
+        ? t('Barang lama yang kemasannya ganti? Sambungkan barcode ini ke barangnya.', 'Old item in new packaging? Link this barcode to it.')
+        : t('Sambungkan ke barangnya pakai PIN atasan, atau tutup lalu cari namanya.', 'Link it with a manager PIN, or close this and search by name.')}
     </p>
-    <div class="cari"><Cari bind:nilai={cari} label="Cari barang" onenter={() => hasil[0] && pilih(hasil[0])} /></div>
+    <div class="cari"><Cari bind:nilai={cari} label={t('Cari barang', 'Search items')} onenter={() => hasil[0] && pilih(hasil[0])} /></div>
     <div class="daftar">
       <Maya isi={hasil} wadah={badan} tinggi={56} sela={3} kunci={(b) => b.id}>
         {#snippet satu(b)}
@@ -83,13 +86,13 @@
         {/snippet}
       </Maya>
     </div>
-    {#if !hasil.length}<p class="redup">Nggak ada barang bernama itu.</p>{/if}
+    {#if !hasil.length}<p class="redup">{t('Nggak ada barang bernama itu.', 'No item by that name.')}</p>{/if}
   {/if}
   {#snippet kaki()}
     {#if berizin && !barang}
-      <Tombol ragam="aksi" besar onklik={() => kasir.bukaBarang({ barcode: kode })}>Daftarkan barang baru</Tombol>
+      <Tombol ragam="aksi" besar onklik={() => kasir.bukaBarang({ barcode: kode })}>{t('Tambah barang baru', 'Add as new item')}</Tombol>
     {:else}
-      <Tombol besar onklik={tutup}>{barang ? 'Pilih barang lain' : 'Tutup'}</Tombol>
+      <Tombol besar onklik={tutup}>{barang ? t('Pilih barang lain', 'Pick another item') : t('Tutup', 'Close')}</Tombol>
     {/if}
   {/snippet}
 </Lembar>

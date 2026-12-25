@@ -8,6 +8,7 @@
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import { simpanPemasok } from '../../aplikasi/usaha.ts'
+  import { t } from '../../inti/bahasa.ts'
   import Isian from '../../komponen/Isian.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
   import Isi from '../pengaturan/Isi.svelte'
@@ -36,7 +37,7 @@
     const semula = rapi(asal)
     try {
       await simpanPemasok(milik, rapi(asal, !aktif || undefined))
-      kasir.kabari(aktif ? `${semula.nama} aktif lagi` : `${semula.nama} disembunyikan dari daftar`, () => void simpanPemasok(milik, semula))
+      kasir.kabari(aktif ? t(`${semula.nama} aktif lagi`, `${semula.nama} is active again`) : t(`${semula.nama} disembunyikan dari daftar`, `${semula.nama} hidden from the list`), () => void simpanPemasok(milik, semula))
       selesai(milik!)
     } catch (e) {
       kasir.kabari(pesanSalah(e))
@@ -45,16 +46,16 @@
 </script>
 
 <Isi bagian={(sisa) => pulang(milik, sisa)} {isi} {asal} {simpan}>
-  <Isian label="Nama" bind:nilai={isi.nama} maks={60} fokus={!id} />
-  <Isian label="Nomor WhatsApp" jenis="telepon" bind:nilai={isi.telepon} ket="Buat kirim daftar belanja." />
-  <Isian label="Alamat" bind:nilai={isi.alamat} maks={160} baris={2} />
-  <Isian label="Catatan" bind:nilai={isi.catatan} maks={200} baris={2} contoh="Kirim tiap Selasa, minimal 5 dus" />
+  <Isian label={t('Nama', 'Name')} bind:nilai={isi.nama} maks={60} fokus={!id} />
+  <Isian label={t('Nomor WhatsApp', 'WhatsApp number')} jenis="telepon" bind:nilai={isi.telepon} ket={t('Buat kirim daftar belanja.', 'For sending order lists.')} />
+  <Isian label={t('Alamat', 'Address')} bind:nilai={isi.alamat} maks={160} baris={2} />
+  <Isian label={t('Catatan', 'Notes')} bind:nilai={isi.catatan} maks={200} baris={2} contoh={t('Kirim tiap Selasa, minimal 5 dus', 'Delivers Tuesdays, 5 box minimum')} />
   {#if lama}
     <div class="akhir">
-      {#if lama.nonaktif}<Tombol onklik={() => aturAktif(true)}>Aktifkan lagi</Tombol>
+      {#if lama.nonaktif}<Tombol onklik={() => aturAktif(true)}>{t('Aktifkan lagi', 'Reactivate')}</Tombol>
       {:else}
-        <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>Nonaktifkan pemasok ini</Tombol>
-        <p class="redup">Nggak muncul lagi di daftar. Riwayat dan utangnya tetap tersimpan.</p>
+        <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>{t('Nonaktifkan pemasok ini', 'Deactivate supplier')}</Tombol>
+        <p class="redup">{t('Nggak muncul lagi di daftar. Riwayat dan utangnya tetap tersimpan.', 'Removes them from the list. History and debts are kept.')}</p>
       {/if}
     </div>
   {/if}

@@ -10,8 +10,9 @@
   import Lembar from '../../komponen/Lembar.svelte'
   import Pilih from '../../komponen/Pilih.svelte'
   import Tombol from '../../komponen/Tombol.svelte'
+  import { t } from '../../inti/bahasa.ts'
   import type { Dokumen } from '../../inti/jenis.ts'
-  import { jumlah } from '../../inti/uang.ts'
+  import { denganSatuan } from '../../inti/uang.ts'
   import { bunyi } from '../../perangkat/pindai.ts'
   import BidangKerja from '../barang/BidangKerja.svelte'
   import KakiKerja from '../barang/KakiKerja.svelte'
@@ -62,26 +63,28 @@
     const u = await cekSeri(kode)
     const s = u?.keadaan === 'ada' && u.cabang === data.lokal.cabang ? skunya(u.sku) : undefined
     bunyi(!!s)
-    if (!u || !s) return kasir.kabari(u ? `Nomor ${u.kode} nggak ada di stok sini` : `${kode} belum ada di daftar barang`)
+    if (!u || !s) return kasir.kabari(u ? t(`Nomor ${u.kode} nggak ada di stok sini`, `Serial ${u.kode} isn't in stock here`) : t(`${kode} belum ada di daftar barang`, `${kode} isn't in your items`))
     const b = tambah(s, '', true)
     if (!b.seri?.includes(u.kode)) b.seri = [...(b.seri ?? []), u.kode]
   }
   function scan(kode: string): string {
     const kena = dariKode(kode)
     const barang = kena?.pilihan[0].barang
-    if (!kena && data.punya('seri')) return void scanSeri(kode), `Mencari nomor ${kode}.`
+    if (!kena && data.punya('seri')) return void scanSeri(kode), t(`Mencari nomor ${kode}.`, `Looking up ${kode}.`)
     bunyi(!!barang?.lacak)
     if (!kena || !barang?.lacak) {
-      const teks = barang ? `Stok ${barang.nama} nggak dihitung` : `Barcode ${kode} belum ada di daftar barang`
+      const teks = barang
+        ? t(`Stok ${barang.nama} nggak dihitung`, `Stock isn't tracked for ${barang.nama}`)
+        : t(`Barcode ${kode} belum ada di daftar barang`, `Barcode ${kode} isn't in your items`)
       kasir.kabari(teks)
       return teks
     }
     if (kena.pilihan.length > 1) {
       cari = barang.nama
-      return `${barang.nama} punya beberapa varian. Tutup kamera, lalu pilih variannya.`
+      return t(`${barang.nama} punya beberapa varian. Tutup kamera, lalu pilih variannya.`, `${barang.nama} has several variants. Close the camera, then pick one.`)
     }
     const b = tambah(kena.pilihan[0], kena.satuan?.id, true)
-    return bernomor(barang) ? `${kena.pilihan[0].nama}. Sekarang scan nomor serinya.` : `${kena.pilihan[0].nama}, ${jumlah(b.jumlah!)} ${kena.satuan?.nama ?? barang.satuan}`
+    return bernomor(barang) ? t(`${kena.pilihan[0].nama}. Sekarang scan nomor serinya.`, `${kena.pilihan[0].nama}. Now scan its serial numbers.`) : `${kena.pilihan[0].nama}, ${denganSatuan(b.jumlah!, kena.satuan?.nama ?? barang.satuan)}`
   }
   pasang(() => {
     if (!cari) return false
@@ -91,17 +94,21 @@
 
   function hapus(i: number) {
     const [b] = $state.snapshot(isi.baris.splice(i, 1)) as BarisDraf[]
-    kasir.kabari('Dihapus dari kiriman', () => isi.baris.splice(i, 0, b))
+    kasir.kabari(t('Dihapus dari kiriman', 'Removed from the transfer'), () => isi.baris.splice(i, 0, b))
   }
 
   async function simpan() {
     if (sibuk) return
-    if (!ke) return kasir.kabari('Pilih cabang tujuannya dulu')
+    if (!ke) return kasir.kabari(t('Pilih cabang tujuannya dulu', 'Pick the destination branch first'))
     const belum = baris.find((x) => !x.u.masuk)
-    if (belum) return kasir.kabari(`${belum.u.seri ? 'Pilih unit' : 'Isi jumlah'} ${belum.u.s.nama} dulu`)
+    if (belum) return kasir.kabari(
+        belum.u.seri
+          ? t(`Pilih unit ${belum.u.s.nama} dulu`, `Pick units of ${belum.u.s.nama} first`)
+          : t(`Isi jumlah ${belum.u.s.nama} dulu`, `Enter a quantity for ${belum.u.s.nama} first`),
+      )
     sibuk = true
     try {
-      const izin = await kasir.minta('stok', `Mengirim ${baris.length} barang ke ${ke.nama}`)
+      const izin = await kasir.minta('stok', t(`Mengirim ${baris.length} barang ke ${ke.nama}`, `Transfer ${baris.length} ${baris.length === 1 ? 'item' : 'items'} to ${ke.nama}`))
       if (!izin) return
       batalDraf()
       terkirim = await kirimCabang(
@@ -121,7 +128,7 @@
 
 {#snippet kepala()}
   {@render atas()}
-  <CariScan bind:nilai={cari} label="Cari barang yang dikirim" onenter={() => hasil[0] && tambah(hasil[0])} {scan} />
+  <CariScan bind:nilai={cari} label={t('Cari barang yang mau dikirim', 'Search items to send')} onenter={() => hasil[0] && tambah(hasil[0])} {scan} />
 {/snippet}
 
 {#snippet isian()}
@@ -129,7 +136,7 @@
     {#each hasil as s (s.sku)}
       <BarisSku {s} onpilih={() => tambah(s)} />
     {:else}
-      <Kosong judul="Nggak ada “{cari.trim()}”"><Tombol onklik={() => (cari = '')}>Bersihkan pencarian</Tombol></Kosong>
+      <Kosong judul={t(`Nggak ada “${cari.trim()}”`, `No match for “${cari.trim()}”`)}><Tombol onklik={() => (cari = '')}>{t('Hapus pencarian', 'Clear search')}</Tombol></Kosong>
     {/each}
   {:else if baris.length}
     <ul>
@@ -139,14 +146,18 @@
           <Cip barang={u.s.barang} sisi={44} />
           <span class="nama">
             <b>{u.s.nama}</b>
-            <span class={u.masuk > kini ? 'kurang' : 'redup'}>di sini {u.masuk > kini ? 'cuma ' : ''}{jumlah(kini)} {u.s.barang.satuan}</span>
+            <span class={u.masuk > kini ? 'kurang' : 'redup'}>
+              {u.masuk > kini
+                ? t(`di sini cuma ${denganSatuan(kini, u.s.barang.satuan)}`, `only ${denganSatuan(kini, u.s.barang.satuan)} here`)
+                : t(`di sini ${denganSatuan(kini, u.s.barang.satuan)}`, `${denganSatuan(kini, u.s.barang.satuan)} here`)}
+            </span>
           </span>
           {#if !u.seri}
             <div class="banyak">
-              <Isian label="Jumlah {u.s.nama}" tanpaLabel jenis="jumlah" contoh="0" bind:nilai={isi.baris[i].jumlah} />
+              <Isian label={t(`Jumlah ${u.s.nama}`, `Qty of ${u.s.nama}`)} tanpaLabel jenis="jumlah" contoh="0" bind:nilai={isi.baris[i].jumlah} />
               {#if u.s.barang.satuanLain?.length}
                 <Pilih
-                  label="Satuan {u.s.nama}"
+                  label={t(`Satuan ${u.s.nama}`, `Unit for ${u.s.nama}`)}
                   tanpaLabel
                   bind:nilai={() => b.satuan ?? '', (v) => (b.satuan = v)}
                   pilihan={[{ id: '', teks: u.s.barang.satuan }, ...u.s.barang.satuanLain.map((x) => ({ id: x.id, teks: x.nama }))]}
@@ -156,13 +167,13 @@
               {/if}
             </div>
           {/if}
-          <button type="button" class="hapus" aria-label="Hapus {u.s.nama} dari kiriman" onclick={() => hapus(i)}><Ikon nama="x" ukuran={18} /></button>
+          <button type="button" class="hapus" aria-label={t(`Hapus ${u.s.nama} dari kiriman`, `Remove ${u.s.nama} from the transfer`)} onclick={() => hapus(i)}><Ikon nama="x" ukuran={18} /></button>
           {#if u.seri}<div class="unit"><PilihUnit sku={b.sku} bind:terpilih={() => b.seri ?? [], (n) => (b.seri = n)} /></div>{/if}
         </li>
       {/each}
     </ul>
   {:else}
-    <Kosong judul="Barang apa yang dikirim?" ket="Cari namanya, atau langsung scan. Stok di sini berkurang dan stok di cabang tujuannya bertambah sekaligus." />
+    <Kosong judul={t('Barang apa yang dikirim?', 'What are you sending?')} ket={t('Cari namanya, atau langsung scan. Stok di sini berkurang dan stok di cabang tujuannya bertambah sekaligus.', 'Search by name or just scan. Stock drops here and rises at the other branch at the same time.')} />
   {/if}
 {/snippet}
 
@@ -170,28 +181,34 @@
   {#if baris.length}
     <div class="rincian">
       {#if tujuan.length > 1}
-        <Pilih label="Dikirim ke" bind:nilai={() => ke?.id ?? '', (v) => (isi.ke = v ?? '')} pilihan={[{ id: '', teks: 'Pilih cabang' }, ...tujuan.map((c) => ({ id: c.id, teks: c.nama }))]} />
+        <Pilih label={t('Dikirim ke', 'Send to')} bind:nilai={() => ke?.id ?? '', (v) => (isi.ke = v ?? '')} pilihan={[{ id: '', teks: t('Pilih cabang', 'Pick a branch') }, ...tujuan.map((c) => ({ id: c.id, teks: c.nama }))]} />
       {:else}
-        <p>Dikirim ke <b>{ke?.nama}</b></p>
+        <p>{t('Dikirim ke', 'Send to')} <b>{ke?.nama}</b></p>
       {/if}
-      <Isian label="Catatan" bind:nilai={isi.catatan} contoh="misalnya nama yang membawa" maks={120} />
+      <Isian label={t('Catatan', 'Note')} bind:nilai={isi.catatan} contoh={t('misalnya nama yang membawa', "e.g. who's carrying it")} maks={120} />
     </div>
   {/if}
 {/snippet}
 
 {#snippet kaki()}
-  <KakiKerja label={ke ? `Ke ${ke.nama}` : 'Dikirim'} nilai="{baris.length} barang" nonaktif={!baris.length || sibuk} onklik={simpan}>Kirim</KakiKerja>
+  <KakiKerja
+    label={ke ? t(`Ke ${ke.nama}`, `To ${ke.nama}`) : t('Dikirim', 'To send')}
+    nilai={t(`${baris.length} barang`, `${baris.length} ${baris.length === 1 ? 'item' : 'items'}`)}
+    nonaktif={!baris.length || sibuk}
+    onklik={simpan}
+  >{t('Kirim', 'Transfer')}</KakiKerja>
 {/snippet}
 
-<BidangKerja judul="Kiriman" atas={kepala} isi={isian} bind:wadah {rincian} {kaki} />
+<BidangKerja judul={t('Kiriman', 'Transfer')} atas={kepala} isi={isian} bind:wadah {rincian} {kaki} />
 
 {#if terkirim}
-  <Lembar judul="Kiriman tercatat" tutup={() => (terkirim = null)}>
-    <p>Stoknya sudah pindah ke {data.setelan.cabang.find((c) => c.id === terkirim?.isi.ke)?.nama}. Surat jalannya bisa ikut dibawa bareng barangnya.</p>
+  <Lembar judul={t('Kiriman tercatat', 'Transfer saved')} tutup={() => (terkirim = null)}>
+    {const nama = $derived(data.setelan.cabang.find((c) => c.id === terkirim?.isi.ke)?.nama)}
+    <p>{t(`Stoknya sudah pindah ke ${nama}. Surat jalannya bisa ikut dibawa bareng barangnya.`, `Stock has moved to ${nama}. Send the delivery note along with the goods.`)}</p>
     {#snippet kaki()}
       <div class="sesudah">
-        <Tombol besar onklik={() => (terkirim = null)}>Selesai</Tombol>
-        <Tombol ragam="aksi" besar ikon="printer" onklik={() => void cetakKiriman(terkirim!)}>Surat jalan</Tombol>
+        <Tombol besar onklik={() => (terkirim = null)}>{t('Selesai', 'Done')}</Tombol>
+        <Tombol ragam="aksi" besar ikon="printer" onklik={() => void cetakKiriman(terkirim!)}>{t('Surat jalan', 'Delivery note')}</Tombol>
       </div>
     {/snippet}
   </Lembar>

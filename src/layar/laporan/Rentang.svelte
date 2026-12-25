@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../inti/bahasa.ts'
   import { tenang } from '../../rupa/gerak.ts'
   import type { IdRentang } from './olah.ts'
 
@@ -18,12 +19,12 @@
   } = $props()
 
   const RENTANG: { id: IdRentang; teks: string }[] = [
-    { id: 'hariini', teks: 'Hari ini' },
-    { id: 'kemarin', teks: 'Kemarin' },
-    { id: '7hari', teks: '7 hari' },
-    { id: 'bulanini', teks: 'Bulan ini' },
-    { id: 'bulanlalu', teks: 'Bulan lalu' },
-    { id: 'sendiri', teks: 'Pilih tanggal' },
+    { id: 'hariini', teks: t('Hari ini', 'Today') },
+    { id: 'kemarin', teks: t('Kemarin', 'Yesterday') },
+    { id: '7hari', teks: t('7 hari', '7 days') },
+    { id: 'bulanini', teks: t('Bulan ini', 'This month') },
+    { id: 'bulanlalu', teks: t('Bulan lalu', 'Last month') },
+    { id: 'sendiri', teks: t('Pilih tanggal', 'Pick dates') },
   ]
   let tergeser = $state(false)
 
@@ -39,15 +40,15 @@
   }
 </script>
 
-<div class={['rentang', { tergeser }]} role="group" aria-label="Rentang laporan" onscroll={(e) => (tergeser = e.currentTarget.scrollLeft > 8)}>
+<div class={['rentang', { tergeser }]} role="group" aria-label={t('Rentang laporan', 'Report range')} onscroll={(e) => (tergeser = e.currentTarget.scrollLeft > 8)}>
   {#each RENTANG as r (r.id)}
     <button type="button" class={{ aktif: r.id === pilihan }} aria-pressed={r.id === pilihan} onclick={(e) => pilih(r.id, e.currentTarget)}>{r.teks}</button>
   {/each}
 </div>
 {#if pilihan === 'sendiri'}
   <div class="tanggal angka">
-    <label>Dari <input type="date" max={kini} value={awal} onchange={(e) => ubah(e.currentTarget.value, akhir)} /></label>
-    <label>sampai <input type="date" max={kini} value={akhir} onchange={(e) => ubah(awal, e.currentTarget.value)} /></label>
+    <label>{t('Dari', 'From')} <input type="date" max={kini} value={awal} onchange={(e) => ubah(e.currentTarget.value, akhir)} /></label>
+    <label>{t('sampai', 'to')} <input type="date" max={kini} value={akhir} onchange={(e) => ubah(awal, e.currentTarget.value)} /></label>
   </div>
 {/if}
 

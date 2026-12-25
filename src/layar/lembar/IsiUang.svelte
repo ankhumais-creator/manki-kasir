@@ -1,6 +1,7 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir, NAMA_METODE } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import type { Metode } from '../../inti/jenis.ts'
   import { angka, rp } from '../../inti/uang.ts'
   import Lembar from '../../komponen/Lembar.svelte'
@@ -34,7 +35,7 @@
     if (!nilai) return
     if (metode === 'tunai' && data.punya('shift') && !data.shift) {
       kasir.lembar = { jenis: 'bukashift' }
-      return kasir.kabari('Buka shift dulu, biar uangnya tercatat di laci')
+      return kasir.kabari(t('Buka shift dulu, biar uangnya tercatat di laci', 'Open a shift first so the money is tracked in the drawer'))
     }
     void kerja.jalankan(() => simpan(nilai, metode))
   }
@@ -46,19 +47,19 @@
   </Hasil>
   <div class="isi">
     <Segmen
-      label="Jumlah uangnya"
-      pilihan={cepat.map((n) => (n === maks ? { id: n, teks: 'Lunas', ket: rp(n) } : { id: n, teks: angka(n) }))}
+      label={t('Jumlah uangnya', 'Amount')}
+      pilihan={cepat.map((n) => (n === maks ? { id: n, teks: t('Lunas', 'In full'), ket: rp(n) } : { id: n, teks: angka(n) }))}
       terpilih={isian.nilai}
       onpilih={(n) => isian.isi(String(n))}
     />
     <PapanAngka onketik={isian.ketik} />
     {#if data.setelan.metode.length > 1}
-      <Segmen label="Cara bayar" pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
+      <Segmen label={t('Cara bayar', 'Payment method')} pilihan={data.setelan.metode.map((m) => ({ id: m, teks: NAMA_METODE[m] }))} terpilih={metode} onpilih={(m) => (metode = m)} />
     {/if}
   </div>
   {#snippet kaki()}
     <Tombol ragam="aksi" besar pintas="Enter" nonaktif={!isian.nilai || kerja.sibuk} onklik={kirim}>
-      {isian.nilai ? `${tombol} ${rp(isian.nilai)}` : 'Isi jumlahnya'}
+      {isian.nilai ? `${tombol} ${rp(isian.nilai)}` : t('Isi jumlahnya', 'Enter an amount')}
     </Tombol>
   {/snippet}
 </Lembar>

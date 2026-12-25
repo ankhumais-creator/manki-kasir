@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../inti/bahasa.ts'
   import Ikon from '../../komponen/Ikon.svelte'
 
   /** Judul pekerjaan satu layar, dengan jalan pulangnya. */
@@ -6,7 +7,7 @@
 </script>
 
 <header>
-  <button type="button" aria-label="Kembali" disabled={nonaktif} onclick={kembali}><Ikon nama="arrow-left" ukuran={22} /></button>
+  <button type="button" aria-label={t('Kembali', 'Back')} disabled={nonaktif} onclick={kembali}><Ikon nama="arrow-left" ukuran={22} /></button>
   <h2 class="potong">{judul}</h2>
 </header>
 

@@ -8,6 +8,7 @@
   import { simpanPelanggan } from '../../aplikasi/aksi.ts'
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { boleh } from '../../inti/izin.ts'
   import Isian from '../../komponen/Isian.svelte'
   import Sakelar from '../../komponen/Sakelar.svelte'
@@ -49,7 +50,7 @@
     const semula = rapi(asal)
     try {
       await simpanPelanggan(milik, { ...semula, nonaktif: !aktif || undefined })
-      kasir.kabari(aktif ? `${semula.nama} aktif lagi` : `${semula.nama} disembunyikan dari daftar`, () => void simpanPelanggan(milik, semula))
+      kasir.kabari(aktif ? t(`${semula.nama} aktif lagi`, `${semula.nama} is active again`) : t(`${semula.nama} disembunyikan dari daftar`, `${semula.nama} hidden from the list`), () => void simpanPelanggan(milik, semula))
       selesai(milik!)
     } catch (e) {
       kasir.kabari(pesanSalah(e))
@@ -58,23 +59,23 @@
 </script>
 
 <Isi bagian={(sisa) => pulang(milik, sisa)} {isi} {asal} {simpan}>
-  <Isian label="Nama" bind:nilai={isi.nama} maks={60} fokus={!id} />
-  <Isian label="Nomor HP" jenis="telepon" bind:nilai={isi.telepon} ket="Buat kirim struk dan tagihan lewat WhatsApp." />
-  <Isian label="Alamat" bind:nilai={isi.alamat} maks={160} baris={2} />
-  <Isian label="Catatan" bind:nilai={isi.catatan} maks={200} baris={2} contoh="Istri Pak RT, biasa ambil gas" />
+  <Isian label={t('Nama', 'Name')} bind:nilai={isi.nama} maks={60} fokus={!id} />
+  <Isian label={t('Nomor HP', 'Phone')} jenis="telepon" bind:nilai={isi.telepon} ket={t('Buat kirim struk dan tagihan lewat WhatsApp.', 'For receipts and reminders on WhatsApp.')} />
+  <Isian label={t('Alamat', 'Address')} bind:nilai={isi.alamat} maks={160} baris={2} />
+  <Isian label={t('Catatan', 'Notes')} bind:nilai={isi.catatan} maks={200} baris={2} contoh={t('Istri Pak RT, biasa ambil gas', 'Neighbor, usually buys gas')} />
   {#if data.punya('member') || data.punya('poin') || isi.member}
-    <Sakelar nama="Member" ket={data.punya('member') ? 'Mendapat harga member' : undefined} nyala={!!isi.member} onubah={(n) => (isi.member = n)} />
+    <Sakelar nama="Member" ket={data.punya('member') ? t('Dapat harga member', 'Gets member prices') : undefined} nyala={!!isi.member} onubah={(n) => (isi.member = n)} />
   {/if}
   {#if aturBatas}
-    <Isian label="Batas kasbon" jenis="uang" bind:nilai={isi.batasUtang} contoh="Tanpa batas" ket="Di atas ini kasir perlu PIN atasan." />
+    <Isian label={t('Batas kasbon', 'Tab limit')} jenis="uang" bind:nilai={isi.batasUtang} contoh={t('Tanpa batas', 'No limit')} ket={t('Di atas ini kasir perlu PIN atasan.', 'Above this, cashiers need a manager PIN.')} />
   {/if}
   {#if lama}
     <div class="akhir">
       {#if lama.nonaktif}
-        <Tombol onklik={() => aturAktif(true)}>Aktifkan lagi</Tombol>
+        <Tombol onklik={() => aturAktif(true)}>{t('Aktifkan lagi', 'Reactivate')}</Tombol>
       {:else}
-        <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>Nonaktifkan pelanggan ini</Tombol>
-        <p class="redup">Nggak muncul lagi di daftar. Riwayat dan kasbonnya tetap tersimpan.</p>
+        <Tombol ragam="bahaya" onklik={() => aturAktif(false)}>{t('Nonaktifkan pelanggan ini', 'Deactivate customer')}</Tombol>
+        <p class="redup">{t('Nggak muncul lagi di daftar. Riwayat dan kasbonnya tetap tersimpan.', 'Removes them from the list. History and tab are kept.')}</p>
       {/if}
     </div>
   {/if}

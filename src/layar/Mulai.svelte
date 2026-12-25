@@ -3,12 +3,14 @@
   import { mulaiToko, pulihkanToko } from '../aplikasi/aksi.ts'
   import { tahanMundur } from '../aplikasi/kembali.ts'
   import { bacaCadangan, type Cadangan } from '../data/cadangan.ts'
+  import { t } from '../inti/bahasa.ts'
   import { pukul, tanggal, tulisTanggal } from '../inti/jam.ts'
   import { JENIS_TOKO, type JenisToko } from '../inti/jenis-toko.ts'
   import { angka } from '../inti/uang.ts'
   import Etiket from '../komponen/Etiket.svelte'
   import Ikon from '../komponen/Ikon.svelte'
   import Isian from '../komponen/Isian.svelte'
+  import PilihBahasa from '../komponen/PilihBahasa.svelte'
   import Sakelar from '../komponen/Sakelar.svelte'
   import Tombol from '../komponen/Tombol.svelte'
   import { Kerja } from './lembar/kerja.svelte.ts'
@@ -41,7 +43,7 @@
     if (!nama) panel.querySelector('input')?.focus()
   }
 
-  const kurang = $derived(!jenis ? 'Pilih jenis toko' : !nama.trim() ? 'Isi nama toko' : '')
+  const kurang = $derived(!jenis ? t('Pilih jenis toko', 'Pick a shop type') : !nama.trim() ? t('Isi nama toko', 'Enter a shop name') : '')
   const mulai = () => {
     if (kurang) return
     void kerja.jalankan(async () => {
@@ -61,8 +63,8 @@
 <div class="mulai">
   <div class="kiri" inert={kerja.sibuk}>
     <header>
-      <h1>Jual apa?</h1>
-      <p class="redup">Pilih yang paling mirip. Ini cuma susunan awalnya, semuanya bisa diubah nanti.</p>
+      <h1>{t('Jual apa?', 'What do you sell?')}</h1>
+      <p class="redup">{t('Pilih yang paling mirip. Ini cuma susunan awalnya, semuanya bisa diubah nanti.', "Pick the closest one. It's just a starting setup, and you can change it all later.")}</p>
     </header>
     <div class="petak">
       {#each JENIS_TOKO as j (j.id)}
@@ -73,37 +75,39 @@
         </button>
       {/each}
       <button type="button" class="k-kapas pulih" aria-pressed={!!cadangan} onclick={() => berkas.click()}>
-        <span class="nama"><Etiket nama="Pulihkan cadangan" rasio={0.72} maks={0.3} /></span>
-        <span class="ket">Pindah dari perangkat lama</span>
+        <span class="nama"><Etiket nama={t('Pulihkan cadangan', 'Restore backup')} rasio={0.72} maks={0.3} /></span>
+        <span class="ket">{t('Pindah dari perangkat lama', 'Move from an old device')}</span>
       </button>
     </div>
     <input bind:this={berkas} type="file" hidden onchange={baca} />
-    <div class="punya"><SudahPunya /></div>
+    <div class="punya"><SudahPunya /><PilihBahasa kecil /></div>
   </div>
 
-  <section class={['panel', { terbuka }]} bind:this={panel} aria-label="Toko baru">
-    <button class="kembali" type="button" onclick={kembali}><Ikon nama="arrow-left" ukuran={22} />Jenis toko</button>
+  <section class={['panel', { terbuka }]} bind:this={panel} aria-label={t('Toko baru', 'New shop')}>
+    <button class="kembali" type="button" onclick={kembali}><Ikon nama="arrow-left" ukuran={22} />{t('Jenis toko', 'Shop types')}</button>
     {#if cadangan}
       <div class="isi gulir">
         <div class="papan k-kunyit"><Etiket nama={cadangan.toko} rasio={0.5} maks={0.3} /></div>
         <p>
-          Cadangan tanggal {tulisTanggal(tanggal(cadangan.dibuat), true)} jam {pukul(cadangan.dibuat)}, isinya
-          {angka(cadangan.dokumen.length)} catatan. Barang, stok, pelanggan, dan semua transaksinya kembali seperti saat itu.
+          {t(
+            `Cadangan tanggal ${tulisTanggal(tanggal(cadangan.dibuat), true)} jam ${pukul(cadangan.dibuat)}, isinya ${angka(cadangan.dokumen.length)} catatan. Barang, stok, pelanggan, dan semua transaksinya kembali seperti saat itu.`,
+            `Backup from ${tulisTanggal(tanggal(cadangan.dibuat), true)} at ${pukul(cadangan.dibuat)}, with ${angka(cadangan.dokumen.length)} ${cadangan.dokumen.length === 1 ? 'record' : 'records'}. Items, stock, customers, and all sales go back to how they were then.`,
+          )}
         </p>
-        {#if kerja.sibuk}<p class="angka" role="status">Memulihkan, {Math.round(kemajuan * 100)}%. Jangan ditutup dulu.</p>{/if}
+        {#if kerja.sibuk}<p class="angka" role="status">{t(`Memulihkan, ${Math.round(kemajuan * 100)}%. Jangan ditutup dulu.`, `Restoring, ${Math.round(kemajuan * 100)}%. Keep this open.`)}</p>{/if}
       </div>
-      <div class="utama"><Tombol ragam="aksi" besar nonaktif={kerja.sibuk} onklik={pulihkan}>{kerja.sibuk ? 'Memulihkan' : 'Pulihkan toko ini'}</Tombol></div>
+      <div class="utama"><Tombol ragam="aksi" besar nonaktif={kerja.sibuk} onklik={pulihkan}>{kerja.sibuk ? t('Memulihkan', 'Restoring') : t('Pulihkan toko ini', 'Restore this shop')}</Tombol></div>
     {:else}
       <div class="isi gulir">
         <div class={['papan', jenis ? `k-${jenis.warna}` : 'polos', { samar: !nama.trim() }]}>
-          <Etiket nama={nama.trim() || 'Nama tokomu'} rasio={0.5} maks={0.3} />
+          <Etiket nama={nama.trim() || t('Nama tokomu', 'Your shop name')} rasio={0.5} maks={0.3} />
         </div>
-        <Isian label="Nama toko" bind:nilai={nama} contoh="Toko Berkah" maks={40} onenter={() => panel.querySelectorAll('input')[1]?.focus()} />
-        <Isian label="Nama pemilik" bind:nilai={pemilik} contoh="Bu Sri" maks={30} ket="Tercatat di tiap transaksi. Boleh diisi nanti." onenter={mulai} />
-        <Sakelar nama="Isi dengan barang contoh" ket="Biar langsung bisa dicoba. Gampang dihapus." nyala={contoh} onubah={(n) => (contoh = n)} />
+        <Isian label={t('Nama toko', 'Shop name')} bind:nilai={nama} contoh={t('Toko Berkah', 'Sunny Corner')} maks={40} onenter={() => panel.querySelectorAll('input')[1]?.focus()} />
+        <Isian label={t('Nama pemilik', 'Owner name')} bind:nilai={pemilik} contoh={t('Bu Sri', 'Sri')} maks={30} ket={t('Tercatat di tiap transaksi. Boleh diisi nanti.', 'Saved on every sale. You can add it later.')} onenter={mulai} />
+        <Sakelar nama={t('Isi dengan barang contoh', 'Add sample items')} ket={t('Biar langsung bisa dicoba. Gampang dihapus.', 'So you can try it right away. Easy to delete.')} nyala={contoh} onubah={(n) => (contoh = n)} />
       </div>
       <div class="utama">
-        <Tombol ragam="aksi" besar nonaktif={!!kurang || kerja.sibuk} onklik={mulai}>{kurang || (kerja.sibuk ? 'Menyiapkan toko' : 'Mulai jualan')}</Tombol>
+        <Tombol ragam="aksi" besar nonaktif={!!kurang || kerja.sibuk} onklik={mulai}>{kurang || (kerja.sibuk ? t('Menyiapkan toko', 'Setting up') : t('Mulai jualan', 'Start selling'))}</Tombol>
       </div>
     {/if}
   </section>
@@ -111,7 +115,11 @@
 
 <style>
   .punya {
+    display: flex;
     flex: none;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
     padding-top: var(--j4);
   }
   .mulai {

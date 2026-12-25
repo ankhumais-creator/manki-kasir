@@ -1,6 +1,7 @@
 import type {
   Barang, Bayar, Dokumen, IsiJual, Item, KolomPesanan, Metode, Pelanggan, Pesanan, Potongan, Seribu, Ubahan,
 } from '../inti/jenis.ts'
+import { t } from '../inti/bahasa.ts'
 import { dasar, hargaSatuan, hitung, kunciStok, poinDapat, type Aturan, type BarisKeranjang } from '../inti/hitung.ts'
 import type { Kena } from '../inti/cari.ts'
 import { boleh, hashPin, type Izin } from '../inti/izin.ts'
@@ -93,7 +94,7 @@ export interface Ditahan extends KeranjangSimpan {
 }
 
 export const NAMA_METODE: Record<Metode, string> = {
-  tunai: 'Tunai', qris: 'QRIS', transfer: 'Transfer', kartu: 'Kartu', kasbon: 'Kasbon', dp: 'Uang muka', poin: 'Poin',
+  tunai: t('Tunai', 'Cash'), qris: 'QRIS', transfer: 'Transfer', kartu: t('Kartu', 'Card'), kasbon: t('Kasbon', 'Tab'), dp: t('Uang muka', 'Deposit'), poin: t('Poin', 'Points'),
 }
 
 class Kasir {
@@ -276,10 +277,10 @@ class Kasir {
   }
   private terkunci() {
     if (!this.pesanan?.sebagian) return false
-    this.kabari('Ini tagihan sebagian. Kembali dulu buat ubah pesanannya.')
+    this.kabari(t('Ini tagihan sebagian. Kembali dulu buat ubah pesanannya.', 'This is a split bill. Go back to change the order.'))
     return true
   }
-  private batalDapur = () => this.mintaUntukKeranjang('retur', 'Mengurangi pesanan yang sudah dikirim ke dapur')
+  private batalDapur = () => this.mintaUntukKeranjang('retur', t('Mengurangi pesanan yang sudah dikirim ke dapur', 'Reduce items already sent to the kitchen'))
 
   barisnya = (kunci: string) => this.keranjang.find((k) => k.kunci === kunci)
 
@@ -318,7 +319,7 @@ class Kasir {
     if (i < 0) return
     const [salinan] = $state.snapshot(this.keranjang.splice(i, 1))
     if (!this.keranjang.length) this.terbuka = false
-    this.kabari(`${data.barangnya(salinan.id)?.nama} dihapus`, () => this.keranjang.splice(i, 0, salinan))
+    this.kabari(t(`${data.barangnya(salinan.id)?.nama} dihapus`, `${data.barangnya(salinan.id)?.nama} removed`), () => this.keranjang.splice(i, 0, salinan))
   }
 
   /** Potongan satu baris, atau seluruh struk kalau `kunci` kosong. false kalau tidak disetujui. */
@@ -326,7 +327,7 @@ class Kasir {
     const i = this.keranjang.findIndex((k) => k.kunci === kunci)
     const dari = kunci ? this.hitungan.baris[i].kotor : this.hitungan.subtotal
     if (potongan && nilaiPotongan(dari, potongan) > persen(dari, data.setelan.batasPotongan))
-      if (!(await this.mintaUntukKeranjang('potongan', 'Potongan ini lebih besar dari batas kasir'))) return false
+      if (!(await this.mintaUntukKeranjang('potongan', t('Potongan ini lebih besar dari batas kasir', 'This discount is over the cashier limit')))) return false
     if (kunci) this.keranjang[i].potongan = potongan
     else this.potongan = potongan
     return true
@@ -337,7 +338,7 @@ class Kasir {
     if (!k) return false
     // Barang tanpa harga tetap memang harganya diketik kasir.
     const tetap = !!data.barangnya(k.id)?.harga
-    if (harga !== undefined && tetap && !(await this.mintaUntukKeranjang('harga', 'Mengubah harga jual'))) return false
+    if (harga !== undefined && tetap && !(await this.mintaUntukKeranjang('harga', t('Mengubah harga jual', 'Change the selling price')))) return false
     k.harga = harga
     k.seharga = undefined
     return true
@@ -391,8 +392,8 @@ class Kasir {
     if (!lepas) await this.aturDitahan([...this.ditahan, { ...this.simpanan(), waktu: data.kini(), nama: judul || undefined, total: this.total }])
     this.kosongkan()
     this.layar = 'jual'
-    if (lepas) this.kabari(`${judul} tetap tersimpan`)
-    else this.kabari('Transaksi ditahan', () => (this.lembar = { jenis: 'ditahan', namai: true }), 'Beri nama')
+    if (lepas) this.kabari(t(`${judul} tetap tersimpan`, `${judul} is still saved`))
+    else this.kabari(t('Transaksi ditahan', 'Sale held'), () => (this.lembar = { jenis: 'ditahan', namai: true }), t('Beri nama', 'Name it'))
   }
   namaiDitahan = (i: number, nama: string) =>
     this.aturDitahan(this.ditahan.map((t, x) => (x === i ? { ...t, nama: nama.trim() || undefined } : t)))
@@ -409,7 +410,7 @@ class Kasir {
   async hapusDitahan(i: number) {
     const lama = this.ditahan
     await this.aturDitahan(lama.filter((_, x) => x !== i))
-    this.kabari('Transaksi ditahan dihapus', () => this.aturDitahan(lama))
+    this.kabari(t('Transaksi ditahan dihapus', 'Held sale deleted'), () => this.aturDitahan(lama))
   }
   private aturDitahan(isi: Ditahan[]) {
     this.ditahan = isi
@@ -534,7 +535,7 @@ class Kasir {
   async bukaPesanan(id: string) {
     const p = data.pesanan.get(id)
     if (!p) return
-    if (belumDibayar(p).some((b) => !data.barangnya(b.id))) return this.kabari('Barang di pesanan ini belum terunduh. Tunggu sinkronnya selesai.')
+    if (belumDibayar(p).some((b) => !data.barangnya(b.id))) return this.kabari(t('Sebagian barang di pesanan ini belum selesai diunduh. Tunggu sinkronisasinya selesai.', "Some items in this order haven't downloaded yet. Wait for sync to finish."))
     if (this.pesanan?.dasar?.id !== id) {
       await this.sisihkan()
       this.muatPesanan(p)
@@ -554,7 +555,7 @@ class Kasir {
   private async sisihkan() {
     if (!this.keranjang.length || !this.berubah) return
     await this.aturDitahan([...this.ditahan, { ...this.simpanan(), waktu: data.kini(), nama: this.judul || undefined, total: this.total }])
-    this.kabari('Keranjang sebelumnya ditahan')
+    this.kabari(t('Keranjang sebelumnya ditahan', 'Previous cart held'))
   }
 
   /** Menyimpan keranjang sebagai pesanan dan mengirim yang baru ke dapur. `dp`: uang muka yang diterima sekarang. */
@@ -572,7 +573,7 @@ class Kasir {
       this.kosongkan()
       this.lembar = null
       this.layar = p.tahap ? 'pesanan' : data.punya('meja') ? 'meja' : 'jual'
-      this.kabari(`${judulPesanan(p)} disimpan${s.tiket.length ? ' dan dikirim ke dapur' : ''}`)
+      this.kabari(t(`${judulPesanan(p)} disimpan${s.tiket.length ? ' dan dikirim ke dapur' : ''}`, `${judulPesanan(p)} saved${s.tiket.length ? ' and sent to the kitchen' : ''}`))
       return p
     } catch (e) {
       this.kabari(pesanSalah(e))
@@ -645,14 +646,17 @@ class Kasir {
       if (this.layar === 'bayar') this.layar = 'jual'
       // Yang belum sempat disimpan tetap ada, sebagai pesanan baru di meja yang sama.
       if (tambahan.length) (this.keranjang = tambahan), (this.pesanan = { titip: p.titip, ...kepalanya(p) })
-      return this.kabari(`${judul} sudah dibayar atau ditutup di perangkat lain.${tambahan.length ? ' Tambahanmu masih di keranjang.' : ''}`)
+      return this.kabari(t(
+          `${judul} sudah dibayar atau ditutup di perangkat lain.${tambahan.length ? ' Tambahanmu masih di keranjang.' : ''}`,
+          `${judul} was paid or closed on another device.${tambahan.length ? ' What you added is still in the cart.' : ''}`,
+        ))
     }
     if (p.sebagian) {
       if (this.keranjang.every((k) => milik.has(k.kunci))) this.pesanan = { ...p, dasar: baru }
       else {
         this.muatPesanan(baru)
         this.layar = 'jual'
-        this.kabari('Pesanannya berubah di perangkat lain. Cek lagi tagihannya.')
+        this.kabari(t('Pesanannya berubah di perangkat lain. Cek lagi tagihannya.', 'The order changed on another device. Check the bill again.'))
       }
       return
     }
@@ -704,7 +708,7 @@ class Kasir {
 
       const utangBaru = bayar.find((b) => b.metode === 'kasbon')?.nilai ?? 0
       if (utangBaru && pelanggan?.batasUtang && (data.saldo.get(pelanggan.id)?.utang ?? 0) + utangBaru > pelanggan.batasUtang)
-        if (!(await this.mintaUntukKeranjang('kasbon.lebih', `Kasbon ${pelanggan.nama} melewati batasnya`))) return
+        if (!(await this.mintaUntukKeranjang('kasbon.lebih', t(`Kasbon ${pelanggan.nama} melewati batasnya`, `${pelanggan.nama}'s tab is over the limit`)))) return
 
       // Yang harus dibuat dapur dan titipan tetap jadi pesanan walau dibayar di muka.
       const keDapur = this.keranjang.some((k) => data.stasiun(data.barangnya(k.id)))
@@ -849,7 +853,7 @@ class Kasir {
 
   private jeda = 0
   /** Kabar singkat, boleh dengan satu tombol. */
-  kabari(teks: string, aksi?: () => void, tombol = 'Kembalikan') {
+  kabari(teks: string, aksi?: () => void, tombol = t('Kembalikan', 'Undo')) {
     clearTimeout(this.jeda)
     this.pesan = { teks, aksi, tombol }
     this.jeda = window.setTimeout(() => (this.pesan = null), aksi ? 5000 : 2600)
@@ -899,8 +903,8 @@ export function daftarPetugas() {
 /** "Meja 4", nama pemesannya, atau nomor antreannya. */
 export function judulPesanan(p: { meja?: string; nama?: string; pelanggan?: string; nomor?: string; tahap?: string }): string {
   const meja = data.mejanya(p.meja)
-  if (meja) return `Meja ${meja.nama}`
-  return data.pelanggannya(p.pelanggan)?.nama ?? p.nama ?? (p.nomor ? `${p.tahap ? 'Pesanan' : 'Antrean'} ${p.nomor}` : 'Pesanan baru')
+  if (meja) return t(`Meja ${meja.nama}`, `Table ${meja.nama}`)
+  return data.pelanggannya(p.pelanggan)?.nama ?? p.nama ?? (p.nomor ? `${p.tahap ? t('Pesanan', 'Order') : t('Antrean', 'Queue')} ${p.nomor}` : t('Pesanan baru', 'New order'))
 }
 
 /** Nomor seri ditulis dengan huruf besar tanpa spasi di ujungnya, dari mana pun datangnya. */
@@ -909,7 +913,7 @@ export const kodeSeri = (teks: string) => teks.trim().toUpperCase()
 export function namaItem(k: Item): string {
   const b = data.barangnya(k.id)
   const varian = b?.varian?.find((v) => v.id === k.varian)
-  return [varian ? `${b!.nama} ${varian.nama}` : (b?.nama ?? 'Barang'), ...k.pilihan].join(', ')
+  return [varian ? `${b!.nama} ${varian.nama}` : (b?.nama ?? t('Barang', 'Item')), ...k.pilihan].join(', ')
 }
 
 export function rakit(k: ItemKeranjang): BarisKeranjang {
@@ -933,7 +937,7 @@ let bolehLagi = 0
 /** Lima kali salah berarti menunggu setengah menit. */
 export async function cocokPin(id: string, pin: string): Promise<boolean> {
   const tunggu = Math.ceil((bolehLagi - Date.now()) / 1000)
-  if (tunggu > 0) throw new Error(`Terlalu banyak salah. Coba ${tunggu} detik lagi.`)
+  if (tunggu > 0) throw new Error(t(`Terlalu sering salah. Coba ${tunggu} detik lagi.`, `Too many wrong tries. Try again in ${tunggu} second${tunggu === 1 ? '' : 's'}.`))
   const p = data.pengguna.find((p) => p.id === id)
   if (p?.pin && (await hashPin(pin, p.pin.garam)) === p.pin.hash) {
     salahBeruntun = 0

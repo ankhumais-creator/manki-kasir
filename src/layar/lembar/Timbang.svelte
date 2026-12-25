@@ -1,9 +1,10 @@
 <script lang="ts">
   import { data } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { hargaSatuan } from '../../inti/hitung.ts'
   import type { Seribu } from '../../inti/jenis.ts'
-  import { angka, jumlah, kali, rp } from '../../inti/uang.ts'
+  import { angka, jumlah, kali, rp, denganSatuan } from '../../inti/uang.ts'
   import Kata from '../../komponen/Kata.svelte'
   import Lembar from '../../komponen/Lembar.svelte'
   import PapanAngka from '../../komponen/PapanAngka.svelte'
@@ -31,7 +32,7 @@
   const tambahan = semula?.tambah ?? awal.tambah
   /** Barang yang sama di baris lain ikut menentukan harga bertingkat. */
   const lain = (kasir.diKeranjang[barang.id] ?? 0) - (semula?.jumlah ?? 0)
-  const nama = /^(kg|kilo|g|gr|gram|ons)$/i.test(satuan) ? 'Berat' : /^(m|cm|meter)$/i.test(satuan) ? 'Panjang' : 'Takaran'
+  const nama = /^(kg|kilo|g|gr|gram|ons)$/i.test(satuan) ? t('Berat', 'Weight') : /^(m|cm|meter)$/i.test(satuan) ? t('Panjang', 'Length') : t('Takaran', 'Amount')
 
   const harga = (n: Seribu) =>
     tambahan +
@@ -71,31 +72,31 @@
     <Kata
       pilihan={[
         { id: 'takar', teks: nama },
-        { id: 'uang', teks: 'Beli seharga' },
+        { id: 'uang', teks: t('Beli seharga', 'By price') },
       ]}
       nilai={cara}
       onpilih={(c) => (cara = c)}
-      label="Cara menakar"
+      label={t('Cara hitung', 'How to measure')}
       peran="pilihan"
     />
   {/if}
   <Hasil teks={cara === 'takar' ? `${takar.teks || 0} ${satuan}` : rp(uang.nilai)} samar={!banyak}>
-    {#if tanpaHarga}<span class="redup">Harganya diisi sesudah ini.</span>
+    {#if tanpaHarga}<span class="redup">{t('Harganya diisi habis ini.', 'You’ll enter the price next.')}</span>
     {:else if cara === 'takar'}{rp(kali(harga(banyak), banyak))} <span class="redup">({rp(harga(banyak))} per {satuan})</span>
-    {:else}Dapat {jumlah(banyak)} {satuan} <span class="redup">({rp(harga(banyak))} per {satuan})</span>{/if}
-    {#if !kunci && lain > 0}<br /><span class="redup">Di keranjang sudah ada {jumlah(lain)} {satuan}, jadi {jumlah(lain + banyak)} {satuan}.</span>{/if}
+    {:else}{t('Dapat', 'You get')} {denganSatuan(banyak, satuan)} <span class="redup">({rp(harga(banyak))} per {satuan})</span>{/if}
+    {#if !kunci && lain > 0}<br /><span class="redup">{t(`Di keranjang sudah ada ${denganSatuan(lain, satuan)}, jadi ${denganSatuan(lain + banyak, satuan)}.`, `The cart already has ${denganSatuan(lain, satuan)}, making ${denganSatuan(lain + banyak, satuan)} total.`)}</span>{/if}
   </Hasil>
   <div class="cepat">
     {#if cara === 'takar'}
       <Segmen
-        label="{nama} yang sering"
+        label={t(`${nama} yang sering dipakai`, `Common ${nama.toLowerCase()} values`)}
         pilihan={[250, 500, 1000, 2000, 5000].map((n) => ({ id: n, teks: jumlah(n) }))}
         terpilih={banyak}
         onpilih={(n) => takar.isi(jumlah(n))}
       />
     {:else}
       <Segmen
-        label="Uang yang sering"
+        label={t('Nominal yang sering dipakai', 'Common amounts')}
         pilihan={[5000, 10_000, 20_000, 50_000].map((n) => ({ id: n, teks: angka(n) }))}
         terpilih={uang.nilai}
         onpilih={(n) => uang.isi(String(n))}
@@ -105,7 +106,7 @@
   </div>
   {#snippet kaki()}
     <Tombol ragam="aksi" besar pintas="Enter" nonaktif={!banyak} onklik={simpan}>
-      {kunci ? 'Ubah' : tanpaHarga ? 'Lanjut isi harga' : 'Masukkan'}
+      {kunci ? t('Ubah', 'Update') : tanpaHarga ? t('Lanjut isi harga', 'Next: price') : t('Masukkan', 'Add')}
     </Tombol>
   {/snippet}
 </Lembar>

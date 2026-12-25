@@ -4,6 +4,7 @@
   import { data, pesanSalah } from '../../aplikasi/data.svelte.ts'
   import { kasir } from '../../aplikasi/kasir.svelte.ts'
   import type { Cadangan } from '../../data/cadangan.ts'
+  import { t } from '../../inti/bahasa.ts'
   import { pukul, tanggal, tulisTanggal } from '../../inti/jam.ts'
   import { angka } from '../../inti/uang.ts'
   import Lembar from '../../komponen/Lembar.svelte'
@@ -29,7 +30,13 @@
     try {
       const baru = await pulihkanToko(cadangan, !sama, (n) => (kemajuan = n))
       await perangkat.muat()
-      kasir.kabari(!sama ? `${cadangan.toko} sudah terpasang di perangkat ini` : baru ? `${angka(baru)} catatan ditambahkan` : 'Nggak ada yang baru, semua catatannya sudah ada')
+      kasir.kabari(
+        !sama
+          ? t(`${cadangan.toko} sudah terpasang di perangkat ini`, `${cadangan.toko} is now on this device`)
+          : baru
+            ? t(`${angka(baru)} catatan ditambahkan`, `${angka(baru)} ${baru === 1 ? 'record' : 'records'} added`)
+            : t('Nggak ada yang baru, semua catatannya sudah ada', 'Nothing new, every record is already here'),
+      )
       tutup()
     } catch (e) {
       salah = pesanSalah(e)
@@ -38,31 +45,34 @@
   }
 </script>
 
-<Lembar judul={sama ? 'Gabungkan cadangan' : 'Ganti isi perangkat ini?'} tutup={() => kemajuan === null && tutup()}>
+<Lembar judul={sama ? t('Gabungkan cadangan', 'Merge backup') : t('Ganti isi perangkat ini?', "Replace this device's data?")} tutup={() => kemajuan === null && tutup()}>
   <dl class="angka">
-    <div><dt>Isi berkas</dt><dd>{cadangan.toko}</dd></div>
-    <div><dt>Dibuat</dt><dd>{tulisTanggal(tanggal(cadangan.dibuat), true)}, {pukul(cadangan.dibuat)}</dd></div>
-    <div><dt>Transaksi</dt><dd>{angka(transaksi)}</dd></div>
+    <div><dt>{t('Toko di berkas', 'Shop in file')}</dt><dd>{cadangan.toko}</dd></div>
+    <div><dt>{t('Dibuat', 'Created')}</dt><dd>{tulisTanggal(tanggal(cadangan.dibuat), true)}, {pukul(cadangan.dibuat)}</dd></div>
+    <div><dt>{t('Transaksi', 'Sales')}</dt><dd>{angka(transaksi)}</dd></div>
   </dl>
   {#if sama}
-    <p>Catatan yang belum ada di perangkat ini ditambahkan. Yang sudah ada nggak berubah dan nggak dihitung dua kali.</p>
+    <p>{t('Catatan yang belum ada di perangkat ini ditambahkan. Yang sudah ada nggak berubah dan nggak dihitung dua kali.', "Records this device doesn't have get added. Existing ones don't change and aren't counted twice.")}</p>
   {:else}
     <p class="awas">
-      {lama} dengan {angka(banyakLama)} transaksi akan dihapus dari perangkat ini, lalu diganti {cadangan.toko}. Ini nggak bisa dibatalkan.
+      {t(
+        `${lama} dengan ${angka(banyakLama)} transaksi akan dihapus dari perangkat ini, lalu diganti ${cadangan.toko}. Ini nggak bisa dibatalkan.`,
+        `${lama} and its ${angka(banyakLama)} ${banyakLama === 1 ? 'sale' : 'sales'} will be deleted from this device and replaced with ${cadangan.toko}. This can't be undone.`,
+      )}
     </p>
-    <Tombol ikon="cloud-arrow-up" nonaktif={perangkat.kemajuan !== null || kemajuan !== null} onklik={perangkat.cadangkan}>Cadangkan {lama} dulu</Tombol>
-    <div class="yakin"><Sakelar nama="Ya, hapus {lama} dari perangkat ini" nyala={yakin} nonaktif={kemajuan !== null} onubah={(y) => (yakin = y)} /></div>
+    <Tombol ikon="cloud-arrow-up" nonaktif={perangkat.kemajuan !== null || kemajuan !== null} onklik={perangkat.cadangkan}>{t(`Cadangkan ${lama} dulu`, `Back up ${lama} first`)}</Tombol>
+    <div class="yakin"><Sakelar nama={t(`Ya, hapus ${lama} dari perangkat ini`, `Yes, delete ${lama} from this device`)} nyala={yakin} nonaktif={kemajuan !== null} onubah={(y) => (yakin = y)} /></div>
   {/if}
   {#if salah}<p class="salah" role="alert">{salah}</p>{/if}
 
   {#snippet kaki()}
     {#if sama}
       <Tombol ragam="aksi" besar nonaktif={kemajuan !== null} onklik={jalankan}>
-        {kemajuan === null ? 'Gabungkan' : `Menggabungkan, ${Math.round(kemajuan * 100)}%`}
+        {kemajuan === null ? t('Gabungkan', 'Merge') : t(`Menggabungkan, ${Math.round(kemajuan * 100)}%`, `Merging, ${Math.round(kemajuan * 100)}%`)}
       </Tombol>
     {:else}
       <button type="button" class="hapus" disabled={!yakin || kemajuan !== null} onclick={jalankan}>
-        {kemajuan === null ? `Hapus dan pakai ${cadangan.toko}` : `Memasang, ${Math.round(kemajuan * 100)}%`}
+        {kemajuan === null ? t(`Hapus dan pakai ${cadangan.toko}`, `Delete and use ${cadangan.toko}`) : t(`Memulihkan, ${Math.round(kemajuan * 100)}%`, `Restoring, ${Math.round(kemajuan * 100)}%`)}
       </button>
     {/if}
   {/snippet}
